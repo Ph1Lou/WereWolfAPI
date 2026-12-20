@@ -55,7 +55,8 @@ public abstract class VersionUtils {
                 versionUtils = new VersionUtils_1_14();
             } else if (version == 15) {
                 versionUtils = new VersionUtils_1_15();
-            } else if (version == 16) {
+            } else if (version >= 16 && version <= 19) {
+                // 1.17 à 1.19 : pas d'adaptateur dédié, l'API de la 1.16 convient.
                 versionUtils = new VersionUtils_1_16();
             } else if (version == 20) {
                 versionUtils = new VersionUtils_1_20();
