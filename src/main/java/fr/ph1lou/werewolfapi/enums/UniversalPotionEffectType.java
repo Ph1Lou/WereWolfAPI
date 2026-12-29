@@ -1,22 +1,23 @@
 package fr.ph1lou.werewolfapi.enums;
 
-import fr.ph1lou.werewolfapi.utils.BukkitUtils;
+import fr.ph1lou.werewolfapi.utils.VersionedField;
 import org.bukkit.potion.PotionEffectType;
+import org.jetbrains.annotations.Nullable;
 
 public enum UniversalPotionEffectType {
 
     SPEED,
-    SLOWNESS("SLOW", 20),
-    HAST("FAST_DIGGING", 20),
-    MINING_FATIGUE("SLOW_DIGGING", 20),
-    STRENGTH("INCREASE_DAMAGE", 20),
-    INSTANT_HEALTH("HEAL", 20),
-    INSTANT_DAMAGE("HARM", 20),
-    JUMP_BOOST("JUMP", 20),
-    NAUSEA("CONFUSION", 20),
+    SLOWNESS("SLOW"),
+    HAST("FAST_DIGGING", "HASTE"),
+    MINING_FATIGUE("SLOW_DIGGING"),
+    STRENGTH("INCREASE_DAMAGE"),
+    INSTANT_HEALTH("HEAL"),
+    INSTANT_DAMAGE("HARM"),
+    JUMP_BOOST("JUMP"),
+    NAUSEA("CONFUSION"),
     REGENERATION,
-    RESISTANCE("DAMAGE_RESISTANCE", 20),
-    FIRE_RESISTANCE(),
+    RESISTANCE("DAMAGE_RESISTANCE"),
+    FIRE_RESISTANCE,
     WATER_BREATHING,
     INVISIBILITY,
     BLINDNESS,
@@ -45,43 +46,59 @@ public enum UniversalPotionEffectType {
     OOZING,
     INFESTED;
 
-    private final String oldName;
-    private final int version;
+    /**
+     * Autres noms Bukkit de l'effet : la plupart ont été renommés en 1.20.5.
+     */
+    private final String[] otherNames;
+    private boolean loaded = false;
+    @Nullable
+    private PotionEffectType potionEffectType;
 
-    UniversalPotionEffectType(){
-        this.oldName = "";
-        this.version = -1;
-    }
-    
-    UniversalPotionEffectType(String oldName, int version){
-        this.oldName = oldName;
-        this.version = version;
-    }
-
-    public PotionEffectType getPotionEffectType() {
-        try{
-            int version = BukkitUtils.loadServerVersion();
-            if(version < this.version){
-                return (PotionEffectType) PotionEffectType.class.getDeclaredField(this.oldName).get(null);
-            }
-            return (PotionEffectType) PotionEffectType.class.getDeclaredField(name()).get(null);
-        }
-        catch (NoSuchFieldException | IllegalAccessException e){
-            throw new RuntimeException(e);
-        }
+    UniversalPotionEffectType(String... otherNames) {
+        this.otherNames = otherNames;
     }
 
+    /**
+     * @return l'effet correspondant, ou null s'il n'est pas connu de l'API
+     */
+    @Nullable
     public static UniversalPotionEffectType getUniversalPotionEffectType(PotionEffectType potionEffectType) {
-        int version = BukkitUtils.loadServerVersion();
-        String name = potionEffectType.getName();
         for (UniversalPotionEffectType value : values()) {
-            if(value.oldName.equals(name)){
-                return value;
-            }
-            else if(value.name().equals(name)){
+            PotionEffectType candidate = value.load();
+            if (candidate != null && candidate.equals(potionEffectType)) {
                 return value;
             }
         }
-        return UniversalPotionEffectType.UNLUCK;
+        return null;
+    }
+
+    /**
+     * @return true si l'effet existe sur la version du serveur
+     */
+    public boolean isSupported() {
+        return this.load() != null;
+    }
+
+    /**
+     * @throws IllegalStateException si l'effet n'existe pas sur cette version, voir {@link #isSupported()}
+     */
+    public PotionEffectType getPotionEffectType() {
+        PotionEffectType result = this.load();
+        if (result == null) {
+            throw new IllegalStateException("Potion effect " + this.name() + " does not exist on this server version");
+        }
+        return result;
+    }
+
+    @Nullable
+    private PotionEffectType load() {
+        if (!this.loaded) {
+            this.potionEffectType = VersionedField.resolve(PotionEffectType.class, this.name());
+            if (this.potionEffectType == null) {
+                this.potionEffectType = VersionedField.resolve(PotionEffectType.class, this.otherNames);
+            }
+            this.loaded = true;
+        }
+        return this.potionEffectType;
     }
 }

@@ -132,6 +132,11 @@ public class BukkitUtils {
             } else {
                 final Method m = method;
                 executor = (listenerRef, event) -> {
+                    // Une HandlerList est partagée par toute une famille d'événements (EntityDamageEvent
+                    // et EntityDamageByEntityEvent…) : ne garder que ceux du type attendu.
+                    if (!eventClass.isInstance(event)) {
+                        return;
+                    }
                     try {
                         m.invoke(listenerRef, event);
                     } catch (InvocationTargetException e) {

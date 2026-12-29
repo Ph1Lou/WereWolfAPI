@@ -2,8 +2,10 @@ package fr.ph1lou.werewolfapi.versions;
 
 
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
+import fr.ph1lou.werewolfapi.utils.VersionedField;
 import org.bukkit.Axis;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.GameRule;
 import org.bukkit.Location;
@@ -26,7 +28,9 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
+import org.bukkit.scoreboard.Team;
 
+import java.util.HashMap;
 import java.util.Map;
 
 public class VersionUtils_1_13 extends VersionUtils_1_12 {
@@ -48,13 +52,71 @@ public class VersionUtils_1_13 extends VersionUtils_1_12 {
         }
     }
 
-    @SuppressWarnings({ "unchecked" })
+    /**
+     * Règles renommées en 1.21.11 (camelCase vers snake_case).
+     */
+    private static final Map<String, String> RENAMED_GAME_RULES = new HashMap<>();
+
+    static {
+        RENAMED_GAME_RULES.put("naturalRegeneration", "natural_health_regeneration");
+        RENAMED_GAME_RULES.put("keepInventory", "keep_inventory");
+        RENAMED_GAME_RULES.put("reducedDebugInfo", "reduced_debug_info");
+        RENAMED_GAME_RULES.put("announceAdvancements", "show_advancement_messages");
+        RENAMED_GAME_RULES.put("doDaylightCycle", "advance_time");
+        RENAMED_GAME_RULES.put("doWeatherCycle", "advance_weather");
+        RENAMED_GAME_RULES.put("doMobSpawning", "spawn_mobs");
+        RENAMED_GAME_RULES.put("doMobLoot", "mob_drops");
+        RENAMED_GAME_RULES.put("doTileDrops", "block_drops");
+        RENAMED_GAME_RULES.put("doEntityDrops", "entity_drops");
+        RENAMED_GAME_RULES.put("mobGriefing", "mob_griefing");
+        RENAMED_GAME_RULES.put("showDeathMessages", "show_death_messages");
+        RENAMED_GAME_RULES.put("sendCommandFeedback", "send_command_feedback");
+        RENAMED_GAME_RULES.put("commandBlockOutput", "command_block_output");
+        RENAMED_GAME_RULES.put("logAdminCommands", "log_admin_commands");
+        RENAMED_GAME_RULES.put("randomTickSpeed", "random_tick_speed");
+        RENAMED_GAME_RULES.put("spectatorsGenerateChunks", "spectators_generate_chunks");
+        RENAMED_GAME_RULES.put("doImmediateRespawn", "immediate_respawn");
+        RENAMED_GAME_RULES.put("fallDamage", "fall_damage");
+        RENAMED_GAME_RULES.put("fireDamage", "fire_damage");
+        RENAMED_GAME_RULES.put("drowningDamage", "drowning_damage");
+    }
+
+    /**
+     * Rayon de propagation du feu par défaut (1.21.11+), équivalent de doFireTick à true.
+     */
+    private static final int DEFAULT_FIRE_SPREAD_RADIUS = 128;
+
     @Override
     public <T> void setGameRuleValue(World world, String name, T value) {
-        GameRule<T> gameRule = (GameRule<T>) GameRule.getByName(name);
 
-        if (gameRule == null) return;
-        world.setGameRule(gameRule, value);
+        if (setGameRule(world, name, value)) return;
+
+        if (name.equals("doFireTick")) {
+            // Retirée en 1.21.11 au profit d'un rayon autour des joueurs : 0 empêche la propagation.
+            if (setGameRule(world, "fire_spread_radius_around_player",
+                    Boolean.parseBoolean(value.toString()) ? DEFAULT_FIRE_SPREAD_RADIUS : 0)) {
+                return;
+            }
+        }
+
+        if (RENAMED_GAME_RULES.containsKey(name) && setGameRule(world, RENAMED_GAME_RULES.get(name), value)) return;
+
+        // Ne jamais ignorer en silence : une régénération naturelle restée active fausse toute la partie.
+        Bukkit.getLogger().warning("[WereWolfPlugin] Game rule " + name + " not found on this server version");
+    }
+
+    /**
+     * GameRule est une classe jusqu'en 1.21.10 et une interface ensuite : un appel direct à getByName
+     * échouerait sur l'une des deux formes, d'où la réflexion.
+     */
+    @SuppressWarnings("unchecked")
+    private static boolean setGameRule(World world, String name, Object value) {
+        try {
+            GameRule<Object> gameRule = (GameRule<Object>) GameRule.class.getMethod("getByName", String.class).invoke(null, name);
+            return gameRule != null && world.setGameRule(gameRule, value);
+        } catch (ReflectiveOperationException | IllegalArgumentException e) {
+            return false;
+        }
     }
 
     @Override
@@ -77,17 +139,29 @@ public class VersionUtils_1_13 extends VersionUtils_1_12 {
 
     @Override
     public void spawnColoredParticle(Player player, Location location, Color color) {
-        Particle particle;
-        try {
-            particle = (Particle) Particle.class.getField("REDSTONE").get(null);
-        } catch (ReflectiveOperationException e) {
-            try {
-                particle = (Particle) Particle.class.getField("DUST").get(null);
-            } catch (ReflectiveOperationException ex) {
-                return;
-            }
+        this.spawnColoredParticle(player, location, color, 6, 0, 1.5f);
+    }
+
+    @Override
+    public void spawnColoredParticle(Player player, Location location, Color color, int count, double spread, float size) {
+        Particle particle = VersionedField.resolve(Particle.class, "DUST", "REDSTONE");
+        if (particle != null) {
+            player.spawnParticle(particle, location, count, spread, 0, spread, 0, new Particle.DustOptions(color, size));
         }
-        player.spawnParticle(particle, location, 6, new Particle.DustOptions(color, 1.5f));
+    }
+
+    /**
+     * La couleur du pseudo est portée par l'équipe : seul le texte visible compte dans la limite.
+     */
+    @Override
+    public void setPrefixAndColor(Team team, String prefix, ChatColor chatColor) {
+        team.setColor(chatColor);
+        team.setPrefix(prefix.substring(0, Math.min(this.getTeamTextLimit(), prefix.length())));
+    }
+
+    @Override
+    public int getTeamTextLimit() {
+        return 64;
     }
 
     @Override

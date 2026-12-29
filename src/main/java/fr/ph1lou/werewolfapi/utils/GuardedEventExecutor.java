@@ -39,6 +39,7 @@ import java.lang.reflect.Method;
 public class GuardedEventExecutor implements EventExecutor {
 
     private final Method method;
+    private final Class<?> eventClass;
     private final boolean requireAbility;
     private final boolean requireAlive;
     private final boolean requirePower;
@@ -46,6 +47,7 @@ public class GuardedEventExecutor implements EventExecutor {
     public GuardedEventExecutor(Method method) {
         this.method = method;
         this.method.setAccessible(true);
+        this.eventClass = method.getParameterTypes()[0];
         this.requireAbility = method.isAnnotationPresent(RequireAbility.class);
         this.requireAlive = method.isAnnotationPresent(RequireAlive.class);
         this.requirePower = method.isAnnotationPresent(RequirePower.class);
@@ -53,6 +55,11 @@ public class GuardedEventExecutor implements EventExecutor {
 
     @Override
     public void execute(Listener listener, Event event) throws EventException {
+        // Une HandlerList est partagée par toute une famille d'événements (EntityDamageEvent et
+        // EntityDamageByEntityEvent…) : Bukkit transmet aussi ceux qui ne sont pas du type attendu.
+        if (!this.eventClass.isInstance(event)) {
+            return;
+        }
         if (this.requireAbility && listener instanceof IRole
                 && !((IRole) listener).isAbilityEnabled()) {
             return;

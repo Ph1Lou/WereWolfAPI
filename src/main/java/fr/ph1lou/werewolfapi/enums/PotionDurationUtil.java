@@ -47,24 +47,64 @@ public enum PotionDurationUtil {
      * @return duration in tick
      */
     public static int getDuration(PotionEffectType potionEffectType, boolean isExtended, boolean isUpgraded) {
-        try {
-            PotionDurationUtil potionDurationUtil = PotionDurationUtil.valueOf(potionEffectType.getName());
-            if (isExtended) {
-                return potionDurationUtil.extended;
-            }
-            if (isUpgraded) {
-                return potionDurationUtil.upgraded;
-            }
-            return potionDurationUtil.base;
-        } catch (IllegalArgumentException exception) {
+        PotionDurationUtil potionDurationUtil = of(potionEffectType);
+        if (potionDurationUtil == null) {
             return 0;
+        }
+        if (isExtended) {
+            return potionDurationUtil.extended;
+        }
+        if (isUpgraded) {
+            return potionDurationUtil.upgraded;
+        }
+        return potionDurationUtil.base;
+    }
+
+    private static PotionDurationUtil of(PotionEffectType potionEffectType) {
+        UniversalPotionEffectType universal = UniversalPotionEffectType.getUniversalPotionEffectType(potionEffectType);
+        if (universal == null) {
+            return null;
+        }
+        switch (universal) {
+            case STRENGTH:
+                return INCREASE_DAMAGE;
+            case INSTANT_HEALTH:
+                return HEAL;
+            case INSTANT_DAMAGE:
+                return HARM;
+            case JUMP_BOOST:
+                return JUMP;
+            case SLOWNESS:
+                return SLOW;
+            case SPEED:
+                return SPEED;
+            case REGENERATION:
+                return REGENERATION;
+            case FIRE_RESISTANCE:
+                return FIRE_RESISTANCE;
+            case WATER_BREATHING:
+                return WATER_BREATHING;
+            case INVISIBILITY:
+                return INVISIBILITY;
+            case NIGHT_VISION:
+                return NIGHT_VISION;
+            case WEAKNESS:
+                return WEAKNESS;
+            case POISON:
+                return POISON;
+            case LUCK:
+                return LUCK;
+            case SLOW_FALLING:
+                return SLOW_FALLING;
+            default:
+                return null;
         }
     }
 
     public static int getAmplifier(PotionEffectType type, boolean upgraded) {
 
         if (upgraded) {
-            if (type == UniversalPotionEffectType.SLOWNESS.getPotionEffectType()) {
+            if (UniversalPotionEffectType.SLOWNESS.getPotionEffectType().equals(type)) {
                 return 3;
             }
             return 1;

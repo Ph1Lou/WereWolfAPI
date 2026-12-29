@@ -100,7 +100,7 @@ public class StructurePaster {
             case "OAK_DOOR":
                 return Material.matchMaterial("WOODEN_DOOR");
             case "OAK_TRAPDOOR":
-                return Material.matchMaterial("TRAPDOOR");
+                return Material.matchMaterial("TRAP_DOOR");
             case "OAK_FENCE":
                 return Material.matchMaterial("FENCE");
             case "WALL_TORCH":
