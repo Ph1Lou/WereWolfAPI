@@ -1,5 +1,9 @@
 package fr.ph1lou.werewolfapi.enums;
 
+/**
+ * @deprecated Le Simple Villageois n'a plus de kit.
+ */
+@Deprecated
 @SuppressWarnings({"unused"})
 public enum VillagerKit {
     MINER("werewolf.roles.villager.miner", "werewolf.roles.villager.miner_desc"),
