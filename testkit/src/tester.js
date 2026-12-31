@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { lirePlugin } from './jar.js';
-import { analyser, estActive } from './journal.js';
+import { analyser, estActive, resumer } from './journal.js';
 import { Bot } from './bots.js';
 import { Serveur, portLibre, preparer } from './serveur.js';
 
@@ -53,7 +53,7 @@ export async function testerDemarrage({
   const { erreurs, autres } = analyser(serveur.lignes, plugins, ignorer);
   for (const e of erreurs) echecs.push(`Erreur dans les logs :\n${e}`);
   dire(erreurs.length ? `✘ ${erreurs.length} erreur(s) des plugins dans les logs` : '✔ Aucune erreur des plugins dans les logs');
-  for (const e of erreurs) dire(e.split('\n').slice(0, 15).map(l => `    ${l}`).join('\n'));
+  for (const e of erreurs) dire(resumer(e, plugins).map(l => `    ${l}`).join('\n'));
   if (autres.length) dire(`ℹ ${autres.length} erreur(s) du serveur, sans lien avec les plugins : voir ${join(dossier, 'console.log')}`);
   return { reussi: echecs.length === 0, echecs, autres };
 }

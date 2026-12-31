@@ -45,3 +45,22 @@ export function estActive(lignes, nom) {
   const n = nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   return lignes.some(l => new RegExp(`\\[${n}\\] Enabling ${n} v`).test(l));
 }
+
+/** Garde l'utile d'une pile d'appels : les causes, leurs premiers appels et ceux des plugins testés. */
+export function resumer(erreur, plugins, parCause = 6) {
+  const resultat = [];
+  let depuisCause = 0;
+  let saut = false;
+  for (const brute of erreur.split('\n')) {
+    const ligne = brute.replace(/ ~?\[[^\]]*\]$/, '');
+    if (!CADRE.test(ligne)) depuisCause = 0;
+    else if (++depuisCause > parCause && !plugins.some(p => ligne.includes(`${p.paquet}.`))) {
+      if (!saut) resultat.push('\t...');
+      saut = true;
+      continue;
+    }
+    saut = false;
+    resultat.push(ligne);
+  }
+  return resultat;
+}

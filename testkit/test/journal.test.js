@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyser, estActive } from '../src/journal.js';
+import { analyser, estActive, resumer } from '../src/journal.js';
 import { javaPour } from '../src/versions.js';
 
 const plugins = [{ jar: '/x/werewolfplugin-1.14.jar', nom: 'WereWolfPlugin', paquet: 'fr.ph1lou.werewolfplugin' }];
@@ -34,4 +34,9 @@ test('activation', () => {
 test('version de Java', () => {
   assert.deepEqual(['1.8.8', '1.16.5', '1.17.1', '1.20.4', '1.20.6', '1.21.4', '26.1'].map(javaPour), [8, 8, 17, 17, 21, 21, 25]);
   assert.throws(() => javaPour('latest'));
+});
+test('résumé : garde la cause et les appels du plugin', () => {
+  const pile = ['Boum', ...Array(20).fill('\tat net.minecraft.A.b(A.java:1) ~[spigot.jar:1]'), '\tat fr.ph1lou.werewolfplugin.X.y(X.java:3) ~[?:?]', 'Caused by: java.lang.Error: x', '\tat a.B.c(B.java:1)'];
+  const r = resumer(pile.join('\n'), plugins, 2);
+  assert.deepEqual(r, ['Boum', '\tat net.minecraft.A.b(A.java:1)', '\tat net.minecraft.A.b(A.java:1)', '\t...', '\tat fr.ph1lou.werewolfplugin.X.y(X.java:3)', 'Caused by: java.lang.Error: x', '\tat a.B.c(B.java:1)']);
 });
