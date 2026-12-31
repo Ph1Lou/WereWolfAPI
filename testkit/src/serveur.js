@@ -15,10 +15,12 @@ export async function portLibre() {
 }
 
 /** Prépare un dossier de serveur neuf : même point de départ à chaque test. */
-export async function preparer(dossier, { plugins, port }) {
+export async function preparer(dossier, { plugins, tests = [], port }) {
   await rm(dossier, { recursive: true, force: true });
   await mkdir(join(dossier, 'plugins', 'WereWolfPlugin'), { recursive: true });
   for (const p of plugins) await copyFile(p.jar, join(dossier, 'plugins', basename(p.jar)));
+  if (tests.length) await mkdir(join(dossier, 'plugins', 'WereWolfTestKit', 'tests'), { recursive: true });
+  for (const [i, t] of tests.entries()) await copyFile(t, join(dossier, 'plugins', 'WereWolfTestKit', 'tests', `${i}-${basename(t)}`));
   await writeFile(join(dossier, 'eula.txt'), 'eula=true\n');
   await writeFile(join(dossier, 'server.properties'), [
     `server-port=${port}`, 'server-ip=127.0.0.1',
@@ -26,6 +28,7 @@ export async function preparer(dossier, { plugins, port }) {
     'enforce-secure-profile=false', // idem, à partir de la 1.19
     'level-seed=werewolf',          // même monde à chaque test
     'max-tick-time=-1',             // la génération de la carte peut bloquer un tick
+    'allow-flight=true',            // les bots ne tombent pas
     'spawn-protection=0', 'view-distance=4', 'max-players=60', 'allow-nether=false', ''
   ].join('\n'));
   // Une partie de test ne doit jamais être publiée ; en debug, aucune victoire n'est détectée.
@@ -73,6 +76,9 @@ export class Serveur {
       this.#attentes.add(a);
     });
   }
+
+  /** Appelle action pour chaque nouvelle ligne de la console, jusqu'à l'arrêt du serveur. */
+  suivre(action, fin) { this.#attentes.add({ ligne: action, fin }); }
 
   console(commande) { this.#processus.stdin.write(`${commande}\n`); }
 

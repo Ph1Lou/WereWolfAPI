@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import AdmZip from 'adm-zip';
-import { testerDemarrage } from '../src/tester.js';
+import { tester } from '../src/tester.js';
 
 const faux = fileURLToPath(new URL('../outils/faux-serveur.mjs', import.meta.url));
 
@@ -15,9 +15,13 @@ async function lancer(version, mode) {
   const zip = new AdmZip();
   zip.addFile('plugin.yml', Buffer.from('name: WereWolfPlugin\nversion: "1.14"\nmain: fr.ph1lou.werewolfplugin.Main\n'));
   zip.writeZip(plugin);
+  const kit = join(dossier, 'kit.jar');
+  const zipKit = new AdmZip();
+  zipKit.addFile('plugin.yml', Buffer.from('name: WereWolfTestKit\nversion: "1.0"\nmain: fr.ph1lou.werewolftestkit.WereWolfTestKit\n'));
+  zipKit.writeZip(kit);
   const serveur = join(dossier, 'serveur');
-  const r = await testerDemarrage({
-    version, plugin, dossier: serveur, observation: 1500, delaiDemarrage: 30_000, joueurs: 2,
+  const r = await tester({
+    version, plugin, kit, tests: mode.startsWith('roles') ? [kit] : [], dossier: serveur, observation: 1500, delaiDemarrage: 30_000, joueurs: 2,
     commande: ({ port }) => [process.execPath, faux, String(port), version, mode]
   });
   return { ...r, serveur };
@@ -40,3 +44,12 @@ for (const [mode, attendu] of [
     assert.match(r.echecs.join('\n'), attendu);
   });
 }
+
+test('tests de rôles : le nombre de bots suit chaque test', async () => {
+  const r = await lancer('1.21.4', 'roles');
+  assert.deepEqual(r.echecs, []);
+});
+test('tests de rôles : un échec est rapporté', async () => {
+  const r = await lancer('1.21.4', 'roles-echec');
+  assert.match(r.echecs.join('\n'), /A\.b : Le loup a survécu/);
+});

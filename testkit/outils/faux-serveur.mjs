@@ -9,6 +9,7 @@ const mcData = require('minecraft-data')(version);
 const log = (niveau, m) => console.log(`[12:00:00] [Server thread/${niveau}]: ${m}`);
 
 if (mode !== 'inactif') log('INFO', '[WereWolfPlugin] Enabling WereWolfPlugin v1.14');
+if (mode.startsWith('roles')) log('INFO', '[WereWolfTestKit] Enabling WereWolfTestKit v1.0');
 if (mode === 'crash') { console.log('boum'); process.exit(1); }
 const s = mc.createServer({ 'online-mode': false, host: '127.0.0.1', port, version, enforceSecureProfile: false });
 s.on('listening', () => log('INFO', 'Done (1.234s)! For help, type "help" or "?"'));
@@ -34,4 +35,14 @@ s.on('playerJoin', client => {
   client.on('chat_command', d => repondre(d.command));
   client.on('chat_command_signed', d => repondre(d.command));
 });
-readline.createInterface({ input: process.stdin }).on('line', l => { if (l === 'stop') { log('INFO', 'Stopping server'); process.exit(0); } });
+const kit = m => log('INFO', `[WereWolfTestKit] @@${m}`);
+const connectes = () => Object.values(s.clients).filter(c => c.state === 'play').length;
+const attendreJoueurs = async n => { while (connectes() !== n) await new Promise(ok => setTimeout(ok, 50)); };
+async function jouerRoles() {
+  kit('TOTAL 2');
+  kit('DEBUT A.a'); kit('JOUEURS 4'); await attendreJoueurs(4); kit('OK A.a|3|');
+  kit('DEBUT A.b'); kit('JOUEURS 1'); await attendreJoueurs(1);
+  kit(mode === 'roles-echec' ? 'ECHEC A.b|2|Le loup a survécu (A.java:12)' : 'OK A.b|2|');
+  kit('FIN ');
+}
+readline.createInterface({ input: process.stdin }).on('line', l => { if (l === 'testkit') jouerRoles(); if (l === 'stop') { log('INFO', 'Stopping server'); process.exit(0); } });

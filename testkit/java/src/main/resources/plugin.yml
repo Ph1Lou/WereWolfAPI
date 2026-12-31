@@ -1,0 +1,9 @@
+name: WereWolfTestKit
+version: "1.0"
+api-version: "1.13"
+author: Ph1Lou
+main: fr.ph1lou.werewolftestkit.WereWolfTestKit
+depend: [WereWolfPlugin]
+commands:
+  testkit:
+    description: Lance les tests, depuis la console

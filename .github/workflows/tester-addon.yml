@@ -16,6 +16,14 @@ on:
         description: "Jar de l'addon après mvn package (ex. target/*.jar). Vide : pas d'addon"
         type: string
         default: ''
+      addon-tests:
+        description: "Dossier du projet Maven des tests de l'addon (ex. tests). Vide : test de démarrage seul"
+        type: string
+        default: ''
+      tests-officiels:
+        description: Lancer aussi les tests des rôles de WereWolfPlugin
+        type: boolean
+        default: false
       plugin-ref:
         description: Branche, tag ou commit de WereWolfPlugin
         type: string
@@ -71,11 +79,26 @@ jobs:
         if: inputs.addon-jar != ''
         working-directory: addon
         run: mvn -B -q package -DskipTests
+      - run: mvn -B -q install
+        working-directory: api/testkit/java
+      - if: inputs.tests-officiels
+        run: mvn -B -q package
+        working-directory: api/testkit/roles
+      - name: Construire les tests de l'addon
+        if: inputs.addon-tests != ''
+        working-directory: addon
+        env:
+          TESTS: ${{ inputs.addon-tests }}
+        run: mvn -B -q install -DskipTests && mvn -B -q package -DskipTests -f "$TESTS"
       - name: Rassembler les jars
         env:
           ADDON: ${{ inputs.addon-jar }}
+          TESTS: ${{ inputs.addon-tests }}
         run: |
-          mkdir -p jars/addon
+          mkdir -p jars/addon jars/tests
+          cp api/testkit/java/target/werewolftestkit.jar jars/
+          if [ -f api/testkit/roles/target/werewolftests.jar ]; then cp api/testkit/roles/target/werewolftests.jar jars/tests/; fi
+          if [ -n "$TESTS" ]; then cp "addon/$TESTS"/target/*.jar jars/tests/; fi
           cp plugin/target/werewolfplugin-*.jar jars/werewolfplugin.jar
           if [ -n "$ADDON" ]; then
             mapfile -t trouves < <(cd addon && compgen -G "$ADDON" | grep -vE '(^|/)original-|-(sources|javadoc)\.jar$')
@@ -121,8 +144,9 @@ jobs:
           shopt -s nullglob
           args=()
           for jar in jars/addon/*.jar; do args+=(--addon "$jar"); done
+          for jar in jars/tests/*.jar; do args+=(--tests "$jar"); done
           node bin/tester.js --version "$VERSION" --serveur "serveurs/spigot-$VERSION.jar" \
-            --plugin jars/werewolfplugin.jar "${args[@]}"
+            --plugin jars/werewolfplugin.jar --kit jars/werewolftestkit.jar "${args[@]}"
       - if: always()
         uses: actions/upload-artifact@v7
         with:

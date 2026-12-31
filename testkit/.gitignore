@@ -4,3 +4,4 @@ travail/
 *.log
 serveurs/
 jars/
+target/
