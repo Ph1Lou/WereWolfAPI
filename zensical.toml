@@ -1,0 +1,39 @@
+[project]
+site_name = "WereWolfAPI"
+site_description = "Une API pour ajouter du contenu au plugin LG UHC"
+site_url = "https://doc-werewolfapi.ph1lou.fr/"
+repo_url = "https://github.com/Ph1Lou/WereWolfAPI"
+repo_name = "Ph1Lou/WereWolfAPI"
+edit_uri = "edit/master/docs/"
+nav = [
+  { "Installation" = "index.md" },
+  { "Premiers pas" = "premier-pas.md" },
+  { "Les clefs" = "les-clefs.md" },
+  { "Créer un rôle" = "creer-un-role.md" },
+  { "Créer une commande" = "creer-une-commande.md" },
+  { "Créer un scénario" = "creer-un-scenario.md" },
+  { "Créer un timer" = "creer-un-timer.md" },
+  { "Créer une configuration" = "creer-une-configuration.md" },
+  { "Créer un événement aléatoire" = "creer-un-event-aleatoire.md" },
+]
+
+[project.theme]
+language = "fr"
+font = false
+features = [
+  "navigation.footer",
+  "content.action.edit",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Passer en mode sombre"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Passer en mode clair"
