@@ -6,6 +6,10 @@ import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * @deprecated Le Loup-Garou Vengeur gagne maintenant des cœurs pour chaque Loup-Garou mort, sans enregistrement.
+ */
+@Deprecated
 @StatisticsEvent(key = "werewolf.avenger_list_register")
 public class RegisterAvengerListEvent extends SelectionEvent {
 

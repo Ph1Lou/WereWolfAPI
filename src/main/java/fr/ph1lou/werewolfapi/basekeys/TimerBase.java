@@ -54,8 +54,6 @@ public class TimerBase {
     public static final String PYROMANE_COVER_COOLDOWN = "werewolf.roles.pyromane.timers.cover_cooldown";
     public static final String PYROMANE_HEART_LOSS_DURATION = "werewolf.roles.pyromane.timers.heart_loss_duration";
     public static final String PYROMANE_FIRE_DURATION = "werewolf.roles.pyromane.timers.fire_duration";
-    public static final String PYROMANE_IGNITION_DELAY_MIN = "werewolf.roles.pyromane.timers.ignition_delay_min";
-    public static final String PYROMANE_IGNITION_DELAY_MAX = "werewolf.roles.pyromane.timers.ignition_delay_max";
     public static final String RONIN_HEMORRHAGE_DELAY = "werewolf.roles.ronin.timers.hemorrhage_delay";
 
     public static final String URN_VOTE_1_START = "werewolf.configurations.buildings.timers.urn_vote_1_start.name";

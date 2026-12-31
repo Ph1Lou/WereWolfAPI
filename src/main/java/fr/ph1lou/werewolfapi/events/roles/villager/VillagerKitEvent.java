@@ -8,6 +8,10 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * @deprecated Le Simple Villageois n'a plus de kit, l'événement n'est plus appelé.
+ */
+@Deprecated
 @StatisticsEvent(key = "werewolf.villager_kit")
 public class VillagerKitEvent extends Event {
 

@@ -8,6 +8,10 @@ import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
+/**
+ * @deprecated L'Aubergiste n'obtient plus de vitesse, l'événement n'est plus appelé.
+ */
+@Deprecated
 @StatisticsEvent(key = "werewolf.innkeeper.speed")
 public class InnkeeperSpeedEvent extends Event implements Cancellable {
     private static final HandlerList HANDLERS_LIST = new HandlerList();

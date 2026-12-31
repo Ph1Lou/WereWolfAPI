@@ -25,7 +25,6 @@ public class IntValueBase {
     public static final String SUCCUBUS_DISTANCE = "werewolf.roles.succubus.configurations.distance";
     public static final String FLUTE_PLAYER_DISTANCE = "werewolf.roles.flute_player.configurations.distance";
     public static final String AMNESIAC_LOVER_DISTANCE = "werewolf.lovers.amnesiac_lover.configurations.distance";
-    public static final String AVENGER_WEREWOLF_DISTANCE = "werewolf.roles.avenger_werewolf.configurations.distance";
     public static final String BEAR_TRAINER_DISTANCE = "werewolf.roles.bear_trainer.configurations.distance";
     public static final String PRIESTESS_DISTANCE = "werewolf.roles.priestess.configurations.distance";
     public static final String FOX_SMELL_NUMBER = "werewolf.roles.fox.configurations.fox_smell_number";
@@ -45,6 +44,7 @@ public class IntValueBase {
     public static final String AURAMANCER_DISTANCE = "werewolf.roles.auramancer.configurations.distance";
     public static final String ROMULUS_REMUS_DISTANCE_BROTHER = "werewolf.roles.romulus_remus.configuration.distance_brother";
     public static final String RENEGADE_DISTANCE = "werewolf.roles.renegade.configurations.distance";
+    public static final String SILENCER_WEREWOLF_DISTANCE = "werewolf.roles.silencer_werewolf.configurations.distance";
     public static final String ALERTER_DISTANCE = "werewolf.roles.alerter_werewolf.distance";
     public static final String INFECT_CORRUPTION_TIME = "werewolf.roles.infect_father_of_the_wolves.configurations.corruption_time";
     public static final String INFECT_CORRUPTION_DISTANCE = "werewolf.roles.infect_father_of_the_wolves.configurations.corruption_distance";
@@ -57,7 +57,6 @@ public class IntValueBase {
     public static final String VAUDOUISTE_SACRIFICE_HEALTH = "werewolf.roles.vaudouiste.configurations.sacrifice_health";
     public static final String ALPHA_ABSORPTION_AMPLIFIER = "werewolf.roles.alpha_werewolf.configurations.absorption_amplifier";
     public static final String AMNESIAC_WEREWOLF_PROXIMITY_RANGE = "werewolf.roles.amnesiac_werewolf.configurations.proximity_range";
-    public static final String AMNESIAC_WEREWOLF_HOWLING_RANGE = "werewolf.roles.amnesiac_werewolf.configurations.howling_range";
     public static final String COUNTERFEITER_HEART_LOSS = "werewolf.roles.counterfeiter_werewolf.configurations.heart_loss";
     public static final String BENEFACTOR_MIN_CLIENTS = "werewolf.roles.benefactor.configurations.min_clients";
     public static final String BENEFACTOR_REGEN_HEALTH = "werewolf.roles.benefactor.configurations.regen_health";
@@ -76,8 +75,6 @@ public class IntValueBase {
     public static final String WHITE_WEREWOLF_HEALTH_BONUS = "werewolf.roles.white_werewolf.configurations.health_bonus";
     public static final String CURSED_LOVER_HEALTH_BONUS = "werewolf.lovers.cursed_lover.configurations.health_bonus";
     public static final String CURSED_LOVER_HEALTH_PENALTY = "werewolf.lovers.cursed_lover.configurations.health_penalty";
-    public static final String DETECTIVE_FIRST_EPISODE = "werewolf.roles.detective.configurations.first_episode";
-    public static final String DETECTIVE_GUESS_EPISODE = "werewolf.roles.detective.configurations.guess_episode";
     public static final String HUNTER_BASE_BONUS = "werewolf.roles.hunter.configurations.base_bonus";
     public static final String HUNTER_BONUS_INCREMENT = "werewolf.roles.hunter.configurations.bonus_increment";
     public static final String PROTECTOR_FALL_REDUCTION = "werewolf.roles.protector.configurations.fall_reduction";
@@ -103,7 +100,6 @@ public class IntValueBase {
     public static final String RIVAL_SPEED_AMPLIFIER = "werewolf.roles.rival.configurations.speed_amplifier";
     public static final String PYROMANE_HEART_LOSS_AMOUNT = "werewolf.roles.pyromane.configurations.heart_loss";
     public static final String PYROMANE_FIRE_PROXIMITY = "werewolf.roles.pyromane.configurations.fire_proximity";
-    public static final String PYROMANE_BUILDING_PROXIMITY = "werewolf.roles.pyromane.configurations.building_proximity";
     public static final String PYROMANE_MIN_BURN_RESISTANCE = "werewolf.roles.pyromane.configurations.min_burn_resistance";
     public static final String PYROMANE_BURN_INITIAL = "werewolf.roles.pyromane.configurations.burn_initial";
     public static final String PYROMANE_BURN_INCREMENT = "werewolf.roles.pyromane.configurations.burn_increment";

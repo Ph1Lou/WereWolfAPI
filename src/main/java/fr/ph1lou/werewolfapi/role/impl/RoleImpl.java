@@ -139,7 +139,6 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
     public void second() {
     }
 
-
     @Override
     public boolean isWereWolf() {
         return this.infected;
@@ -189,7 +188,6 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
 
         if (!this.isWereWolf()) return;
 
-        this.playerWW.addPotionModifier(PotionModifier.add(UniversalPotionEffectType.NIGHT_VISION, RoleBase.WEREWOLF));
         if (game.isDay(Day.DAY)) return;
         this.playerWW.addPotionModifier(PotionModifier.add(UniversalPotionEffectType.STRENGTH, RoleBase.WEREWOLF));
     }
@@ -204,7 +202,6 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
         this.playerWW = playerWW;
         this.uuid = playerWW.getUUID();
     }
-
 
     @Override
     public final boolean isSolitary() {
