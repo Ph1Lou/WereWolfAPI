@@ -1,0 +1,31 @@
+name: Tests sur Spigot
+
+on:
+  push:
+    branches: [master]
+    paths: &chemins ['src/**', 'pom.xml', 'testkit/**', '.github/workflows/testkit.yml', '.github/workflows/tester-addon.yml']
+  pull_request:
+    paths: *chemins
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  kit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: testkit
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: testkit/package-lock.json }
+      - run: npm ci
+      - run: npm test
+
+  spigot:
+    uses: ./.github/workflows/tester-addon.yml
+    with:
+      accepter-eula: true # https://aka.ms/MinecraftEULA
+      api-ref: ${{ github.sha }}

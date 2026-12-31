@@ -1,0 +1,37 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { analyser, estActive } from '../src/journal.js';
+import { javaPour } from '../src/versions.js';
+
+const plugins = [{ jar: '/x/werewolfplugin-1.14.jar', nom: 'WereWolfPlugin', paquet: 'fr.ph1lou.werewolfplugin' }];
+const w = m => `[12:00:00] [Server thread/WARN]: ${m}`;
+
+test('printStackTrace du plugin : une seule erreur', () => {
+  const { erreurs } = analyser([w('java.lang.NullPointerException'), w('\tat org.bukkit.X.y(X.java:1)'), w('\tat fr.ph1lou.werewolfplugin.Main.a(Main.java:2)')], plugins);
+  assert.equal(erreurs.length, 1);
+});
+test('exception journalisée dans un événement', () => {
+  const { erreurs } = analyser(['[12:00:00 ERROR]: Could not pass event PlayerJoinEvent to WereWolfPlugin v1.14', 'org.bukkit.event.EventException', '\tat fr.ph1lou.werewolfplugin.A.b(A.java:1)', 'Caused by: java.lang.Error: x'], plugins);
+  assert.equal(erreurs.length, 1);
+});
+test('rôle ignoré au chargement', () => {
+  assert.equal(analyser([w('[WereWolfPlugin] Skipping class fr.x.Role of werewolf')], plugins).erreurs.length, 1);
+});
+test('erreur du serveur seul : signalée à part', () => {
+  const r = analyser(['[12:00:00] [Server thread/ERROR]: No key layers in MapLike[{}]'], plugins);
+  assert.deepEqual([r.erreurs.length, r.autres.length], [0, 1]);
+});
+test('site des contributeurs injoignable : pas une erreur', () => {
+  assert.equal(analyser([w('[WereWolfPlugin] Unable to read contributeurs.json online: java.io.IOException: 503')], plugins).erreurs.length, 0);
+});
+test('erreur connue ignorée', () => {
+  assert.equal(analyser([w('[WereWolfPlugin] Skipping class A')], plugins, [/Skipping class A/]).erreurs.length, 0);
+});
+test('activation', () => {
+  assert.ok(estActive(['[12:00:00] [Server thread/INFO]: [WereWolfPlugin] Enabling WereWolfPlugin v1.14'], 'WereWolfPlugin'));
+  assert.ok(!estActive(['[WereWolfPlugin] Loading WereWolfPlugin v1.14'], 'WereWolfPlugin'));
+});
+test('version de Java', () => {
+  assert.deepEqual(['1.8.8', '1.16.5', '1.17.1', '1.20.4', '1.20.6', '1.21.4', '26.1'].map(javaPour), [8, 8, 17, 17, 21, 21, 25]);
+  assert.throws(() => javaPour('latest'));
+});
