@@ -137,8 +137,7 @@ public final class PartieTest {
             jeu.setTotalRoles(total);
             // Sans monstres, personne ne meurt par accident.
             jeu.getMapManager().getWorld().setDifficulty(Difficulty.PEACEFUL);
-            Player hote = Bukkit.getOnlinePlayers().iterator().next();
-            hote.performCommand("a " + jeu.translate("werewolf.commands.admin.start.command"));
+            this.commandeAdmin("werewolf.commands.admin.start.command");
             if (!jeu.isState(StateGame.TRANSPORTATION)) {
                 throw new AssertionError("La partie n'a pas démarré, état : " + jeu.getState());
             }
@@ -223,6 +222,10 @@ public final class PartieTest {
 
     /* ---------- Outils ---------- */
 
+    private void commandeAdmin(String cle) {
+        Bukkit.getOnlinePlayers().iterator().next().performCommand("a " + this.jeu().translate(cle));
+    }
+
     /**
      * À appeler avant l'action qui déclenche l'événement.
      */
@@ -256,10 +259,12 @@ public final class PartieTest {
     void terminer() {
         this.surServeur(() -> {
             this.ecoutes.forEach(Ecoute::arreter);
-            this.jeu().stopGame();
+            WereWolfAPI ancienne = this.jeu();
+            // stopGame() seul laisserait tourner la boucle de l'ancienne partie.
+            this.commandeAdmin("werewolf.commands.admin.stop.command");
+            verifier(this.jeu() != ancienne, "La partie ne s'est pas arrêtée");
             return null;
         });
-        this.attendre("la nouvelle partie", 60, () -> this.jeu().isState(StateGame.LOBBY));
         this.regler(config -> this.restaurations.forEach(restauration -> restauration.accept(config)));
     }
 }
