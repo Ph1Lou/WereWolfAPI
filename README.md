@@ -20,7 +20,7 @@ d'intéragir avec le plugin.
 <https://doc-werewolfapi.ph1lou.fr/>
 
 Le texte est dans le dossier `docs/`. Il est publié automatiquement à chaque modification sur `master`. Pour l'essayer chez
-soi : `pip install -r docs/requirements.txt`, puis `mkdocs serve`.
+soi : `pip install -r requirements-docs.txt`, puis `zensical serve`.
 
 ## Authors
 
