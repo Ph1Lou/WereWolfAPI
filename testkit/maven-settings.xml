@@ -1,0 +1,10 @@
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0">
+    <mirrors>
+        <!-- L'ancienne adresse de PaperMC, encore dans le pom.xml du plugin, répond 403. -->
+        <mirror>
+            <id>papermc-actuel</id>
+            <mirrorOf>papermc</mirrorOf>
+            <url>https://repo.papermc.io/repository/maven-public/</url>
+        </mirror>
+    </mirrors>
+</settings>
