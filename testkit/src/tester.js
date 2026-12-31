@@ -12,7 +12,7 @@ const pause = ms => new Promise(ok => setTimeout(ok, ms));
  * leur répond, les tests de rôles passent et rien ne casse jusqu'à l'arrêt.
  */
 export async function tester({
-  version, plugin, addons = [], kit, tests = [], commande, dossier, joueurs = 3,
+  version, plugin, addons = [], kit, tests = [], part, commande, dossier, joueurs = 3,
   delaiDemarrage = 300_000, observation = 10_000, ignorer = [], dire = () => {}
 }) {
   const plugins = [plugin, ...addons, ...(tests.length ? [kit] : [])].map(lirePlugin);
@@ -45,7 +45,7 @@ export async function tester({
       if (partis.length) throw new Error(partis.map(b => `${b.nom} (${b.fin})`).join(', '));
       if (serveur.arret) throw new Error(`le serveur s'est arrêté (${serveur.arret})`);
     });
-    if (tests.length && !echecs.length) echecs.push(...await executerTests({ serveur, bots, version, port, dire }));
+    if (tests.length && !echecs.length) echecs.push(...await executerTests({ serveur, bots, version, port, part, dire }));
   } finally {
     for (const b of bots) b.quitter();
     await serveur.arreter();

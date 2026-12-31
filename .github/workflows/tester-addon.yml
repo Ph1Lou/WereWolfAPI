@@ -60,10 +60,13 @@ jobs:
       - id: matrice
         env:
           VERSIONS: ${{ inputs.versions }}
+          OFFICIELS: ${{ inputs.tests-officiels }}
         run: |
           node --input-type=module -e '
             import { javaPour } from "./api/testkit/src/versions.js";
-            const include = JSON.parse(process.env.VERSIONS).map(version => ({ version, java: javaPour(version) }));
+            const parts = process.env.OFFICIELS === "true" ? 4 : 1;
+            const include = JSON.parse(process.env.VERSIONS).flatMap(version =>
+              Array.from({ length: parts }, (_, i) => ({ version, java: javaPour(version), part: `${i + 1}/${parts}`, numero: i + 1 })));
             console.log("matrice=" + JSON.stringify({ include }));
           ' >> "$GITHUB_OUTPUT"
       - run: mvn -B -q install -DskipTests -Dmaven.javadoc.skip=true
@@ -110,7 +113,7 @@ jobs:
 
   spigot:
     needs: preparer
-    name: Spigot ${{ matrix.version }}
+    name: Spigot ${{ matrix.version }} (${{ matrix.part }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -139,18 +142,19 @@ jobs:
       - name: Tester
         env:
           VERSION: ${{ matrix.version }}
+          PART: ${{ matrix.part }}
           EULA: ${{ inputs.accepter-eula }}
         run: |
           shopt -s nullglob
           args=()
           for jar in jars/addon/*.jar; do args+=(--addon "$jar"); done
           for jar in jars/tests/*.jar; do args+=(--tests "$jar"); done
-          node bin/tester.js --version "$VERSION" --serveur "serveurs/spigot-$VERSION.jar" \
+          node bin/tester.js --version "$VERSION" --part "$PART" --serveur "serveurs/spigot-$VERSION.jar" \
             --plugin jars/werewolfplugin.jar --kit jars/werewolftestkit.jar "${args[@]}"
       - if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: console-${{ matrix.version }}
+          name: console-${{ matrix.version }}-${{ matrix.numero }}
           path: testkit/travail/*/console.log
           if-no-files-found: ignore
           retention-days: 7

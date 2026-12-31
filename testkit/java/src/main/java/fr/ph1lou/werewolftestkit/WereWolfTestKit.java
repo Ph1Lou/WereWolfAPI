@@ -33,6 +33,7 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
     private static final int BORDURE = 200;
 
     private final Serveur serveur = new Serveur(this);
+    private final Messages messages = new Messages(this::signaler);
     private Thread tests;
 
     @Override
@@ -50,17 +51,31 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
 
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
-        if (sender instanceof ConsoleCommandSender && this.tests == null) {
-            this.tests = new Thread(this::lancer, "WereWolfTestKit");
+        if (!(sender instanceof ConsoleCommandSender)) {
+            return true;
+        }
+        if (args.length == 3 && args[0].equals("lu")) {
+            this.messages.repondre(args[1], args[2]);
+        } else if (args.length == 2 && this.tests == null) {
+            int part = Integer.parseInt(args[0]);
+            int parts = Integer.parseInt(args[1]);
+            this.tests = new Thread(() -> this.lancer(part, parts), "WereWolfTestKit");
             this.tests.setDaemon(true);
             this.tests.start();
         }
         return true;
     }
 
-    private void lancer() {
+    /**
+     * Les tests peuvent être répartis entre plusieurs serveurs : celui-ci en fait une part.
+     */
+    private void lancer(int part, int parts) {
         try {
-            List<Method> methodes = this.chargerTests();
+            List<Method> tous = this.chargerTests();
+            List<Method> methodes = new ArrayList<>();
+            for (int i = part - 1; i < tous.size(); i += parts) {
+                methodes.add(tous.get(i));
+            }
             this.signaler("TOTAL", String.valueOf(methodes.size()));
             this.preparerServeur();
             for (Method methode : methodes) {
@@ -90,7 +105,7 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
         int joueurs = methode.getAnnotation(WereWolfTest.class).joueurs();
         long debut = System.nanoTime();
         String echec = null;
-        PartieTest partie = new PartieTest(this, this.serveur, joueurs);
+        PartieTest partie = new PartieTest(this, this.serveur, this.messages, joueurs);
 
         this.signaler("DEBUT", nom);
         this.signaler("JOUEURS", String.valueOf(joueurs));

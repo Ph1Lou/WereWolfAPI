@@ -1,10 +1,22 @@
 package fr.ph1lou.werewolftestkit;
 
 import fr.ph1lou.werewolfapi.enums.StatePlayer;
+import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
+import fr.ph1lou.werewolfapi.role.interfaces.IAffectedPlayers;
+import fr.ph1lou.werewolfapi.role.interfaces.IPower;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.player.PlayerInteractAtEntityEvent;
+import org.bukkit.event.player.PlayerInteractEntityEvent;
+import org.bukkit.event.player.PlayerItemConsumeEvent;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.util.Vector;
 
 import java.util.function.Function;
 
@@ -62,6 +74,119 @@ public final class JoueurTest {
             this.joueur().performCommand(commande.toString());
             return null;
         });
+    }
+
+    /**
+     * Place le joueur à une distance donnée d'un autre, en l'air pour ne pas dépendre du relief.
+     */
+    public void placerPresDe(JoueurTest autre, double distance) {
+        this.partie.surServeur(() -> {
+            Location lieu = autre.joueur().getLocation().clone().add(distance, 0, 0);
+            this.joueur().teleport(lieu);
+            return null;
+        });
+        this.partie.attendre("le déplacement de " + this, 10, () -> {
+            Location lieu = this.joueur().getLocation();
+            Location cible = autre.joueur().getLocation();
+            return lieu.getWorld() == cible.getWorld() && Math.abs(lieu.distance(cible) - distance) < 1;
+        });
+    }
+
+    public boolean aEffet(UniversalPotionEffectType effet) {
+        return this.partie.surServeur(() -> this.joueur().hasPotionEffect(effet.getPotionEffectType()));
+    }
+
+    public void attendreEffet(UniversalPotionEffectType effet, boolean present) {
+        this.partie.attendre(this + (present ? " reçoit " : " perd ") + effet, 10, () -> this.aEffet(effet) == present);
+    }
+
+    /**
+     * Vie maximale en demi-cœurs : 20 pour un joueur ordinaire.
+     */
+    public double vieMax() {
+        return this.partie.surServeur(this.playerWW::getMaxHealth);
+    }
+
+    public void attendreVieMax(double attendue) {
+        this.partie.attendre(this + " à " + attendue + " de vie maximale (" + this.vieMax() + " avant)", 10,
+                () -> this.playerWW.getMaxHealth() == attendue);
+    }
+
+    public double vie() {
+        return this.partie.surServeur(() -> this.joueur().getHealth());
+    }
+
+    public void fixerVie(double vie) {
+        this.partie.surServeur(() -> {
+            this.joueur().setHealth(vie);
+            return null;
+        });
+    }
+
+    public boolean aUnPouvoir() {
+        return this.role(role -> ((IPower) role).hasPower());
+    }
+
+    public boolean aPourCible(JoueurTest cible) {
+        return this.role(role -> ((IAffectedPlayers) role).getAffectedPlayers().contains(cible.joueurWW()));
+    }
+
+    /**
+     * Inflige des dégâts sans chercher à tuer.
+     */
+    public void blesser(JoueurTest cible, double degats) {
+        this.partie.surServeur(() -> {
+            cible.joueur().setNoDamageTicks(0);
+            cible.joueur().damage(degats, this.joueur());
+            return null;
+        });
+    }
+
+    public void mangerPommeDor() {
+        this.evenement(player -> new PlayerItemConsumeEvent(player, new ItemStack(Material.GOLDEN_APPLE)));
+    }
+
+    /**
+     * Déclenche ce que fait un joueur qui retire son armure puis ferme son inventaire.
+     */
+    public void retirerArmure() {
+        this.partie.surServeur(() -> {
+            this.joueur().getInventory().setArmorContents(new ItemStack[4]);
+            return null;
+        });
+        this.evenement(player -> new InventoryCloseEvent(player.getOpenInventory()));
+    }
+
+    public void sAccroupir(boolean accroupi) {
+        this.partie.surServeur(() -> {
+            this.joueur().setSneaking(accroupi);
+            return null;
+        });
+    }
+
+    public void cliquerSur(JoueurTest cible) {
+        this.evenement(player -> new PlayerInteractEntityEvent(player, cible.joueur()));
+        this.evenement(player -> new PlayerInteractAtEntityEvent(player, cible.joueur(), new Vector()));
+    }
+
+    private void evenement(Function<Player, Event> creation) {
+        this.partie.surServeur(() -> {
+            Bukkit.getPluginManager().callEvent(creation.apply(this.joueur()));
+            return null;
+        });
+    }
+
+    /**
+     * Attend un message dans le chat du joueur et rend son texte.
+     *
+     * @param cle la clé de traduction du message
+     */
+    public String attendreMessage(String cle, int secondes) {
+        return this.partie.messages().attendre(this.nom(), cle, this.partie.surServeur(() -> this.partie.jeu().translate(cle)), secondes);
+    }
+
+    public boolean aRecuMessage(String cle) {
+        return this.partie.messages().chercher(this.nom(), this.partie.surServeur(() -> this.partie.jeu().translate(cle))) != null;
     }
 
     Player joueur() {

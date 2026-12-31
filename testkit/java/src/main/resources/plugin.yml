@@ -6,4 +6,4 @@ main: fr.ph1lou.werewolftestkit.WereWolfTestKit
 depend: [WereWolfPlugin]
 commands:
   testkit:
-    description: Lance les tests, depuis la console
+    description: Commande du lanceur, réservée à la console

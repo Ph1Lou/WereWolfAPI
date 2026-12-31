@@ -3,6 +3,9 @@ package fr.ph1lou.werewolftestkit;
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
 import fr.ph1lou.werewolfapi.basekeys.TimerBase;
 import fr.ph1lou.werewolfapi.enums.StateGame;
+import fr.ph1lou.werewolfapi.events.game.day_cycle.DayEvent;
+import fr.ph1lou.werewolfapi.events.game.day_cycle.NightEvent;
+import fr.ph1lou.werewolfapi.events.werewolf.AppearInWereWolfListEvent;
 import fr.ph1lou.werewolfapi.enums.StatePlayer;
 import fr.ph1lou.werewolfapi.events.game.game_cycle.WinEvent;
 import fr.ph1lou.werewolfapi.game.IConfiguration;
@@ -11,6 +14,9 @@ import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
+import org.bukkit.event.EventPriority;
+import org.bukkit.event.HandlerList;
+import org.bukkit.event.Listener;
 import org.bukkit.plugin.Plugin;
 
 import java.util.ArrayList;
@@ -35,9 +41,13 @@ public final class PartieTest {
     private final Map<String, Integer> composition = new LinkedHashMap<>();
     private final List<Consumer<IConfiguration>> restaurations = new ArrayList<>();
     private final List<Ecoute<?>> ecoutes = new ArrayList<>();
+    private final Listener hasard = new Listener() {
+    };
+    private final Messages messages;
     private Ecoute<WinEvent> victoires;
 
-    PartieTest(Plugin plugin, Serveur serveur, int nombreJoueurs) {
+    PartieTest(Plugin plugin, Serveur serveur, Messages messages, int nombreJoueurs) {
+        this.messages = messages;
         this.plugin = plugin;
         this.serveur = serveur;
         this.nombreJoueurs = nombreJoueurs;
@@ -95,6 +105,27 @@ public final class PartieTest {
         });
     }
 
+    /**
+     * Active un événement aléatoire à coup sûr. Les autres sont coupés.
+     */
+    public PartieTest evenementAleatoire(String cle) {
+        return this.regler(config -> config.setProbability(cle, 100));
+    }
+
+    /**
+     * Fixe la graine du hasard de la partie juste avant qu'un événement soit traité.
+     */
+    public PartieTest fixerHasard(Class<? extends Event> type, long graine) {
+        return this.surServeur(() -> {
+            Bukkit.getPluginManager().registerEvent(type, this.hasard, EventPriority.LOWEST, (listener, event) -> {
+                if (type.isInstance(event)) {
+                    this.jeu().getRandom().setSeed(graine);
+                }
+            }, this.plugin);
+            return this;
+        });
+    }
+
     private PartieTest regler(Consumer<IConfiguration> reglage) {
         return this.surServeur(() -> {
             reglage.accept(this.jeu().getConfig());
@@ -113,7 +144,8 @@ public final class PartieTest {
         });
         this.timer(TimerBase.INVULNERABILITY, 0)
                 .timer(TimerBase.PVP, 0)
-                .timer(TimerBase.ROLE_DURATION, 1)
+                .timer(TimerBase.ROLE_DURATION, 3) // après le jour 1, que le plugin annonce une seconde après le départ
+                .timer(TimerBase.DAY_DURATION, 3000) // les jours suivants ne viennent que de jour() et nuit()
                 .timer(TimerBase.LOVER_DURATION, 5)
                 .timer(TimerBase.WEREWOLF_LIST, 5)
                 .timer(TimerBase.BORDER_BEGIN, 3600)
@@ -211,6 +243,35 @@ public final class PartieTest {
         this.attendre("la mort de " + joueur, DELAI_MORT, () -> joueur.joueurWW().isState(StatePlayer.DEATH));
     }
 
+    /**
+     * Le jour se lève. Un épisode dure deux jours et commence un jour impair.
+     */
+    public void jour(int numero) {
+        this.declencher(new DayEvent(numero));
+    }
+
+    public void nuit(int numero) {
+        this.declencher(new NightEvent(numero));
+    }
+
+    public void declencher(Event event) {
+        this.surServeur(() -> {
+            Bukkit.getPluginManager().callEvent(event);
+            return null;
+        });
+    }
+
+    /**
+     * Vrai si le premier joueur voit le second dans sa liste des Loups-Garous.
+     */
+    public boolean voitCommeLoup(JoueurTest joueur, JoueurTest cible) {
+        return this.surServeur(() -> {
+            AppearInWereWolfListEvent event = new AppearInWereWolfListEvent(joueur.joueurWW(), cible.joueurWW());
+            Bukkit.getPluginManager().callEvent(event);
+            return event.isAppear();
+        });
+    }
+
     public void attendreVictoire(String camp) {
         String gagnant = this.victoires.attendre(20).getRole();
         verifier(gagnant.equals(camp), String.format("Victoire de %s au lieu de %s", gagnant, camp));
@@ -247,6 +308,10 @@ public final class PartieTest {
         return this.serveur.executer(action);
     }
 
+    Messages messages() {
+        return this.messages;
+    }
+
     public static void verifier(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
@@ -259,6 +324,7 @@ public final class PartieTest {
     void terminer() {
         this.surServeur(() -> {
             this.ecoutes.forEach(Ecoute::arreter);
+            HandlerList.unregisterAll(this.hasard);
             WereWolfAPI ancienne = this.jeu();
             if (ancienne.isState(StateGame.LOBBY)) {
                 return null; // le test n'a pas démarré de partie

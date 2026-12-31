@@ -7,7 +7,7 @@ const DELAI_SANS_NOUVELLES = 15 * 60_000;
  * Lance les tests du plugin WereWolfTestKit et suit leur déroulement dans la console.
  * Chaque test demande son nombre de joueurs : on connecte ou déconnecte des bots.
  */
-export async function executerTests({ serveur, bots, version, port, dire }) {
+export async function executerTests({ serveur, bots, version, port, part = '1/1', dire }) {
   const echecs = [];
   let total = 0;
   let faits = 0;
@@ -51,7 +51,17 @@ export async function executerTests({ serveur, bots, version, port, dire }) {
       const [nom, secondes, ...message] = contenu.split('|');
       switch (type) {
         case 'TOTAL': total = Number(contenu); break;
-        case 'DEBUT': enCours = contenu; break;
+        case 'DEBUT':
+          enCours = contenu;
+          for (const b of bots) b.messages.length = 0;
+          break;
+        case 'LIRE': {
+          const [id, joueur, motif] = contenu.split('|');
+          const recherche = new RegExp(Buffer.from(motif, 'base64').toString('utf8'));
+          const trouve = bots.find(b => b.nom === joueur)?.messages.map(m => m.replace(/§./g, '')).findLast(m => recherche.test(m));
+          serveur.console(`testkit lu ${id} ${trouve === undefined ? '-' : Buffer.from(trouve).toString('base64')}`);
+          break;
+        }
         case 'JOUEURS':
           voulu = Number(contenu);
           ajustement = ajustement.then(ajuster).catch(e => dire(`  ${e.message}`));
@@ -65,10 +75,10 @@ export async function executerTests({ serveur, bots, version, port, dire }) {
         case 'FIN': clearTimeout(minuteur); ok(); break;
       }
     }, raison => { clearTimeout(minuteur); ko(new Error(`le serveur s'est arrêté (${raison})`)); });
-    serveur.console('testkit');
+    serveur.console(`testkit ${part.replace('/', ' ')}`);
   }).catch(e => { echecs.push(`Tests interrompus : ${e.message}`); dire(`✘ Tests interrompus : ${e.message}`); });
 
   await ajustement;
-  if (!echecs.length && (total === 0 || faits !== total)) echecs.push(`${faits} test(s) exécuté(s) sur ${total}`);
+  if (!echecs.length && faits !== total) echecs.push(`${faits} test(s) exécuté(s) sur ${total}`);
   return echecs;
 }

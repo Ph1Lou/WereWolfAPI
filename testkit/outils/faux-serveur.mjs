@@ -45,4 +45,4 @@ async function jouerRoles() {
   kit(mode === 'roles-echec' ? 'ECHEC A.b|2|Le loup a survécu (A.java:12)' : 'OK A.b|2|');
   kit('FIN ');
 }
-readline.createInterface({ input: process.stdin }).on('line', l => { if (l === 'testkit') jouerRoles(); if (l === 'stop') { log('INFO', 'Stopping server'); process.exit(0); } });
+readline.createInterface({ input: process.stdin }).on('line', l => { if (l === 'testkit 1 1') jouerRoles(); if (l === 'stop') { log('INFO', 'Stopping server'); process.exit(0); } });
