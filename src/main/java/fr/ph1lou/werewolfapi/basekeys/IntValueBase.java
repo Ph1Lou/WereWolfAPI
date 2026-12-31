@@ -76,8 +76,6 @@ public class IntValueBase {
     public static final String WHITE_WEREWOLF_HEALTH_BONUS = "werewolf.roles.white_werewolf.configurations.health_bonus";
     public static final String CURSED_LOVER_HEALTH_BONUS = "werewolf.lovers.cursed_lover.configurations.health_bonus";
     public static final String CURSED_LOVER_HEALTH_PENALTY = "werewolf.lovers.cursed_lover.configurations.health_penalty";
-    public static final String DETECTIVE_FIRST_EPISODE = "werewolf.roles.detective.configurations.first_episode";
-    public static final String DETECTIVE_GUESS_EPISODE = "werewolf.roles.detective.configurations.guess_episode";
     public static final String HUNTER_BASE_BONUS = "werewolf.roles.hunter.configurations.base_bonus";
     public static final String HUNTER_BONUS_INCREMENT = "werewolf.roles.hunter.configurations.bonus_increment";
     public static final String PROTECTOR_FALL_REDUCTION = "werewolf.roles.protector.configurations.fall_reduction";
