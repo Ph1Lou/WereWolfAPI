@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyser, estActive, resumer } from '../src/journal.js';
+import { analyser, blocs, estActive, resumer } from '../src/journal.js';
 import { javaPour } from '../src/versions.js';
 
 const plugins = [{ jar: '/x/werewolfplugin-1.14.jar', nom: 'WereWolfPlugin', paquet: 'fr.ph1lou.werewolfplugin' }];
@@ -46,4 +46,10 @@ test('bruit de Spigot : ignoré pendant l\'arrêt seulement', () => {
   assert.equal(analyser([arret, ...bruit], plugins).erreurs.length, 0);
   assert.equal(analyser([...bruit, arret], plugins).erreurs.length, 1);
   assert.equal(analyser([arret, w('java.lang.Error: x'), w('\tat fr.ph1lou.werewolfplugin.Main.onDisable(Main.java:1)')], plugins).erreurs.length, 1);
+});
+test('ancien format de console : un bloc par message', () => {
+  const lignes = ['[21:52:15 INFO]: Loading properties', '[21:52:16 INFO]: [WereWolfTestKit] @@DEBUT A.a', '[21:52:17 WARN]: java.lang.Error: x', '[21:52:17 WARN]: \tat fr.ph1lou.werewolfplugin.Main.a(Main.java:2)', '[21:52:18 INFO]: suite'];
+  assert.equal(blocs(lignes).length, 4);
+  const r = analyser(lignes, plugins);
+  assert.deepEqual([r.erreurs.length, r.tests], [1, ['A.a']]);
 });

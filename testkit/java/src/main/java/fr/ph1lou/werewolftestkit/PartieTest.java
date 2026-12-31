@@ -260,6 +260,9 @@ public final class PartieTest {
         this.surServeur(() -> {
             this.ecoutes.forEach(Ecoute::arreter);
             WereWolfAPI ancienne = this.jeu();
+            if (ancienne.isState(StateGame.LOBBY)) {
+                return null; // le test n'a pas démarré de partie
+            }
             // stopGame() seul laisserait tourner la boucle de l'ancienne partie.
             this.commandeAdmin("werewolf.commands.admin.stop.command");
             verifier(this.jeu() != ancienne, "La partie ne s'est pas arrêtée");

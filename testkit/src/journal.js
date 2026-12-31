@@ -1,4 +1,5 @@
-const ENTETE = /^(?:>\s*)?\[\d\d:\d\d:\d\d(?:\.\d+)?\] ?\[?(?:.*?\/)?(INFO|WARN|ERROR|FATAL|SEVERE|DEBUG)\]:? ?(.*)$/;
+// « [12:00:00] [Server thread/INFO]: message », ou « [12:00:00 INFO]: message » sur les anciennes versions.
+const ENTETE = /^(?:>\s*)?\[\d\d:\d\d:\d\d(?:\.\d+)?(?:\] ?\[(?:[^\]]*\/)?| )(INFO|WARN|ERROR|FATAL|SEVERE|DEBUG)\]:? ?(.*)$/;
 const SUITE = /^\s*(?:at [\w.$/<>@-]+\(|Caused by: |\.\.\. \d+ (?:more|common))/;
 const CADRE = /^\s*at [\w.$/<>@-]+\(/;
 const EXCEPTION = /^(?:Caused by: )?(?:[\w$]+\.)+[\w$]*(?:Exception|Error)\b/;
