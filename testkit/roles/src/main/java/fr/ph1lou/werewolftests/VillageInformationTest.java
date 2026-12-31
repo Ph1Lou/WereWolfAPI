@@ -58,7 +58,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void analyste(PartieTest partie) {
-        partie.composition(RoleBase.ANALYST, 1).timer(TimerBase.ANALYSE_DURATION, 0).demarrer();
+        partie.composition(RoleBase.ANALYST, 1).composition(RoleBase.WEREWOLF, 1).timer(TimerBase.ANALYSE_DURATION, 0).demarrer();
         JoueurTest analyste = partie.joueur(RoleBase.ANALYST);
         JoueurTest cible = partie.joueur(RoleBase.VILLAGER);
         partie.surServeur(() -> {
@@ -125,7 +125,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void bohemienne(PartieTest partie) {
-        partie.composition(RoleBase.BOHEMIAN, 1).demarrer();
+        partie.composition(RoleBase.BOHEMIAN, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest bohemienne = partie.joueur(RoleBase.BOHEMIAN);
         JoueurTest cible = partie.joueur(RoleBase.VILLAGER);
         Ecoute<BohemianSacrificeEvent> sacrifices = partie.ecouter(BohemianSacrificeEvent.class);
@@ -140,7 +140,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void boucEmissaire(PartieTest partie) {
-        partie.composition(RoleBase.SCAPE_GOAT, 1).demarrer();
+        partie.composition(RoleBase.SCAPE_GOAT, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest bouc = partie.joueur(RoleBase.SCAPE_GOAT);
         List<JoueurTest> villageois = partie.joueurs(RoleBase.VILLAGER);
         Ecoute<ScapeGoatEvent> choix = partie.ecouter(ScapeGoatEvent.class);
@@ -168,7 +168,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void citoyen(PartieTest partie) {
-        partie.composition(RoleBase.CITIZEN, 1).option(ConfigBase.HIDE_COMPOSITION, true).demarrer();
+        partie.composition(RoleBase.CITIZEN, 1).composition(RoleBase.WEREWOLF, 1).option(ConfigBase.HIDE_COMPOSITION, true).demarrer();
         JoueurTest citoyen = partie.joueur(RoleBase.CITIZEN);
         partie.jour(3);
         citoyen.attendreMessage("werewolf.roles.citizen.hide_composition", 5);
@@ -176,8 +176,9 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void conteuse(PartieTest partie) {
-        partie.composition(RoleBase.STORY_TELLER, 1).demarrer();
+        partie.composition(RoleBase.STORY_TELLER, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest acteur = partie.joueur(RoleBase.VILLAGER);
+        JoueurTest conteuse = partie.joueur(RoleBase.STORY_TELLER);
         Ecoute<StoryTellerEvent> recit = partie.ecouter(StoryTellerEvent.class);
 
         partie.declencher(new ActionableStoryEvent(acteur.joueurWW(), "test"));
@@ -185,7 +186,8 @@ public class VillageInformationTest {
         verifier(recit.recus().isEmpty(), "La Conteuse agit avant le jour 5");
         partie.declencher(new ActionableStoryEvent(acteur.joueurWW(), "test"));
         partie.jour(5);
-        verifier(recit.attendre(5).getPlayerWWS().equals(Collections.singleton(acteur.joueurWW())), "Mauvaise liste de joueurs");
+        recit.attendre(5);
+        verifier(conteuse.attendreMessage("werewolf.roles.story_teller.players", 5).contains(acteur.nom()), "L'acteur n'est pas dans son récit");
     }
 
     @WereWolfTest(joueurs = 6)
@@ -237,7 +239,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void espion(PartieTest partie) {
-        partie.composition(RoleBase.SPY, 1).demarrer();
+        partie.composition(RoleBase.SPY, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest espion = partie.joueur(RoleBase.SPY);
         JoueurTest cible = partie.joueur(RoleBase.VILLAGER);
         Ecoute<SpyResultEvent> rapport = partie.ecouter(SpyResultEvent.class);
@@ -287,7 +289,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void marchandeDeFruits(PartieTest partie) {
-        partie.composition(RoleBase.FRUIT_MERCHANT, 1).timer(TimerBase.FRUIT_MERCHANT_COOL_DOWN, 4).demarrer();
+        partie.composition(RoleBase.FRUIT_MERCHANT, 1).composition(RoleBase.WEREWOLF, 1).timer(TimerBase.FRUIT_MERCHANT_COOL_DOWN, 4).demarrer();
         JoueurTest marchande = partie.joueur(RoleBase.FRUIT_MERCHANT);
         JoueurTest client = partie.joueur(RoleBase.VILLAGER);
         client.placerPresDe(marchande, 5);
@@ -309,10 +311,11 @@ public class VillageInformationTest {
         Ecoute<MireNearbyPlayerUnderThreeHeartEvent> alerte = partie.ecouter(MireNearbyPlayerUnderThreeHeartEvent.class);
         Ecoute<MireUnderThreeHeartsEvent> danger = partie.ecouter(MireUnderThreeHeartsEvent.class);
 
-        blesse.fixerVie(6);
+        // Le plugin regarde la vie avant le coup : il faut déjà être sous 3 cœurs.
+        blesse.fixerVie(5);
         loup.blesser(blesse, 2);
         verifier(alerte.attendre(5).getTargetWW().equals(blesse.joueurWW()), "Mauvais blessé");
-        mire.fixerVie(6);
+        mire.fixerVie(5);
         loup.blesser(mire, 2);
         danger.attendre(5);
     }
@@ -380,7 +383,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void prophetesse(PartieTest partie) {
-        partie.composition(RoleBase.PROPHETESS, 1).demarrer();
+        partie.composition(RoleBase.PROPHETESS, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest prophetesse = partie.joueur(RoleBase.PROPHETESS);
         JoueurTest change = partie.joueur(RoleBase.VILLAGER);
 
@@ -403,11 +406,11 @@ public class VillageInformationTest {
         Ecoute<SniffEvent> flair = partie.ecouter(SniffEvent.class);
 
         partie.nuit(3);
-        renard.attendreEffet(UniversalPotionEffectType.SPEED, true);
+        renard.attendreDemiVitesse(true);
         renard.commande("werewolf.roles.fox.command", loup.nom());
         verifier(flair.attendre(20).isWereWolf(), "Le Renard ne reconnaît pas le loup");
         partie.jour(4);
-        renard.attendreEffet(UniversalPotionEffectType.SPEED, false);
+        renard.attendreDemiVitesse(false);
     }
 
     @WereWolfTest
@@ -437,7 +440,7 @@ public class VillageInformationTest {
 
     @WereWolfTest
     public void trappeur(PartieTest partie) {
-        partie.composition(RoleBase.TRAPPER, 1).demarrer();
+        partie.composition(RoleBase.TRAPPER, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest trappeur = partie.joueur(RoleBase.TRAPPER);
         JoueurTest cible = partie.joueur(RoleBase.VILLAGER);
 

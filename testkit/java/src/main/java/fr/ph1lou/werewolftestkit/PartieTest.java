@@ -129,6 +129,8 @@ public final class PartieTest {
     private PartieTest regler(Consumer<IConfiguration> reglage) {
         return this.surServeur(() -> {
             reglage.accept(this.jeu().getConfig());
+            // Scénarios, options et événements aléatoires ne s'activent qu'ici.
+            this.jeu().getListenersManager().updateListeners();
             return this;
         });
     }
@@ -173,11 +175,14 @@ public final class PartieTest {
             if (!jeu.isState(StateGame.TRANSPORTATION)) {
                 throw new AssertionError("La partie n'a pas démarré, état : " + jeu.getState());
             }
+            // L'Honneur de départ est tiré au sort entre -1 et 1.
+            jeu.getPlayersWW().forEach(playerWW -> playerWW.modifyHonor(-playerWW.getHonor()));
             return null;
         });
-        this.attendre("la distribution des rôles", 120, () -> this.jeu().isState(StateGame.GAME)
-                && this.jeu().getMapManager().getWorld().getPVP());
+        this.attendre("la distribution des rôles", 120, () -> this.jeu().isState(StateGame.END)
+                || this.jeu().isState(StateGame.GAME) && this.jeu().getMapManager().getWorld().getPVP());
         this.surServeur(() -> {
+            this.verifierEnCours();
             this.jeu().getPlayersWW().forEach(playerWW -> {
                 if (Bukkit.getPlayer(playerWW.getUUID()) == null) {
                     throw new AssertionError(playerWW.getName() + " est dans la partie sans être connecté");
@@ -315,6 +320,13 @@ public final class PartieTest {
     public static void verifier(boolean condition, String message) {
         if (!condition) {
             throw new AssertionError(message);
+        }
+    }
+
+    void verifierEnCours() {
+        if (this.jeu().isState(StateGame.END)) {
+            throw new AssertionError("La partie est déjà gagnée : ajoute un camp adverse à la composition, "
+                    + "un Loup-Garou par exemple");
         }
     }
 

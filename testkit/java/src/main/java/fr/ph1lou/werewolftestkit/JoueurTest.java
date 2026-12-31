@@ -11,13 +11,19 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
+import org.bukkit.event.inventory.ClickType;
+import org.bukkit.event.inventory.CraftItemEvent;
+import org.bukkit.event.inventory.InventoryAction;
 import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractAtEntityEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.Recipe;
 import org.bukkit.util.Vector;
 
+import java.util.Iterator;
 import java.util.function.Function;
 
 /**
@@ -67,6 +73,7 @@ public final class JoueurTest {
      */
     public void commande(String cle, String... arguments) {
         this.partie.surServeur(() -> {
+            this.partie.verifierEnCours();
             StringBuilder commande = new StringBuilder("ww ").append(this.partie.jeu().translate(cle));
             for (String argument : arguments) {
                 commande.append(' ').append(argument);
@@ -94,6 +101,14 @@ public final class JoueurTest {
 
     public boolean aEffet(UniversalPotionEffectType effet) {
         return this.partie.surServeur(() -> this.joueur().hasPotionEffect(effet.getPotionEffectType()));
+    }
+
+    /**
+     * Le Speed 0.5 n'est pas une potion : le plugin augmente la vitesse de marche.
+     */
+    public void attendreDemiVitesse(boolean presente) {
+        this.partie.attendre(this + (presente ? " reçoit " : " perd ") + "Speed 0.5", 10,
+                () -> this.joueur().getWalkSpeed() > 0.21f == presente);
     }
 
     public void attendreEffet(UniversalPotionEffectType effet, boolean present) {
@@ -144,6 +159,32 @@ public final class JoueurTest {
 
     public void mangerPommeDor() {
         this.evenement(player -> new PlayerItemConsumeEvent(player, new ItemStack(Material.GOLDEN_APPLE)));
+    }
+
+    /**
+     * Prend dans l'établi l'objet qui porte ce nom, sans en poser les ingrédients.
+     */
+    public void fabriquer(String cleNom) {
+        this.partie.surServeur(() -> {
+            String nom = this.partie.jeu().translate(cleNom);
+            Recipe recette = null;
+            for (Iterator<Recipe> recettes = Bukkit.recipeIterator(); recettes.hasNext(); ) {
+                Recipe candidate = recettes.next();
+                ItemStack resultat = candidate.getResult();
+                if (resultat != null && resultat.hasItemMeta() && nom.equals(resultat.getItemMeta().getDisplayName())) {
+                    recette = candidate;
+                }
+            }
+            if (recette == null) {
+                throw new AssertionError("Aucune recette ne donne « " + nom + " »");
+            }
+            CraftItemEvent fabrication = new CraftItemEvent(recette, this.joueur().openWorkbench(null, true),
+                    InventoryType.SlotType.RESULT, 0, ClickType.LEFT, InventoryAction.PICKUP_ALL);
+            fabrication.getInventory().setResult(recette.getResult());
+            Bukkit.getPluginManager().callEvent(fabrication);
+            this.joueur().closeInventory();
+            return null;
+        });
     }
 
     /**

@@ -85,7 +85,7 @@ public class LoupsTest {
         JoueurTest craintif = partie.joueur(RoleBase.FEARFUL_WEREWOLF);
         Ecoute<AnnouncementDeathEvent> annonces = partie.ecouter(AnnouncementDeathEvent.class);
         partie.jour(3);
-        craintif.attendreEffet(UniversalPotionEffectType.SPEED, true);
+        craintif.attendreDemiVitesse(true);
         craintif.attendreEffet(UniversalPotionEffectType.RESISTANCE, true);
         partie.nuit(3);
         craintif.attendreEffet(UniversalPotionEffectType.STRENGTH, true);
@@ -295,8 +295,8 @@ public class LoupsTest {
         partie.composition(RoleBase.NAUGHTY_LITTLE_WOLF, 1).demarrer();
         JoueurTest petitLoup = partie.joueur(RoleBase.NAUGHTY_LITTLE_WOLF);
         partie.nuit(3);
-        petitLoup.attendreEffet(UniversalPotionEffectType.SPEED, true);
+        petitLoup.attendreDemiVitesse(true);
         partie.jour(4);
-        petitLoup.attendreEffet(UniversalPotionEffectType.SPEED, false);
+        petitLoup.attendreDemiVitesse(false);
     }
 }

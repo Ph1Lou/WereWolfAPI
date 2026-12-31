@@ -29,11 +29,21 @@ final class Serveur {
             }
         }
         try {
-            return Bukkit.getScheduler().callSyncMethod(this.plugin, action).get(60, TimeUnit.SECONDS);
-        } catch (ExecutionException e) {
-            if (e.getCause() instanceof AssertionError) {
-                throw (AssertionError) e.getCause();
+            // Un échec de test ne doit pas remonter au serveur, qui le journaliserait comme une erreur de plugin.
+            AssertionError[] echec = new AssertionError[1];
+            T resultat = Bukkit.getScheduler().callSyncMethod(this.plugin, () -> {
+                try {
+                    return action.call();
+                } catch (AssertionError e) {
+                    echec[0] = e;
+                    return null;
+                }
+            }).get(60, TimeUnit.SECONDS);
+            if (echec[0] != null) {
+                throw echec[0];
             }
+            return resultat;
+        } catch (ExecutionException e) {
             throw new IllegalStateException(e.getCause());
         } catch (TimeoutException e) {
             throw new AssertionError("Le serveur est figé depuis 60 s");

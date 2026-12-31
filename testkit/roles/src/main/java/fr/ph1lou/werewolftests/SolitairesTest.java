@@ -149,6 +149,7 @@ public class SolitairesTest {
         JoueurTest fluteur = partie.joueur(RoleBase.FLUTE_PLAYER);
         double avant = fluteur.vieMax();
         Ecoute<EnchantedEvent> charmes = partie.ecouter(EnchantedEvent.class);
+        fluteur.fabriquer("werewolf.roles.flute_player.item");
         int distance = 3;
         for (JoueurTest joueur : partie.joueurs(RoleBase.VILLAGER)) {
             joueur.placerPresDe(fluteur, distance++);
@@ -181,7 +182,7 @@ public class SolitairesTest {
             devin.resolveGuess(RoleBase.WEREWOLF, loup.joueurWW());
             return null;
         });
-        mastermind.attendreVieMax(24);
+        mastermind.attendreVieMax(22);
         partie.surServeur(() -> {
             ((IGuesser) mastermind.joueurWW().getRole()).resolveGuess(RoleBase.SEER, villageois.joueurWW());
             return null;

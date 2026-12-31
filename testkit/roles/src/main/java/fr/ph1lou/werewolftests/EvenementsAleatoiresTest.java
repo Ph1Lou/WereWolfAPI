@@ -288,7 +288,8 @@ public class EvenementsAleatoiresTest {
 
     @WereWolfTest
     public void pasTousVillageois(PartieTest partie) {
-        partie.evenementAleatoire(cle("not_all_villagers", "name")).composition(RoleBase.SEER, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
+        partie.evenementAleatoire(cle("not_all_villagers", "name")).fixerHasard(AnnouncementDeathEvent.class, GRAINE_FAIBLE)
+                .composition(RoleBase.SEER, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         Ecoute<AnnouncementDeathEvent> annonces = partie.ecouter(AnnouncementDeathEvent.class);
         partie.tuer(partie.joueur(RoleBase.WEREWOLF), partie.joueur(RoleBase.SEER));
         verifier(annonces.attendre(5).getRole().equals(RoleBase.VILLAGER), "Rôle annoncé : " + annonces.recus().get(0).getRole());
@@ -296,7 +297,8 @@ public class EvenementsAleatoiresTest {
 
     @WereWolfTest
     public void pasTousLoups(PartieTest partie) {
-        partie.evenementAleatoire(EventBase.NOT_ALL_WEREWOLFS).composition(RoleBase.NAUGHTY_LITTLE_WOLF, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
+        partie.evenementAleatoire(EventBase.NOT_ALL_WEREWOLFS).fixerHasard(AnnouncementDeathEvent.class, GRAINE_FAIBLE)
+                .composition(RoleBase.NAUGHTY_LITTLE_WOLF, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         Ecoute<AnnouncementDeathEvent> annonces = partie.ecouter(AnnouncementDeathEvent.class);
         partie.tuer(partie.joueur(RoleBase.VILLAGER), partie.joueur(RoleBase.NAUGHTY_LITTLE_WOLF));
         verifier(annonces.attendre(5).getRole().equals(RoleBase.WEREWOLF), "Rôle annoncé : " + annonces.recus().get(0).getRole());

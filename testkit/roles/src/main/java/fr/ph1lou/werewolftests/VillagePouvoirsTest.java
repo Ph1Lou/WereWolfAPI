@@ -28,6 +28,7 @@ import fr.ph1lou.werewolftestkit.Ecoute;
 import fr.ph1lou.werewolftestkit.JoueurTest;
 import fr.ph1lou.werewolftestkit.PartieTest;
 import fr.ph1lou.werewolftestkit.WereWolfTest;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 
 import java.util.List;
 
@@ -37,6 +38,8 @@ import static fr.ph1lou.werewolftestkit.PartieTest.verifier;
  * Rôles du Village qui se battent, protègent ou survivent.
  */
 public class VillagePouvoirsTest {
+
+    private static final long GRAINE_ROLE_VISIBLE = 4096; // premier nextFloat() : 0,098, l'Honneur ne cache pas le rôle
 
     @WereWolfTest
     public void ancien(PartieTest partie) {
@@ -75,7 +78,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void avocat(PartieTest partie) {
-        partie.composition(RoleBase.AVOCAT, 1).valeur(IntValueBase.AVOCAT_DEFENSE_DURATION, 5).demarrer();
+        partie.composition(RoleBase.AVOCAT, 1).composition(RoleBase.WEREWOLF, 1).valeur(IntValueBase.AVOCAT_DEFENSE_DURATION, 5).demarrer();
         JoueurTest avocat = partie.joueur(RoleBase.AVOCAT);
         JoueurTest client = partie.joueur(RoleBase.VILLAGER);
         Ecoute<AvocatDefenseEndEvent> fin = partie.ecouter(AvocatDefenseEndEvent.class);
@@ -93,7 +96,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void bienfaiteur(PartieTest partie) {
-        partie.composition(RoleBase.BENEFACTOR, 1).demarrer();
+        partie.composition(RoleBase.BENEFACTOR, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         List<JoueurTest> villageois = partie.joueurs(RoleBase.VILLAGER);
         JoueurTest bienfaiteur = partie.joueur(RoleBase.BENEFACTOR);
         Ecoute<BenefactorGiveHeartEvent> dons = partie.ecouter(BenefactorGiveHeartEvent.class);
@@ -107,7 +110,8 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void braconnier(PartieTest partie) {
-        partie.composition(RoleBase.POACHER, 1).composition(RoleBase.WEREWOLF, 2).demarrer();
+        partie.composition(RoleBase.POACHER, 1).composition(RoleBase.WEREWOLF, 2)
+                .fixerHasard(AnnouncementDeathEvent.class, GRAINE_ROLE_VISIBLE).demarrer();
         JoueurTest braconnier = partie.joueur(RoleBase.POACHER);
         JoueurTest loup = partie.joueur(RoleBase.WEREWOLF);
         braconnier.placerPresDe(loup, 4);
@@ -140,7 +144,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void comedien(PartieTest partie) {
-        partie.composition(RoleBase.COMEDIAN, 1).demarrer();
+        partie.composition(RoleBase.COMEDIAN, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest comedien = partie.joueur(RoleBase.COMEDIAN);
         Ecoute<UseMaskEvent> masques = partie.ecouter(UseMaskEvent.class);
 
@@ -157,7 +161,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void corbeau(PartieTest partie) {
-        partie.composition(RoleBase.RAVEN, 1).demarrer();
+        partie.composition(RoleBase.RAVEN, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest corbeau = partie.joueur(RoleBase.RAVEN);
         JoueurTest cible = partie.joueur(RoleBase.VILLAGER);
         partie.declencher(new UrnVoteCastEvent(corbeau.joueurWW(), cible.joueurWW(), false, 1, null));
@@ -171,7 +175,7 @@ public class VillagePouvoirsTest {
         Ecoute<AnnouncementDeathEvent> annonces = partie.ecouter(AnnouncementDeathEvent.class);
 
         partie.jour(3);
-        ermite.attendreEffet(UniversalPotionEffectType.SPEED, true);
+        ermite.attendreDemiVitesse(true);
         ermite.attendreEffet(UniversalPotionEffectType.STRENGTH, true);
         partie.nuit(3);
         ermite.attendreEffet(UniversalPotionEffectType.STRENGTH, false);
@@ -241,7 +245,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void interprete(PartieTest partie) {
-        partie.composition(RoleBase.INTERPRETER, 1).timer(TimerBase.DAY_DURATION, 5).demarrer();
+        partie.composition(RoleBase.INTERPRETER, 1).composition(RoleBase.WEREWOLF, 1).timer(TimerBase.DAY_DURATION, 5).demarrer();
         JoueurTest interprete = partie.joueur(RoleBase.INTERPRETER);
         interprete.attendreMessage("werewolf.roles.interpreter.click", 40);
     }
@@ -254,13 +258,15 @@ public class VillagePouvoirsTest {
         partie.declencher(new AutoTwinEvent());
         rencontre.attendre(5);
         partie.tuer(partie.joueur(RoleBase.WEREWOLF), jumeaux.get(0));
-        jumeaux.get(1).attendreEffet(UniversalPotionEffectType.STRENGTH, true);
-        jumeaux.get(1).attendreEffet(UniversalPotionEffectType.SPEED, true);
+        jumeaux.get(1).attendreDemiVitesse(true);
+        Ecoute<EntityDamageByEntityEvent> coups = partie.ecouter(EntityDamageByEntityEvent.class);
+        jumeaux.get(1).blesser(partie.joueur(RoleBase.VILLAGER), 1);
+        verifier(coups.attendre(5).getDamage() > 1, "Ses coups ne sont pas plus forts : " + coups.recus().get(0).getDamage());
     }
 
     @WereWolfTest
     public void lapin(PartieTest partie) {
-        partie.composition(RoleBase.RABBIT, 1).demarrer();
+        partie.composition(RoleBase.RABBIT, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest lapin = partie.joueur(RoleBase.RABBIT);
         partie.nuit(3);
         lapin.attendreEffet(UniversalPotionEffectType.WEAKNESS, true);
@@ -270,7 +276,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void petiteFille(PartieTest partie) {
-        partie.composition(RoleBase.LITTLE_GIRL, 1).demarrer();
+        partie.composition(RoleBase.LITTLE_GIRL, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest petiteFille = partie.joueur(RoleBase.LITTLE_GIRL);
         partie.jour(3);
         petiteFille.retirerArmure();
@@ -296,7 +302,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void salvateur(PartieTest partie) {
-        partie.composition(RoleBase.PROTECTOR, 1).demarrer();
+        partie.composition(RoleBase.PROTECTOR, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest salvateur = partie.joueur(RoleBase.PROTECTOR);
         JoueurTest protege = partie.joueur(RoleBase.VILLAGER);
         partie.jour(3);
@@ -320,7 +326,7 @@ public class VillagePouvoirsTest {
 
     @WereWolfTest
     public void serviteur(PartieTest partie) {
-        partie.composition(RoleBase.SERVITOR, 1).demarrer();
+        partie.composition(RoleBase.SERVITOR, 1).composition(RoleBase.WEREWOLF, 1).demarrer();
         JoueurTest serviteur = partie.joueur(RoleBase.SERVITOR);
         Ecoute<ServitorMasterChosenEvent> choix = partie.ecouter(ServitorMasterChosenEvent.class);
         partie.jour(3);

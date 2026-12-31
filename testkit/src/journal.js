@@ -9,8 +9,9 @@ const ARRET = /^Stopping (?:the )?server/;
 /**
  * Pendant l'arrêt, Spigot prend tous ses fils d'exécution pour le fil principal et refuse
  * cet événement si un chunk est encore en génération. Les plugins n'y sont pour rien.
+ * De même, une tâche asynchrone peut finir juste après la désactivation de son plugin.
  */
-const BRUIT_ARRET = /AsyncStructureSpawnEvent cannot be triggered asynchronously from primary server thread/;
+const BRUIT_ARRET = /AsyncStructureSpawnEvent cannot be triggered asynchronously from primary server thread|Plugin attempted to register task while disabled/;
 
 /**
  * Regroupe les lignes en blocs : un message et sa pile d'appels.
