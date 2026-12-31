@@ -47,6 +47,8 @@ export async function tester({
     });
     if (tests.length && !echecs.length) echecs.push(...await executerTests({ serveur, bots, version, port, part, dire }));
   } finally {
+    const arret = serveur.lignes.findIndex(l => /Stopping (the )?server/.test(l));
+    if (arret >= 0) dire(['  Le serveur s\'est arrêté tout seul :', ...serveur.lignes.slice(Math.max(0, arret - 15), arret + 1).map(l => `    ${l}`)].join('\n'));
     for (const b of bots) b.quitter();
     await serveur.arreter();
   }
@@ -65,6 +67,10 @@ export async function tester({
   for (const { texte } of uniques.values()) echecs.push(`Erreur dans les logs :\n${texte}`);
   dire(erreurs.length ? `✘ ${uniques.size} erreur(s) différente(s) des plugins dans les logs` : '✔ Aucune erreur des plugins dans les logs');
   for (const { texte, fois, tests: t } of uniques.values()) dire([`  ${fois} fois${t.size ? ` pendant ${[...t].join(', ')}` : ''} :`, ...resumer(texte, plugins).map(l => `    ${l}`)].join('\n'));
-  if (autres.length) dire(`ℹ ${autres.length} erreur(s) du serveur, sans lien avec les plugins : voir ${join(dossier, 'console.log')}`);
+  if (autres.length) {
+    dire(`ℹ ${autres.length} erreur(s) du serveur, sans lien avec les plugins : voir ${join(dossier, 'console.log')}`);
+    // Quand le serveur s'arrête en plein test, l'explication est ici.
+    if (echecs.length) for (const texte of autres.slice(-3)) dire(resumer(texte, plugins).map(l => `    ${l}`).join('\n'));
+  }
   return { reussi: echecs.length === 0, echecs, autres };
 }

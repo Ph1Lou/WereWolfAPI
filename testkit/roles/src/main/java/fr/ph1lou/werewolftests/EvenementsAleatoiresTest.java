@@ -7,6 +7,7 @@ import fr.ph1lou.werewolfapi.basekeys.RoleBase;
 import fr.ph1lou.werewolfapi.basekeys.TimerBase;
 import fr.ph1lou.werewolfapi.enums.Camp;
 import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
+import fr.ph1lou.werewolfapi.events.buildings.UrnVote1StartEvent;
 import fr.ph1lou.werewolfapi.events.buildings.UrnVote3StartEvent;
 import fr.ph1lou.werewolfapi.events.game.day_cycle.NightEvent;
 import fr.ph1lou.werewolfapi.events.game.life_cycle.AnnouncementDeathEvent;
@@ -52,7 +53,7 @@ import static fr.ph1lou.werewolftestkit.PartieTest.verifier;
  */
 public class EvenementsAleatoiresTest {
 
-    private static final long GRAINE_FAIBLE = 4096; // premier nextFloat() : 0,098
+    private static final long GRAINE_FAIBLE = 174433; // trois premiers tirages sous 0,1, les cinq suivants sous 0,4
     private static final long GRAINE_INFIME = 5152; // premier nextDouble() : 0,0033
     private static final long GRAINE_VRAIE = 0; // premier nextBoolean() : true
 
@@ -201,6 +202,7 @@ public class EvenementsAleatoiresTest {
         partie.evenementAleatoire(EventBase.GRI_GRI_IMMUNITY).option(ConfigBase.URN_VOTE, true).option(ConfigBase.BUILDINGS, true)
                 .composition(RoleBase.WEREWOLF, 1).demarrer();
         partie.declencher(new GriGriSpawnEvent());
+        partie.declencher(new UrnVote1StartEvent()); // les bureaux de vote sont cachés avant le premier vote
         partie.joueur(RoleBase.VILLAGER).attendreMessage(cle("gri_gri_immunity", "appeared"), 5);
     }
 

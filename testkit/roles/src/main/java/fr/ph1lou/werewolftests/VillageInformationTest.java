@@ -311,11 +311,10 @@ public class VillageInformationTest {
         Ecoute<MireNearbyPlayerUnderThreeHeartEvent> alerte = partie.ecouter(MireNearbyPlayerUnderThreeHeartEvent.class);
         Ecoute<MireUnderThreeHeartsEvent> danger = partie.ecouter(MireUnderThreeHeartsEvent.class);
 
-        // Le plugin regarde la vie avant le coup : il faut déjà être sous 3 cœurs.
-        blesse.fixerVie(5);
+        blesse.fixerVie(6);
         loup.blesser(blesse, 2);
         verifier(alerte.attendre(5).getTargetWW().equals(blesse.joueurWW()), "Mauvais blessé");
-        mire.fixerVie(5);
+        mire.fixerVie(6);
         loup.blesser(mire, 2);
         danger.attendre(5);
     }

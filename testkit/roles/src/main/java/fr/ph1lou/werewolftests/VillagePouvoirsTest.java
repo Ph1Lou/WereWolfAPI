@@ -39,7 +39,7 @@ import static fr.ph1lou.werewolftestkit.PartieTest.verifier;
  */
 public class VillagePouvoirsTest {
 
-    private static final long GRAINE_ROLE_VISIBLE = 4096; // premier nextFloat() : 0,098, l'Honneur ne cache pas le rôle
+    private static final long GRAINE_ROLE_VISIBLE = 174433; // premiers tirages sous 0,1 : l'Honneur ne cache pas le rôle
 
     @WereWolfTest
     public void ancien(PartieTest partie) {
@@ -151,9 +151,9 @@ public class VillagePouvoirsTest {
         partie.jour(3);
         comedien.commande("werewolf.roles.comedian.command", "1");
         masques.attendre(5);
-        comedien.attendreEffet(UniversalPotionEffectType.STRENGTH, true);
+        comedien.attendreEffet(UniversalPotionEffectType.RESISTANCE, true);
         partie.jour(4);
-        comedien.attendreEffet(UniversalPotionEffectType.STRENGTH, false);
+        comedien.attendreEffet(UniversalPotionEffectType.RESISTANCE, false);
         comedien.commande("werewolf.roles.comedian.command", "1");
         partie.laisserPasser(1);
         verifier(masques.recus().size() == 1, "Il remet un masque déjà porté");

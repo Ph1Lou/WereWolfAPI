@@ -7,6 +7,7 @@ import fr.ph1lou.werewolfapi.role.interfaces.IAffectedPlayers;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
 import org.bukkit.Bukkit;
+import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
@@ -166,12 +167,13 @@ public final class JoueurTest {
      */
     public void fabriquer(String cleNom) {
         this.partie.surServeur(() -> {
-            String nom = this.partie.jeu().translate(cleNom);
+            String nom = ChatColor.stripColor(this.partie.jeu().translate(cleNom));
             Recipe recette = null;
             for (Iterator<Recipe> recettes = Bukkit.recipeIterator(); recettes.hasNext(); ) {
                 Recipe candidate = recettes.next();
                 ItemStack resultat = candidate.getResult();
-                if (resultat != null && resultat.hasItemMeta() && nom.equals(resultat.getItemMeta().getDisplayName())) {
+                if (resultat != null && resultat.hasItemMeta()
+                        && nom.equals(ChatColor.stripColor(resultat.getItemMeta().getDisplayName()))) {
                     recette = candidate;
                 }
             }
