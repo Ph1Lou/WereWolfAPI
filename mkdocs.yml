@@ -1,0 +1,48 @@
+site_name: WereWolfAPI
+site_description: Une API pour ajouter du contenu au plugin LG UHC
+site_url: https://doc-werewolfapi.ph1lou.fr/
+repo_url: https://github.com/Ph1Lou/WereWolfAPI
+edit_uri: edit/master/docs/
+
+theme:
+  name: material
+  language: fr
+  font: false
+  features:
+    - navigation.footer
+    - content.action.edit
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: blue grey
+      toggle:
+        icon: material/weather-night
+        name: Passer en mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: blue grey
+      toggle:
+        icon: material/weather-sunny
+        name: Passer en mode clair
+
+nav:
+  - Installation: index.md
+  - Premiers pas: premier-pas.md
+  - Les clefs: les-clefs.md
+  - Créer un rôle: creer-un-role.md
+  - Créer une commande: creer-une-commande.md
+  - Créer un scénario: creer-un-scenario.md
+  - Créer un timer: creer-un-timer.md
+  - Créer une configuration: creer-une-configuration.md
+  - Créer un événement aléatoire: creer-un-event-aleatoire.md
+
+markdown_extensions:
+  - admonition
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+
+strict: true
+exclude_docs: requirements.txt
