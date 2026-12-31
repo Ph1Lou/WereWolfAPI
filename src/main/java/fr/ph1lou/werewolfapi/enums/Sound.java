@@ -1,12 +1,15 @@
 package fr.ph1lou.werewolfapi.enums;
 
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import fr.ph1lou.werewolfapi.utils.BukkitUtils;
+import fr.ph1lou.werewolfapi.utils.VersionedField;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
+import org.jetbrains.annotations.Nullable;
 
-import java.lang.reflect.InvocationTargetException;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 /**
  * Version independent spigot sounds.
@@ -191,15 +194,15 @@ public enum Sound {
     WOLF_BARK("WOLF_BARK", "ENTITY_WOLF_AMBIENT"),
     WOLF_DEATH("WOLF_DEATH", "ENTITY_WOLF_DEATH"),
     WOLF_GROWL("WOLF_GROWL", "ENTITY_WOLF_GROWL"),
-    WOLF_HOWL("WOLF_HOWL", "ENTITY_WOLF_HOWL"),
+    WOLF_HOWL("WOLF_HOWL", "ENTITY_WOLF_HOWL", "ENTITY_WOLF_HOWL", "ENTITY_WOLF_GROWL") /* hurlement retiré en 1.21.5 */,
     WOLF_HURT("WOLF_HURT", "ENTITY_WOLF_HURT"),
     WOLF_PANT("WOLF_PANT", "ENTITY_WOLF_PANT"),
     WOLF_SHAKE("WOLF_SHAKE", "ENTITY_WOLF_SHAKE"),
     WOLF_WALK("WOLF_WALK", "ENTITY_WOLF_STEP"),
     WOLF_WHINE("WOLF_WHINE", "ENTITY_WOLF_WHINE"),
     ZOMBIE_METAL("ZOMBIE_METAL", "ENTITY_ZOMBIE_ATTACK_IRON_DOOR"),
-    ZOMBIE_WOOD("ZOMBIE_WOOD", "ENTITY_ZOMBIE_ATTACK_DOOR_WOOD"),
-    ZOMBIE_WOODBREAK("ZOMBIE_WOODBREAK", "ENTITY_ZOMBIE_BREAK_DOOR_WOOD"),
+    ZOMBIE_WOOD("ZOMBIE_WOOD", "ENTITY_ZOMBIE_ATTACK_DOOR_WOOD", "ENTITY_ZOMBIE_ATTACK_WOODEN_DOOR"),
+    ZOMBIE_WOODBREAK("ZOMBIE_WOODBREAK", "ENTITY_ZOMBIE_BREAK_DOOR_WOOD", "ENTITY_ZOMBIE_BREAK_WOODEN_DOOR"),
     ZOMBIE_IDLE("ZOMBIE_IDLE", "ENTITY_ZOMBIE_AMBIENT"),
     ZOMBIE_DEATH("ZOMBIE_DEATH", "ENTITY_ZOMBIE_DEATH"),
     ZOMBIE_HURT("ZOMBIE_HURT", "ENTITY_ZOMBIE_HURT"),
@@ -207,10 +210,10 @@ public enum Sound {
     ZOMBIE_UNFECT("ZOMBIE_UNFECT", "ENTITY_ZOMBIE_VILLAGER_CONVERTED"),
     ZOMBIE_REMEDY("ZOMBIE_REMEDY", "ENTITY_ZOMBIE_VILLAGER_CURE"),
     ZOMBIE_WALK("ZOMBIE_WALK", "ENTITY_ZOMBIE_STEP"),
-    ZOMBIE_PIG_IDLE("ZOMBIE_PIG_IDLE", "ENTITY_ZOMBIE_PIG_AMBIENT", "ENTITY_ZOMBIE_PIGMAN_AMBIENT"),
-    ZOMBIE_PIG_ANGRY("ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIGMAN_ANGRY"),
-    ZOMBIE_PIG_DEATH("ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIGMAN_DEATH"),
-    ZOMBIE_PIG_HURT("ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIGMAN_HURT"),
+    ZOMBIE_PIG_IDLE("ZOMBIE_PIG_IDLE", "ENTITY_ZOMBIE_PIG_AMBIENT", "ENTITY_ZOMBIE_PIGMAN_AMBIENT", "ENTITY_ZOMBIFIED_PIGLIN_AMBIENT"),
+    ZOMBIE_PIG_ANGRY("ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIG_ANGRY", "ENTITY_ZOMBIE_PIGMAN_ANGRY", "ENTITY_ZOMBIFIED_PIGLIN_ANGRY"),
+    ZOMBIE_PIG_DEATH("ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIG_DEATH", "ENTITY_ZOMBIE_PIGMAN_DEATH", "ENTITY_ZOMBIFIED_PIGLIN_DEATH"),
+    ZOMBIE_PIG_HURT("ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIG_HURT", "ENTITY_ZOMBIE_PIGMAN_HURT", "ENTITY_ZOMBIFIED_PIGLIN_HURT"),
     DIG_WOOL("DIG_WOOL", "BLOCK_CLOTH_BREAK", "BLOCK_WOOL_BREAK"),
     DIG_GRASS("DIG_GRASS", "BLOCK_GRASS_BREAK"),
     DIG_GRAVEL("DIG_GRAVEL", "BLOCK_GRAVEL_BREAK"),
@@ -271,17 +274,21 @@ public enum Sound {
     VILLAGER_YES("VILLAGER_YES", "ENTITY_VILLAGER_YES");
 
 
-    private final String sound8;
-    private final String sound912;
-    private final String sound13;
-    private final int version = BukkitUtils.loadServerVersion();
+    private final String[] names;
+    private boolean loaded = false;
+    @Nullable
     private org.bukkit.Sound cachedSound = null;
 
-
-    Sound(String sound8, String sound912, String sound13) {
-        this.sound8 = sound8;
-        this.sound912 = sound912;
-        this.sound13 = sound13;
+    /**
+     * @param sound8      nom en 1.8
+     * @param sound912    nom de la 1.9 à la 1.12
+     * @param sound13     nom à partir de la 1.13
+     * @param replacement noms des versions suivantes, dans l'ordre de préférence
+     */
+    Sound(String sound8, String sound912, String sound13, String... replacement) {
+        List<String> candidates = new ArrayList<>(Arrays.asList(sound13, sound912, sound8));
+        candidates.addAll(Arrays.asList(replacement));
+        this.names = candidates.toArray(new String[0]);
     }
 
     Sound(String sound8, String sound913) {
@@ -313,7 +320,11 @@ public enum Sound {
 
     public void play(Location location, Player player, float volume, float pitch) {
 
-        player.playSound(location, getSound(), volume, pitch);
+        org.bukkit.Sound sound = this.getSound();
+
+        if (sound != null) {
+            player.playSound(location, sound, volume, pitch);
+        }
     }
 
     public void play(Player player, float volume, float pitch) {
@@ -321,26 +332,20 @@ public enum Sound {
         this.play(player.getLocation(), player, volume, pitch);
     }
 
+    /**
+     * @return le son Bukkit, ou null s'il n'a aucun équivalent sur cette version (rien n'est alors joué)
+     */
+    @Nullable
     private org.bukkit.Sound getSound() {
-
-        if (cachedSound != null) {
-            return cachedSound;
+        if (!this.loaded) {
+            this.cachedSound = VersionedField.resolve(org.bukkit.Sound.class, this.names);
+            if (this.cachedSound == null) {
+                // Son propre aux versions récentes : même repli qu'avant.
+                this.cachedSound = VersionedField.resolve(org.bukkit.Sound.class,
+                        "ENTITY_IRON_GOLEM_DEATH", "ENTITY_IRONGOLEM_DEATH", "IRONGOLEM_DEATH");
+            }
+            this.loaded = true;
         }
-        if (version == 8) {
-            return cachedSound = sound8 == null ? getSound("IRONGOLEM_DEATH") : getSound(sound8);
-        } else if (version == 9 || version == 10 || version == 11 || version == 12) {
-            return cachedSound = sound912 == null ? getSound("ENTITY_IRONGOLEM_DEATH") : getSound(sound912);
-        } else {
-            return cachedSound = sound13 == null ? getSound("ENTITY_IRON_GOLEM_DEATH") : getSound(sound13);
-        }
-    }
-
-    private org.bukkit.Sound getSound(String name) {
-        try {
-            return (org.bukkit.Sound) org.bukkit.Sound.class.getMethod("valueOf", String.class).invoke(null, name);
-        } catch (IllegalAccessException | InvocationTargetException | NoSuchMethodException e) {
-            throw new RuntimeException(e);
-        }
+        return this.cachedSound;
     }
 }
- 

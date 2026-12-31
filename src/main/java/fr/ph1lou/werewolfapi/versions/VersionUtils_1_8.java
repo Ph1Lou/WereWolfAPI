@@ -2,10 +2,10 @@ package fr.ph1lou.werewolfapi.versions;
 
 
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
+import fr.ph1lou.werewolfapi.enums.UniversalParticle;
 import fr.ph1lou.werewolfapi.utils.NMSUtils;
-import net.md_5.bungee.api.chat.BaseComponent;
+import fr.ph1lou.werewolfapi.utils.VersionedField;
 import net.md_5.bungee.api.chat.ClickEvent;
-import net.md_5.bungee.api.chat.HoverEvent;
 import net.md_5.bungee.api.chat.TextComponent;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -33,15 +33,22 @@ import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.util.ArrayList;
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.List;
+import java.util.Deque;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.logging.Level;
 
 @SuppressWarnings({ "deprecation" })
 public class VersionUtils_1_8 extends VersionUtils {
+
+    private static final int BIOME_SIZE_LIMIT = 30000;
+    private static final int BIOME_SIZE_TOO_BIG = 33333;
 
     @Override
     public void setSkullOwner(SkullMeta skull, OfflinePlayer player, String name) {
@@ -82,9 +89,12 @@ public class VersionUtils_1_8 extends VersionUtils {
 
     @Override
     public Collection<PotionEffect> getPotionEffect(@NotNull ItemStack itemStack) {
+        if (itemStack.getType() != Material.POTION) {
+            return Collections.emptyList();
+        }
         try {
 
-            Object potion = Class.forName("org.bukkit.potion.Potion").getMethod("fromItemStack")
+            Object potion = Class.forName("org.bukkit.potion.Potion").getMethod("fromItemStack", ItemStack.class)
                     .invoke(null, itemStack);
 
             return (Collection<PotionEffect>) potion.getClass().getMethod("getEffects").invoke(potion);
@@ -120,8 +130,10 @@ public class VersionUtils_1_8 extends VersionUtils {
     }
 
     @Override
-    public void setChunkForceLoaded(World world, int x, int z, boolean generation) {
-        world.loadChunk(x, z, generation);
+    public void setChunkForceLoaded(World world, int x, int z, boolean forced) {
+        if (forced) {
+            world.loadChunk(x, z, true);
+        }
     }
 
     @Override
@@ -129,12 +141,7 @@ public class VersionUtils_1_8 extends VersionUtils {
         TextComponent textComponent = new TextComponent(text);
         textComponent.setClickEvent(new ClickEvent(action, command));
         if (hover != null) {
-            TextComponent hoverComponent = new TextComponent(hover);
-            hoverComponent.setColor(net.md_5.bungee.api.ChatColor.WHITE);
-            textComponent.setHoverEvent(
-                    new HoverEvent(
-                            HoverEvent.Action.SHOW_TEXT,
-                            new BaseComponent[]{hoverComponent}));
+            textComponent.setHoverEvent(this.createHoverText(hover));
         }
         return textComponent;
     }
@@ -147,6 +154,17 @@ public class VersionUtils_1_8 extends VersionUtils {
     @Override
     public void setItemInHand(@NotNull Player player, ItemStack itemStack) {
         player.setItemInHand(itemStack);
+    }
+
+    @Override
+    @Nullable
+    public ItemStack getItemInOffHand(@NotNull Player player) {
+        return null;
+    }
+
+    @Override
+    public void setItemInOffHand(@NotNull Player player, @Nullable ItemStack itemStack) {
+        // pas de main secondaire avant la 1.9
     }
 
     @Override
@@ -352,68 +370,76 @@ public class VersionUtils_1_8 extends VersionUtils {
     public CompletableFuture<Location> findBiome(World world) {
 
         CompletableFuture<Location> completableFuture = new CompletableFuture<>();
-
         GetWereWolfAPI getWereWolfAPI = Bukkit.getServicesManager().load(GetWereWolfAPI.class);
+        Biome darkForest = VersionedField.resolve(Biome.class, "DARK_FOREST", "ROOFED_FOREST");
 
-        if (getWereWolfAPI != null) {
+        if (getWereWolfAPI == null || darkForest == null) {
+            completableFuture.complete(world.getSpawnLocation());
+            return completableFuture;
+        }
 
-            Bukkit.getScheduler().runTaskAsynchronously((Plugin) getWereWolfAPI, () -> {
-
+        Bukkit.getScheduler().runTaskAsynchronously((Plugin) getWereWolfAPI, () -> {
+            try {
                 for (int i = -2000; i < 2000; i += 16) {
                     for (int j = -2000; j < 2000; j += 16) {
-                        try {
-                            if (World.class.getMethod("getBiome", int.class, int.class).invoke(world, i, j) ==
-                                Biome.class.getMethod("valueOf", String.class).invoke(null, "ROOFED_FOREST")) {
-                                completableFuture.complete(new Location(world, i, 151, j));
-                                return;
-                            }
-                        } catch (NoSuchMethodException | InvocationTargetException | IllegalAccessException e) {
-                            throw new RuntimeException(e);
+                        if (getSurfaceBiome(world, i, j) == darkForest) {
+                            completableFuture.complete(new Location(world, i, 151, j));
+                            return;
                         }
                     }
                 }
                 Bukkit.getLogger().warning("Roofed not found");
-                completableFuture.complete(world.getSpawnLocation());
-            });
-        }
+            } catch (RuntimeException | LinkageError e) {
+                Bukkit.getLogger().log(Level.WARNING, "[WereWolfPlugin] Biome search failed", e);
+            }
+            // Toujours terminer : la plateforme et la génération de la carte attendent ce résultat.
+            completableFuture.complete(world.getSpawnLocation());
+        });
         return completableFuture;
+    }
+
+    /**
+     * Biome à la surface : les biomes n'ont une hauteur que depuis la 1.15.
+     */
+    protected Biome getSurfaceBiome(World world, int x, int z) {
+        return world.getBiome(x, z);
     }
 
     @Override
     public int biomeSize(Location location, World world) {
 
-        int i = 0;
-        Biome biome = world.getBiome(location.getBlockX(), location.getBlockZ());
-        List<Location> locations = new ArrayList<>();
-        List<Location> finalLocations = new ArrayList<>();
-        locations.add(location);
+        Biome biome = getSurfaceBiome(world, location.getBlockX(), location.getBlockZ());
+        Set<Long> seen = new HashSet<>();
+        Deque<int[]> toVisit = new ArrayDeque<>();
+        int size = 0;
 
-        while (!locations.equals(finalLocations)) {
+        toVisit.add(new int[]{location.getBlockX(), location.getBlockZ()});
+        seen.add(blockKey(location.getBlockX(), location.getBlockZ()));
 
-            Location location1 = locations.get(i);
-            int x = location1.getBlockX();
-            int z = location1.getBlockZ();
+        while (!toVisit.isEmpty()) {
 
-            for (int x1 = -1; x1 < 2; x1 += 2) {
+            int[] block = toVisit.poll();
 
-                for (int z1 = -1; z1 < 2; z1 += 2) {
+            if (++size > BIOME_SIZE_LIMIT) {
+                return BIOME_SIZE_TOO_BIG;
+            }
 
-                    if (world.getBiome(x1 + x, z1 + z) == biome) {
-                        Location location2 = new Location(world, x1 + x, 0, z1 + z);
-                        if (!finalLocations.contains(location2) && !locations.contains(location2)) {
-                            locations.add(location2);
-                        }
+            for (int dx = -1; dx < 2; dx += 2) {
+                for (int dz = -1; dz < 2; dz += 2) {
+                    int x = block[0] + dx;
+                    int z = block[1] + dz;
+                    if (seen.add(blockKey(x, z)) && getSurfaceBiome(world, x, z) == biome) {
+                        toVisit.add(new int[]{x, z});
                     }
                 }
             }
-            finalLocations.add(location1);
-            i++;
-            if (i > 30000) {
-                return 33333;
-            }
         }
 
-        return i;
+        return size;
+    }
+
+    private static long blockKey(int x, int z) {
+        return ((long) x << 32) | (z & 0xffffffffL);
     }
 
     @Override
@@ -434,7 +460,8 @@ public class VersionUtils_1_8 extends VersionUtils {
 
     @Override
     public short generatePotionId(ItemStack itemStack) {
-        return itemStack.getDurability();
+        // La durabilité n'identifie une potion que sur une potion : c'est l'usure d'un outil ou la couleur d'une laine.
+        return itemStack.getType() == Material.POTION ? itemStack.getDurability() : 0;
     }
 
     @Override
@@ -468,24 +495,48 @@ public class VersionUtils_1_8 extends VersionUtils {
 
     @Override
     public void spawnColoredParticle(Player player, Location location, Color color) {
+        float r = color.getRed() / 255f;
+        float g = color.getGreen() / 255f;
+        float b = color.getBlue() / 255f;
+        // Quantité 0 : les décalages portent la couleur.
+        this.sendParticlePacket(player, location, r, g, b, 1f, 0, "SPELL_MOB");
+    }
+
+    @Override
+    public void spawnColoredParticle(Player player, Location location, Color color, int count, double spread, float size) {
+        ThreadLocalRandom random = ThreadLocalRandom.current();
+        for (int i = 0; i < count; i++) {
+            this.spawnColoredParticle(player, location.clone().add(
+                    (random.nextDouble() * 2 - 1) * spread, 0, (random.nextDouble() * 2 - 1) * spread), color);
+        }
+    }
+
+    @Override
+    public void spawnParticle(Player player, UniversalParticle particle, Location location, int count,
+                              double offsetX, double offsetY, double offsetZ, double speed) {
+        this.sendParticlePacket(player, location, (float) offsetX, (float) offsetY, (float) offsetZ,
+                (float) speed, count, particle.getNames());
+    }
+
+    private void sendParticlePacket(Player player, Location location, float offsetX, float offsetY, float offsetZ,
+                                    float speed, int count, String... names) {
         try {
             Class<?> enumParticle = NMSUtils.getNMSClass("EnumParticle");
-            Object particle = enumParticle.getField("SPELL_MOB").get(null);
-            Class<?> packetClass = NMSUtils.getNMSClass("PacketPlayOutWorldParticles");
-            Constructor<?> ctor = packetClass.getConstructor(
-                    enumParticle, boolean.class,
-                    float.class, float.class, float.class,
-                    float.class, float.class, float.class,
-                    float.class, int.class, int[].class);
-            float r = color.getRed() / 255f;
-            float g = color.getGreen() / 255f;
-            float b = color.getBlue() / 255f;
-            Object packet = ctor.newInstance(
-                    particle, true,
-                    (float) location.getX(), (float) location.getY(), (float) location.getZ(),
-                    r, g, b, 1f, 0, new int[0]);
+            Object particle = VersionedField.resolve(enumParticle, names);
+            if (particle == null) {
+                return;
+            }
+            Object packet = NMSUtils.getNMSClass("PacketPlayOutWorldParticles")
+                    .getConstructor(enumParticle, boolean.class,
+                            float.class, float.class, float.class,
+                            float.class, float.class, float.class,
+                            float.class, int.class, int[].class)
+                    .newInstance(particle, true,
+                            (float) location.getX(), (float) location.getY(), (float) location.getZ(),
+                            offsetX, offsetY, offsetZ, speed, count, new int[0]);
             NMSUtils.sendPacket(player, packet);
-        } catch (Throwable ignored) {
+        } catch (ReflectiveOperationException ignored) {
+            // Particules purement décoratives.
         }
     }
 
@@ -496,7 +547,7 @@ public class VersionUtils_1_8 extends VersionUtils {
             return;
         }
         String name = material.name();
-        if (name.contains("TRAPDOOR")) {
+        if (name.contains("TRAPDOOR") || name.equals("TRAP_DOOR")) {
             byte data = 0;
             String f = states.get("facing");
             if (f != null) {

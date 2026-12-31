@@ -1,6 +1,7 @@
 package fr.ph1lou.werewolfapi.versions;
 
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
+import fr.ph1lou.werewolfapi.enums.UniversalParticle;
 import fr.ph1lou.werewolfapi.utils.BukkitUtils;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -99,6 +100,46 @@ public abstract class VersionUtils {
 
     public abstract void setItemInHand(@NotNull Player player, ItemStack itemStack);
 
+    /**
+     * @return l'item en main secondaire, toujours null en 1.8 (elle n'existe pas)
+     */
+    @Nullable
+    public abstract ItemStack getItemInOffHand(@NotNull Player player);
+
+    /**
+     * Sans effet en 1.8.
+     */
+    public abstract void setItemInOffHand(@NotNull Player player, @Nullable ItemStack itemStack);
+
+    /**
+     * Retire un exemplaire d'un item consommé (pomme, potion…), dans la main qui le tient vraiment.
+     *
+     * @return false si aucune des deux mains ne tient cet item
+     */
+    public boolean consumeItemInHand(@NotNull Player player, @NotNull ItemStack consumed) {
+        ItemStack mainHand = this.getItemInHand(player);
+        if (mainHand != null && mainHand.isSimilar(consumed)) {
+            this.setItemInHand(player, removeOne(mainHand));
+            return true;
+        }
+        ItemStack offHand = this.getItemInOffHand(player);
+        if (offHand != null && offHand.isSimilar(consumed)) {
+            this.setItemInOffHand(player, removeOne(offHand));
+            return true;
+        }
+        return false;
+    }
+
+    @Nullable
+    private static ItemStack removeOne(ItemStack itemStack) {
+        if (itemStack.getAmount() <= 1) {
+            return null;
+        }
+        ItemStack result = itemStack.clone();
+        result.setAmount(itemStack.getAmount() - 1);
+        return result;
+    }
+
     public abstract ItemStack getPotionItem(short id);
 
     public abstract short generatePotionId(ItemStack itemStack);
@@ -123,7 +164,29 @@ public abstract class VersionUtils {
      */
     public abstract void showPlayer(Player viewer, Player player);
 
-    public abstract void setChunkForceLoaded(World world, int x, int z, boolean generation);
+    /**
+     * Garde un chunk chargé, ou le libère.
+     *
+     * @param forced true pour charger le chunk (et le générer si besoin) et le garder en mémoire,
+     *               false pour ne plus le retenir
+     */
+    public abstract void setChunkForceLoaded(World world, int x, int z, boolean forced);
+
+    /**
+     * Hauteur du premier bloc d'air au-dessus du sol. {@link World#getHighestBlockYAt(int, int)} renvoie
+     * cette hauteur jusqu'en 1.14, mais celle du dernier bloc solide à partir de la 1.15.
+     */
+    public int getFirstFreeY(World world, int x, int z) {
+        int y = world.getHighestBlockYAt(x, z);
+        return world.getBlockAt(x, y, z).getType() == Material.AIR ? y : y + 1;
+    }
+
+    /**
+     * Longueur maximale d'un préfixe ou d'un suffixe d'équipe.
+     */
+    public int getTeamTextLimit() {
+        return 16;
+    }
 
     public abstract TextComponent createClickableText(String text, String command, ClickEvent.Action action, @Nullable String hover);
 
@@ -152,7 +215,8 @@ public abstract class VersionUtils {
         }
         block.setType(wool, false);
         try {
-            Block.class.getMethod("setData", byte.class).invoke(block, woolData(base));
+            // L'ordre de DyeColor est celui des data de la laine (LIGHT_GRAY s'appelait SILVER avant la 1.13).
+            Block.class.getMethod("setData", byte.class).invoke(block, (byte) base.ordinal());
         } catch (Throwable ignored) {
         }
     }
@@ -162,7 +226,11 @@ public abstract class VersionUtils {
      */
     public void placeColoredBanner(Block block, DyeColor color) {
         DyeColor base = color == null ? DyeColor.WHITE : color;
-        Material banner = UniversalMaterial.WHITE_BANNER.getType();
+        // Avant la 1.13, BANNER est l'item et STANDING_BANNER le bloc.
+        Material banner = Material.getMaterial("STANDING_BANNER");
+        if (banner == null) {
+            banner = UniversalMaterial.WHITE_BANNER.getType();
+        }
         if (banner != null) {
             // applyPhysics=true pour forcer la création de la tile-entity Banner (notamment 1.8).
             block.setType(banner, true);
@@ -186,6 +254,21 @@ public abstract class VersionUtils {
     public abstract void spawnColoredParticle(Player player, Location location, Color color);
 
     /**
+     * Envoie des particules colorées réparties autour d'un point.
+     *
+     * @param count  nombre de particules
+     * @param spread écart horizontal maximal, en blocs
+     * @param size   taille des particules (ignorée avant la 1.13)
+     */
+    public abstract void spawnColoredParticle(Player player, Location location, Color color, int count, double spread, float size);
+
+    /**
+     * Envoie des particules sans couleur à un joueur. Sans effet si la particule n'existe pas sur cette version.
+     */
+    public abstract void spawnParticle(Player player, UniversalParticle particle, Location location, int count,
+                                       double offsetX, double offsetY, double offsetZ, double speed);
+
+    /**
      * Pose un bloc (avec orientation si states non vide).
      * 1.8-1.12 : setType + setData (byte legacy, escaliers). 1.13+ : setBlockData.
      */
@@ -193,6 +276,11 @@ public abstract class VersionUtils {
 
     public void sendEndMessage(@NotNull Player player, @NotNull String message,
                                @NotNull String playerName, @Nullable String hover) {
+        this.sendEndMessageWithComponents(player, message, playerName, hover);
+    }
+
+    protected final void sendEndMessageWithComponents(@NotNull Player player, @NotNull String message,
+                                                      @NotNull String playerName, @Nullable String hover) {
         int idx = message.indexOf(playerName);
         if (idx < 0) {
             player.sendMessage(message);
@@ -209,16 +297,19 @@ public abstract class VersionUtils {
         }
         TextComponent nameComponent = new TextComponent("§b§n" + playerName);
         if (hover != null && !hover.isEmpty()) {
-            TextComponent hoverComponent = new TextComponent(hover);
-            hoverComponent.setColor(net.md_5.bungee.api.ChatColor.WHITE);
-            nameComponent.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT,
-                    new BaseComponent[]{hoverComponent}));
+            nameComponent.setHoverEvent(this.createHoverText(hover));
         }
         component.addExtra(nameComponent);
         if (!afterText.isEmpty()) {
             component.addExtra(new TextComponent("§r" + restoreCodes + afterText));
         }
         player.spigot().sendMessage(component);
+    }
+
+    protected HoverEvent createHoverText(String hover) {
+        TextComponent hoverComponent = new TextComponent(hover);
+        hoverComponent.setColor(net.md_5.bungee.api.ChatColor.WHITE);
+        return new HoverEvent(HoverEvent.Action.SHOW_TEXT, new BaseComponent[]{hoverComponent});
     }
 
     protected static String extractActiveColorCodes(String text) {
@@ -246,26 +337,4 @@ public abstract class VersionUtils {
         }
         return color + formatting.toString();
     }
-
-    private static byte woolData(DyeColor color) {
-        switch (color) {
-            case ORANGE: return 1;
-            case MAGENTA: return 2;
-            case LIGHT_BLUE: return 3;
-            case YELLOW: return 4;
-            case LIME: return 5;
-            case PINK: return 6;
-            case GRAY: return 7;
-            case LIGHT_GRAY: return 8;
-            case CYAN: return 9;
-            case PURPLE: return 10;
-            case BLUE: return 11;
-            case BROWN: return 12;
-            case GREEN: return 13;
-            case RED: return 14;
-            case BLACK: return 15;
-            default: return 0;
-        }
-    }
 }
-

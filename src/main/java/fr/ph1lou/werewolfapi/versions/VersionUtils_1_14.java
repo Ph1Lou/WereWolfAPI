@@ -20,12 +20,21 @@ public class VersionUtils_1_14 extends VersionUtils_1_13 {
     }
 
     @Override
-    public void setChunkForceLoaded(World world, int x, int z, boolean generation) {
+    public void setChunkForceLoaded(World world, int x, int z, boolean forced) {
         GetWereWolfAPI api = Bukkit.getServer().getServicesManager().load(GetWereWolfAPI.class);
         if (api == null) {
             throw new RuntimeException("WereWolfPlugin not loaded");
         }
-        world.addPluginChunkTicket(x, z, (Plugin) api);
+        try {
+            if (forced) {
+                world.addPluginChunkTicket(x, z, (Plugin) api);
+            } else {
+                world.removePluginChunkTicket(x, z, (Plugin) api);
+            }
+        } catch (NoSuchMethodError e) {
+            // Les tickets de plugin n'arrivent qu'en 1.14.4.
+            world.setChunkForceLoaded(x, z, forced);
+        }
     }
 }
 

@@ -38,6 +38,7 @@ public class VersionUtils_1_12 extends VersionUtils_1_11 {
     @Override
     public void setPrefixAndColor(Team team, String prefix, ChatColor chatColor) {
         team.setColor(chatColor);
-        team.setPrefix(prefix.substring(Math.max(prefix.length() - 16, 0)));
+        // Jusqu'en 1.12 le client colore le pseudo d'après la fin du préfixe, pas d'après la couleur d'équipe.
+        super.setPrefixAndColor(team, prefix, chatColor);
     }
 }

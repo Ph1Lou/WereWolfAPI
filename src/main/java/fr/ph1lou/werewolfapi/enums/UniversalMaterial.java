@@ -4,6 +4,7 @@ import fr.ph1lou.werewolfapi.utils.BukkitUtils;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
+import org.jetbrains.annotations.Nullable;
 
 @SuppressWarnings({"unused"})
 public enum UniversalMaterial {
@@ -53,7 +54,10 @@ public enum UniversalMaterial {
     POLISHED_DIORITE("STONE", "POLISHED_DIORITE", (short) 4),
     ANDESITE("STONE", "ANDESITE", (short) 5),
     POLISHED_ANDESITE("STONE", "POLISHED_ANDESITE", (short) 6),
-    GRASS /*todo SHORT_GRASS in 1.20.4*/,
+    /**
+     * Bloc d'herbe : GRASS jusqu'en 1.12, GRASS_BLOCK ensuite.
+     */
+    GRASS("GRASS", "GRASS_BLOCK"),
     DIRT,
     COARSE_DIRT("DIRT", "COARSE_DIRT", (short) 1),
     PODZOL("DIRT", "PODZOL", (short) 2),
@@ -109,7 +113,7 @@ public enum UniversalMaterial {
     AIR,
     COMPASS,
     NETHER_BRICK,
-    WHITE_BANNER("BANNER", "WHITE_BANNER", (short) 1),
+    WHITE_BANNER("BANNER", "WHITE_BANNER", (short) 15),
     ELYTRA,
     CRAFTING_TABLE("WORKBENCH", "CRAFTING_TABLE"),
     EXPERIENCE_BOTTLE("EXP_BOTTLE", "EXPERIENCE_BOTTLE"),
@@ -137,7 +141,12 @@ public enum UniversalMaterial {
     DEAD_BUSH,
     CARROT("CARROT_ITEM", "CARROT"),
     SIGN("SIGN", "SIGN", "OAK_SIGN"),
-    WALL_SIGN("SIGN_POST", "WALL_SIGN", "OAK_WALL_SIGN"),
+    WALL_SIGN("WALL_SIGN", "WALL_SIGN", "OAK_WALL_SIGN"),
+    MOSSY_STONE_BRICK_WALL("COBBLE_WALL", "MOSSY_COBBLESTONE_WALL", "MOSSY_STONE_BRICK_WALL"),
+    /**
+     * Netherrack avant la 1.14 (à surmonter d'un feu).
+     */
+    CAMPFIRE("NETHERRACK", "NETHERRACK", "CAMPFIRE"),
 
     WOODEN_PICKAXE("WOOD_PICKAXE", "WOODEN_PICKAXE"),
     GOLDEN_PICKAXE("GOLD_PICKAXE", "GOLDEN_PICKAXE"),
@@ -219,6 +228,9 @@ public enum UniversalMaterial {
     }
 
     public static UniversalMaterial ofType(Material material) {
+        if (material == null) {
+            return null;
+        }
         for (UniversalMaterial universalMaterial : values()) {
             if (universalMaterial.getType() == material) {
                 return universalMaterial;
@@ -227,15 +239,22 @@ public enum UniversalMaterial {
         return null;
     }
 
+    public static boolean isAir(Material material) {
+        return material.name().equals("AIR") || material.name().equals("CAVE_AIR") || material.name().equals("VOID_AIR");
+    }
+
+    /**
+     * L'eau immobile est un bloc à part (STATIONARY_WATER) jusqu'en 1.12.
+     */
+    public static boolean isWater(Material material) {
+        return material.name().equals("WATER") || material.name().equals("STATIONARY_WATER");
+    }
+
     public static boolean isLog(Material material) {
-        return (
-                material.equals(UniversalMaterial.ACACIA_LOG.getType()) ||
-                        material.equals(UniversalMaterial.BIRCH_LOG.getType()) ||
-                        material.equals(UniversalMaterial.DARK_OAK_LOG.getType()) ||
-                        material.equals(UniversalMaterial.JUNGLE_LOG.getType()) ||
-                        material.equals(UniversalMaterial.OAK_LOG.getType()) ||
-                        material.equals(UniversalMaterial.SPRUCE_LOG.getType())
-        );
+        // LOG et LOG_2 jusqu'en 1.12, puis un matériau par bois (y compris ceux ajoutés depuis).
+        String name = material.name();
+        return name.equals("LOG") || name.equals("LOG_2")
+                || (name.endsWith("_LOG") && !name.startsWith("STRIPPED_"));
     }
 
     public static boolean isDiamondOre(Material material) {
@@ -267,14 +286,8 @@ public enum UniversalMaterial {
     }
 
     public static boolean isLeaves(Material material) {
-        return (
-                material.equals(UniversalMaterial.ACACIA_LEAVES.getType()) ||
-                        material.equals(UniversalMaterial.BIRCH_LEAVES.getType()) ||
-                        material.equals(UniversalMaterial.DARK_OAK_LEAVES.getType()) ||
-                        material.equals(UniversalMaterial.JUNGLE_LEAVES.getType()) ||
-                        material.equals(UniversalMaterial.OAK_LEAVES.getType()) ||
-                        material.equals(UniversalMaterial.SPRUCE_LEAVES.getType())
-        );
+        String name = material.name();
+        return name.equals("LEAVES") || name.equals("LEAVES_2") || name.endsWith("_LEAVES");
     }
 
     public static boolean isCorrectTool(Material block, Material tool) {
@@ -312,6 +325,10 @@ public enum UniversalMaterial {
         return false;
     }
 
+    /**
+     * @return le matériau, ou null s'il n'existe pas sur cette version (ex. SHIELD en 1.8)
+     */
+    @Nullable
     public Material getType() {
         if (!loaded) {
             try {
@@ -333,9 +350,31 @@ public enum UniversalMaterial {
         return BukkitUtils.loadServerVersion() < 13 ? id8 : 0;
     }
 
+    /**
+     * Item utilisable dans un menu : si le matériau n'existe pas sur cette version, un item proche le remplace.
+     */
     @SuppressWarnings("deprecation")
     public ItemStack getStack(int amount) {
-        return BukkitUtils.loadServerVersion() < 13 ? new ItemStack(getType(), amount, getData()) : new ItemStack(getType(), amount);
+        Material type = getType();
+        if (type == null) {
+            return new ItemStack(getReplacement(), amount);
+        }
+        return BukkitUtils.loadServerVersion() < 13 ? new ItemStack(type, amount, getData()) : new ItemStack(type, amount);
+    }
+
+    private Material getReplacement() {
+        switch (this) {
+            case SHIELD:
+                return Material.IRON_CHESTPLATE;
+            case ELYTRA:
+                return Material.FEATHER;
+            case NETHERITE_PICKAXE:
+                return Material.DIAMOND_PICKAXE;
+            case NETHERITE_SHOVEL:
+                return DIAMOND_SHOVEL.getType();
+            default:
+                return Material.BARRIER;
+        }
     }
 
     public ItemStack getStack() {
@@ -344,7 +383,9 @@ public enum UniversalMaterial {
 
     @SuppressWarnings("deprecation")
     public boolean equals(Block block) {
-        return block.getType() == getType() && block.getData() == id8;
+        // Depuis la 1.13 chaque variante a son propre matériau : la data n'a plus de sens.
+        return block.getType() == getType()
+                && (BukkitUtils.loadServerVersion() >= 13 || block.getData() == id8);
     }
 
 }

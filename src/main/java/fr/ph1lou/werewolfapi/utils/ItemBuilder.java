@@ -55,9 +55,10 @@ public class ItemBuilder {
             addItemFlag(ItemFlag.HIDE_ENCHANTS);
         } else {
             ItemMeta meta = getItemMeta();
-            for (Enchantment enchantment : meta.getEnchants().keySet()) {
+            for (Enchantment enchantment : new ArrayList<>(meta.getEnchants().keySet())) {
                 meta.removeEnchant(enchantment);
             }
+            setItemMeta(meta);
         }
         return this;
     }
@@ -65,7 +66,7 @@ public class ItemBuilder {
     public ItemBuilder setUnbreakable(boolean unbreakable) {
         ItemMeta meta = stack.getItemMeta();
         assert meta != null;
-        VersionUtils.getVersionUtils().setItemUnbreakable(meta, true);
+        VersionUtils.getVersionUtils().setItemUnbreakable(meta, unbreakable);
         stack.setItemMeta(meta);
         return this;
     }
