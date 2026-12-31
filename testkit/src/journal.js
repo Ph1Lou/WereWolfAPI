@@ -4,6 +4,13 @@ const CADRE = /^\s*at [\w.$/<>@-]+\(/;
 const EXCEPTION = /^(?:Caused by: )?(?:[\w$]+\.)+[\w$]*(?:Exception|Error)\b/;
 const GRAVES = /Skipping class|Failed to scan module|Could not load '|Error occurred while (?:enabling|disabling)|generated an exception|Could not pass event/;
 
+const ARRET = /^Stopping (?:the )?server/;
+/**
+ * Pendant l'arrêt, Spigot prend tous ses fils d'exécution pour le fil principal et refuse
+ * cet événement si un chunk est encore en génération. Les plugins n'y sont pour rien.
+ */
+const BRUIT_ARRET = /AsyncStructureSpawnEvent cannot be triggered asynchronously from primary server thread/;
+
 /**
  * Regroupe les lignes en blocs : un message et sa pile d'appels.
  * printStackTrace() donne un en-tête à chaque ligne de la pile, d'où SUITE.
@@ -28,8 +35,11 @@ export function blocs(lignes) {
 export function analyser(lignes, plugins, ignorer = []) {
   const erreurs = [];
   const autres = [];
+  let arret = false;
   for (const bloc of blocs(lignes)) {
     const texte = bloc.lignes.join('\n');
+    arret ||= ARRET.test(texte);
+    if (arret && BRUIT_ARRET.test(texte)) continue;
     const pile = bloc.lignes.some(l => CADRE.test(l));
     const grave = ['ERROR', 'FATAL', 'SEVERE'].includes(bloc.niveau) || pile
       || EXCEPTION.test(bloc.lignes[0]) || GRAVES.test(texte);

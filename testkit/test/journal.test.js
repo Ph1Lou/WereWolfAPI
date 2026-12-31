@@ -40,3 +40,10 @@ test('résumé : garde la cause et les appels du plugin', () => {
   const r = resumer(pile.join('\n'), plugins, 2);
   assert.deepEqual(r, ['Boum', '\tat net.minecraft.A.b(A.java:1)', '\tat net.minecraft.A.b(A.java:1)', '\t...', '\tat fr.ph1lou.werewolfplugin.X.y(X.java:3)', 'Caused by: java.lang.Error: x', '\tat a.B.c(B.java:1)']);
 });
+test('bruit de Spigot : ignoré pendant l\'arrêt seulement', () => {
+  const bruit = ['[12:00:00] [Server thread/ERROR]: Exception generating new chunk', 'java.lang.IllegalStateException: AsyncStructureSpawnEvent cannot be triggered asynchronously from primary server thread.', 'WereWolfPlugin'];
+  const arret = '[12:00:00] [Server thread/INFO]: Stopping the server';
+  assert.equal(analyser([arret, ...bruit], plugins).erreurs.length, 0);
+  assert.equal(analyser([...bruit, arret], plugins).erreurs.length, 1);
+  assert.equal(analyser([arret, w('java.lang.Error: x'), w('\tat fr.ph1lou.werewolfplugin.Main.onDisable(Main.java:1)')], plugins).erreurs.length, 1);
+});
