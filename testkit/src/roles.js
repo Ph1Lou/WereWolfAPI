@@ -14,13 +14,26 @@ export async function executerTests({ serveur, bots, version, port, dire }) {
   let ajustement = Promise.resolve();
   let voulu = bots.length;
 
+  // Un bot perdu en route n'est pas un échec en soi, mais il explique souvent celui du test.
+  const suivrePertes = bot => {
+    bot.surPerte = () => {
+      dire(`  ${bot.nom} a perdu la connexion pendant ${enCours} : ${bot.fin}`);
+      const i = bots.indexOf(bot);
+      if (i >= 0) bots.splice(i, 1);
+    };
+  };
+  let enCours = 'la préparation';
+  bots.forEach(suivrePertes);
+
   const ajuster = async () => {
     while (bots.length > voulu) bots.pop().quitter();
     while (bots.length < voulu) {
       const pris = new Set(bots.map(b => b.nom));
       let i = 1;
       while (pris.has(`Testeur${i}`)) i++;
-      bots.push(await Bot.connecter({ nom: `Testeur${i}`, port, version }));
+      const bot = await Bot.connecter({ nom: `Testeur${i}`, port, version });
+      suivrePertes(bot);
+      bots.push(bot);
     }
   };
 
@@ -38,6 +51,7 @@ export async function executerTests({ serveur, bots, version, port, dire }) {
       const [nom, secondes, ...message] = contenu.split('|');
       switch (type) {
         case 'TOTAL': total = Number(contenu); break;
+        case 'DEBUT': enCours = contenu; break;
         case 'JOUEURS':
           voulu = Number(contenu);
           ajustement = ajustement.then(ajuster).catch(e => dire(`  ${e.message}`));

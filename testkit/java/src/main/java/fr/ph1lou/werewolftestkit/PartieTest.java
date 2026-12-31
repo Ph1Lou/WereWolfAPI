@@ -147,6 +147,11 @@ public final class PartieTest {
         this.attendre("la distribution des rôles", 120, () -> this.jeu().isState(StateGame.GAME)
                 && this.jeu().getMapManager().getWorld().getPVP());
         this.surServeur(() -> {
+            this.jeu().getPlayersWW().forEach(playerWW -> {
+                if (Bukkit.getPlayer(playerWW.getUUID()) == null) {
+                    throw new AssertionError(playerWW.getName() + " est dans la partie sans être connecté");
+                }
+            });
             this.composition.forEach((role, nombre) -> {
                 long distribues = this.jeu().getPlayersWW().stream().filter(p -> p.getRole().isKey(role)).count();
                 if (distribues < nombre) {

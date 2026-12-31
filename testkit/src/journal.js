@@ -34,10 +34,14 @@ export function blocs(lignes) {
  */
 export function analyser(lignes, plugins, ignorer = []) {
   const erreurs = [];
+  const tests = []; // le test en cours au moment de chaque erreur
   const autres = [];
   let arret = false;
+  let test = null;
   for (const bloc of blocs(lignes)) {
     const texte = bloc.lignes.join('\n');
+    test = texte.match(/@@DEBUT (\S+)/)?.[1] ?? test;
+    if (/@@FIN/.test(texte)) test = null;
     arret ||= ARRET.test(texte);
     if (arret && BRUIT_ARRET.test(texte)) continue;
     const pile = bloc.lignes.some(l => CADRE.test(l));
@@ -47,8 +51,9 @@ export function analyser(lignes, plugins, ignorer = []) {
     const concerne = plugins.some(p => texte.includes(`${p.paquet}.`) || texte.includes(p.nom)
       || texte.includes(p.jar.split(/[\\/]/).at(-1)));
     (concerne ? erreurs : autres).push(texte);
+    if (concerne) tests.push(test);
   }
-  return { erreurs, autres };
+  return { erreurs, autres, tests };
 }
 
 export function estActive(lignes, nom) {

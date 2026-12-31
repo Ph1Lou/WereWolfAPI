@@ -24,7 +24,12 @@ export class Bot {
     });
     bot.client.removeAllListeners('kicked');
     bot.client.on('error', () => {});
-    bot.client.on('end', r => { bot.fin ??= r ?? 'déconnecté'; });
+    bot.client.on('kicked', r => { bot.fin ??= `exclu, ${typeof r === 'string' ? r : JSON.stringify(r)}`; });
+    bot.client.on('end', r => {
+      const prevu = bot.fin === 'fin du test';
+      bot.fin ??= r ?? 'déconnecté';
+      if (!prevu) bot.surPerte?.(bot);
+    });
     return bot;
   }
 

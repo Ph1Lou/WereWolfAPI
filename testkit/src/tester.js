@@ -52,16 +52,19 @@ export async function tester({
   }
   await etape('Le serveur s\'arrête proprement', () => { if (serveur.force) throw new Error('arrêt forcé après 60 s'); });
 
-  const { erreurs, autres } = analyser(serveur.lignes, plugins, ignorer);
+  const { erreurs, autres, tests: pendant } = analyser(serveur.lignes, plugins, ignorer);
   // Une erreur dans second() revient chaque seconde : on ne la montre qu'une fois.
   const uniques = new Map();
-  for (const e of erreurs) {
+  for (const [i, e] of erreurs.entries()) {
     const cle = resumer(e, plugins).slice(0, 8).join('\n');
-    uniques.set(cle, { texte: e, fois: (uniques.get(cle)?.fois ?? 0) + 1 });
+    const vu = uniques.get(cle) ?? { texte: e, fois: 0, tests: new Set() };
+    vu.fois++;
+    if (pendant[i]) vu.tests.add(pendant[i]);
+    uniques.set(cle, vu);
   }
   for (const { texte } of uniques.values()) echecs.push(`Erreur dans les logs :\n${texte}`);
   dire(erreurs.length ? `✘ ${uniques.size} erreur(s) différente(s) des plugins dans les logs` : '✔ Aucune erreur des plugins dans les logs');
-  for (const { texte, fois } of uniques.values()) dire([`  ${fois} fois :`, ...resumer(texte, plugins).map(l => `    ${l}`)].join('\n'));
+  for (const { texte, fois, tests: t } of uniques.values()) dire([`  ${fois} fois${t.size ? ` pendant ${[...t].join(', ')}` : ''} :`, ...resumer(texte, plugins).map(l => `    ${l}`)].join('\n'));
   if (autres.length) dire(`ℹ ${autres.length} erreur(s) du serveur, sans lien avec les plugins : voir ${join(dossier, 'console.log')}`);
   return { reussi: echecs.length === 0, echecs, autres };
 }
