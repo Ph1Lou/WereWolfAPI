@@ -11,7 +11,7 @@ on:
       versions:
         description: Versions de Minecraft, en liste JSON
         type: string
-        default: '["1.8.8", "1.21.4"]'
+        default: '["1.8.8", "26.1.2"]'
       addon-jar:
         description: "Jar de l'addon après mvn package (ex. target/*.jar). Vide : pas d'addon"
         type: string

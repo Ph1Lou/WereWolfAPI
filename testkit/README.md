@@ -20,7 +20,7 @@ jobs:
     uses: Ph1Lou/WereWolfAPI/.github/workflows/tester-addon.yml@master
     with:
       accepter-eula: true # https://aka.ms/MinecraftEULA
-      versions: '["1.8.8", "1.21.4"]'
+      versions: '["1.8.8", "26.1.2"]'
       addon-jar: target/*.jar
       addon-tests: tests # facultatif, voir ci-dessous
 ```
