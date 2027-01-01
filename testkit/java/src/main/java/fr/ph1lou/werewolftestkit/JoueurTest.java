@@ -254,7 +254,7 @@ public final class JoueurTest {
      */
     public void fabriquer(String cleNom) {
         this.partie.faire(() -> {
-            String nom = ChatColor.stripColor(this.partie.jeu().translate(cleNom));
+            String nom = ChatColor.stripColor(this.traduire(cleNom));
             Recipe recette = null;
             for (Iterator<Recipe> recettes = Bukkit.recipeIterator(); recettes.hasNext(); ) {
                 Recipe candidate = recettes.next();
