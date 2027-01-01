@@ -13,6 +13,7 @@ import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.CraftItemEvent;
 import org.bukkit.event.inventory.InventoryAction;
@@ -239,9 +240,12 @@ public final class JoueurTest {
      * Inflige des dégâts sans chercher à tuer.
      */
     public void blesser(JoueurTest cible, double degats) {
-        this.partie.faire(() -> {
+        // On réessaie : depuis la 1.21.4, un joueur est intouchable quelques secondes après avoir changé de monde.
+        this.partie.attendre("le coup sur " + cible, () -> {
+            int avant = this.partie.recus(EntityDamageByEntityEvent.class).size();
             cible.joueur().setNoDamageTicks(0);
             cible.joueur().damage(degats, this.joueur());
+            return this.partie.recus(EntityDamageByEntityEvent.class).size() > avant;
         });
     }
 
