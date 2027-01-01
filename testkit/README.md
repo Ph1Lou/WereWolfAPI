@@ -60,6 +60,7 @@ public class BarbapapaTest {
 - `partie.ecouter(MonEvent.class)` retient les événements ; à appeler avant l'action qui les déclenche.
 - `partie.jour(5)` et `partie.nuit(5)` déclenchent ce jour ou cette nuit sans attendre.
 - `partie.evenementAleatoire(cle)` active un événement aléatoire ; `partie.fixerHasard(UnEvent.class, graine)` rend un tirage au sort prévisible.
+- `partie.modifier(UnEvent.class, event -> ...)` change ou annule un événement, comme le ferait un rôle.
 - L'Honneur de tous les joueurs commence à 0.
 - `joueur.attendreEffet(...)`, `attendreMessage(...)` et `attendreVieMax(...)` vérifient ce que vit le joueur ; `attendreDemiVitesse(...)` sert pour le Speed 0.5, qui n'est pas une potion.
 - Tout accès direct à l'API passe par `partie.surServeur(() -> ...)`.

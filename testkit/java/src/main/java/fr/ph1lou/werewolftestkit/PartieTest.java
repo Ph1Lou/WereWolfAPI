@@ -41,7 +41,7 @@ public final class PartieTest {
     private final Map<String, Integer> composition = new LinkedHashMap<>();
     private final List<Consumer<IConfiguration>> restaurations = new ArrayList<>();
     private final List<Ecoute<?>> ecoutes = new ArrayList<>();
-    private final Listener hasard = new Listener() {
+    private final Listener interventions = new Listener() {
     };
     private final Messages messages;
     private Ecoute<WinEvent> victoires;
@@ -117,9 +117,23 @@ public final class PartieTest {
      */
     public PartieTest fixerHasard(Class<? extends Event> type, long graine) {
         return this.surServeur(() -> {
-            Bukkit.getPluginManager().registerEvent(type, this.hasard, EventPriority.LOWEST, (listener, event) -> {
+            Bukkit.getPluginManager().registerEvent(type, this.interventions, EventPriority.LOWEST, (listener, event) -> {
                 if (type.isInstance(event)) {
                     this.jeu().getRandom().setSeed(graine);
+                }
+            }, this.plugin);
+            return this;
+        });
+    }
+
+    /**
+     * Change ou annule un événement du plugin, comme le ferait un rôle.
+     */
+    public <E extends Event> PartieTest modifier(Class<E> type, Consumer<E> action) {
+        return this.surServeur(() -> {
+            Bukkit.getPluginManager().registerEvent(type, this.interventions, EventPriority.NORMAL, (listener, event) -> {
+                if (type.isInstance(event)) {
+                    action.accept(type.cast(event));
                 }
             }, this.plugin);
             return this;
@@ -336,7 +350,7 @@ public final class PartieTest {
     void terminer() {
         this.surServeur(() -> {
             this.ecoutes.forEach(Ecoute::arreter);
-            HandlerList.unregisterAll(this.hasard);
+            HandlerList.unregisterAll(this.interventions);
             WereWolfAPI ancienne = this.jeu();
             if (ancienne.isState(StateGame.LOBBY)) {
                 return null; // le test n'a pas démarré de partie
