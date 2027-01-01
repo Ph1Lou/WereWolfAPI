@@ -1,0 +1,86 @@
+[project]
+site_name = "WereWolfAPI"
+site_description = "用于为 LG UHC 插件添加内容的 API"
+site_url = "https://doc-werewolfapi.ph1lou.fr/zh/"
+repo_url = "https://github.com/Ph1Lou/WereWolfAPI"
+repo_name = "Ph1Lou/WereWolfAPI"
+edit_uri = "edit/master/docs/zh/"
+docs_dir = "docs/zh"
+site_dir = "site/zh"
+nav = [
+  { "安装" = "index.md" },
+  { "入门" = "first-steps.md" },
+  { "键" = "keys.md" },
+  { "创建角色" = "create-a-role.md" },
+  { "创建命令" = "create-a-command.md" },
+  { "创建场景" = "create-a-scenario.md" },
+  { "创建计时器" = "create-a-timer.md" },
+  { "创建配置" = "create-a-configuration.md" },
+  { "创建随机事件" = "create-a-random-event.md" },
+]
+
+[project.theme]
+language = "zh"
+font = false
+features = [
+  "navigation.footer",
+  "content.action.edit",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "切换到深色模式"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "切换到浅色模式"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "English"
+link = "/en/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/es/"
+lang = "es"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Português"
+link = "/pt/"
+lang = "pt-BR"
+
+[[project.extra.alternate]]
+name = "Русский"
+link = "/ru/"
+lang = "ru"
+
+[[project.extra.alternate]]
+name = "العربية"
+link = "/ar/"
+lang = "ar"
+
+[[project.extra.alternate]]
+name = "简体中文"
+link = "/zh/"
+lang = "zh"

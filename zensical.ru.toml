@@ -1,0 +1,86 @@
+[project]
+site_name = "WereWolfAPI"
+site_description = "API для добавления содержимого в плагин LG UHC"
+site_url = "https://doc-werewolfapi.ph1lou.fr/ru/"
+repo_url = "https://github.com/Ph1Lou/WereWolfAPI"
+repo_name = "Ph1Lou/WereWolfAPI"
+edit_uri = "edit/master/docs/ru/"
+docs_dir = "docs/ru"
+site_dir = "site/ru"
+nav = [
+  { "Установка" = "index.md" },
+  { "Первые шаги" = "first-steps.md" },
+  { "Ключи" = "keys.md" },
+  { "Создать роль" = "create-a-role.md" },
+  { "Создать команду" = "create-a-command.md" },
+  { "Создать сценарий" = "create-a-scenario.md" },
+  { "Создать таймер" = "create-a-timer.md" },
+  { "Создать конфигурацию" = "create-a-configuration.md" },
+  { "Создать случайное событие" = "create-a-random-event.md" },
+]
+
+[project.theme]
+language = "ru"
+font = false
+features = [
+  "navigation.footer",
+  "content.action.edit",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Включить тёмную тему"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Включить светлую тему"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "English"
+link = "/en/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/es/"
+lang = "es"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Português"
+link = "/pt/"
+lang = "pt-BR"
+
+[[project.extra.alternate]]
+name = "Русский"
+link = "/ru/"
+lang = "ru"
+
+[[project.extra.alternate]]
+name = "العربية"
+link = "/ar/"
+lang = "ar"
+
+[[project.extra.alternate]]
+name = "简体中文"
+link = "/zh/"
+lang = "zh"

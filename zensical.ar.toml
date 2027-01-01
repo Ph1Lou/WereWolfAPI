@@ -1,0 +1,86 @@
+[project]
+site_name = "WereWolfAPI"
+site_description = "واجهة برمجية لإضافة محتوى إلى إضافة LG UHC"
+site_url = "https://doc-werewolfapi.ph1lou.fr/ar/"
+repo_url = "https://github.com/Ph1Lou/WereWolfAPI"
+repo_name = "Ph1Lou/WereWolfAPI"
+edit_uri = "edit/master/docs/ar/"
+docs_dir = "docs/ar"
+site_dir = "site/ar"
+nav = [
+  { "التثبيت" = "index.md" },
+  { "الخطوات الأولى" = "first-steps.md" },
+  { "المفاتيح" = "keys.md" },
+  { "إنشاء دور" = "create-a-role.md" },
+  { "إنشاء أمر" = "create-a-command.md" },
+  { "إنشاء سيناريو" = "create-a-scenario.md" },
+  { "إنشاء مؤقت" = "create-a-timer.md" },
+  { "إنشاء إعداد" = "create-a-configuration.md" },
+  { "إنشاء حدث عشوائي" = "create-a-random-event.md" },
+]
+
+[project.theme]
+language = "ar"
+font = false
+features = [
+  "navigation.footer",
+  "content.action.edit",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "التبديل إلى الوضع الداكن"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "التبديل إلى الوضع الفاتح"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "English"
+link = "/en/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/es/"
+lang = "es"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Português"
+link = "/pt/"
+lang = "pt-BR"
+
+[[project.extra.alternate]]
+name = "Русский"
+link = "/ru/"
+lang = "ru"
+
+[[project.extra.alternate]]
+name = "العربية"
+link = "/ar/"
+lang = "ar"
+
+[[project.extra.alternate]]
+name = "简体中文"
+link = "/zh/"
+lang = "zh"
