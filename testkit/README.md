@@ -34,36 +34,35 @@ Les tests sont un petit projet Maven à part, par exemple dans le dossier `tests
 ```java
 public class BarbapapaTest {
 
-    @WereWolfTest(joueurs = 4)
-    public void ilGagneSeul(PartieTest partie) {
-        partie.composition("mon_addon.roles.barbapapa.display", 1)
-                .composition(RoleBase.WEREWOLF, 1)
-                .demarrer();
+    private static final String BARBAPAPA = "mon_addon.roles.barbapapa.display";
 
-        JoueurTest barbapapa = partie.joueur("mon_addon.roles.barbapapa.display");
-        for (JoueurTest joueur : partie.joueurs()) {
-            if (!joueur.nom().equals(barbapapa.nom())) {
-                partie.tuer(barbapapa, joueur);
-            }
-        }
-
-        partie.attendreVictoire("mon_addon.roles.barbapapa.display");
+    @WereWolfTest
+    @Reglage(cle = TimerBase.DAY_DURATION, valeur = 60)
+    public void ilTransformeUnVillageois(PartieTest partie, @Joue(BARBAPAPA) JoueurTest barbapapa,
+                                         @Joue(WEREWOLF) JoueurTest loup, @Joue(VILLAGER) JoueurTest cible) {
+        partie.jour(3);
+        barbapapa.commande("command", cible);
+        cible.recoit(SPEED);
+        loup.tue(barbapapa);
+        cible.perd(SPEED);
     }
 }
 ```
 
-- Les joueurs sans rôle dans la composition sont Simples Villageois.
-- Il faut au moins deux camps, sinon la partie est gagnée dès la distribution des rôles.
-- Les rôles sont tirés au sort : `partie.joueur(role)` retrouve celui qui l'a.
-- `tuer` attend la mort définitive. `frapper` laisse la victime en sursis, le temps d'utiliser un pouvoir de résurrection.
-- `joueur.commande(cle, ...)` tape une commande de rôle.
-- `partie.ecouter(MonEvent.class)` retient les événements ; à appeler avant l'action qui les déclenche.
+Quand le test commence, la partie est lancée et chaque paramètre est le joueur qui a reçu le rôle.
+
+- `@Joue(ROLE)` met le rôle dans la partie. `@Joue(value = ROLE, nombre = 3) List<JoueurTest>` en met trois.
+- Il y a 5 joueurs, ou `@WereWolfTest(joueurs = 8)`. Ceux qui n'ont pas de rôle sont Simples Villageois. Un Loup-Garou est ajouté si le Village est seul, sinon il gagnerait tout de suite.
+- `@Reglage` change un minuteur, une valeur ou une option (1 ou 0).
+- `@WereWolfTest(evenement = CLE)` active un événement aléatoire.
+- `"command"` est la fin de la clé, ici `mon_addon.roles.barbapapa.command`. Une clé entière marche aussi, et pareil pour `attendreMessage`.
+- `tue` attend la mort définitive. `frappe` laisse la victime en sursis, le temps d'utiliser un pouvoir de résurrection.
 - `partie.jour(5)` et `partie.nuit(5)` déclenchent ce jour ou cette nuit sans attendre.
-- `partie.evenementAleatoire(cle)` active un événement aléatoire ; `partie.fixerHasard(UnEvent.class, graine)` rend un tirage au sort prévisible.
-- `partie.modifier(UnEvent.class, event -> ...)` change ou annule un événement, comme le ferait un rôle.
+- `partie.attendre(UnEvent.class)` et `partie.recus(UnEvent.class)` donnent les événements du plugin et des addons depuis le début du test.
+- `verifier(condition, "message")` fait échouer le test avec ce message.
+- `partie.fixerHasard(UnEvent.class, graine)` rend un tirage au sort prévisible et `partie.modifier(UnEvent.class, event -> ...)` change un événement.
 - L'Honneur de tous les joueurs commence à 0.
-- `joueur.attendreEffet(...)`, `attendreMessage(...)` et `attendreVieMax(...)` vérifient ce que vit le joueur ; `attendreDemiVitesse(...)` sert pour le Speed 0.5, qui n'est pas une potion.
-- Tout accès direct à l'API passe par `partie.surServeur(() -> ...)`.
+- Tout accès direct à l'API passe par `partie.faire(() -> ...)`, ou `partie.surServeur(() -> ...)` pour rendre une valeur.
 
 Les tests des rôles officiels sont dans le dossier [`tests`](https://github.com/Ph1Lou/WereWolfPlugin/tree/master/tests) de WereWolfPlugin. Ils sont aussi lancés sur les PR de WereWolfAPI.
 

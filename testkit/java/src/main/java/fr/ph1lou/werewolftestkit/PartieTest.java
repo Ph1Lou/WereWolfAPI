@@ -1,18 +1,18 @@
 package fr.ph1lou.werewolftestkit;
 
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
+import fr.ph1lou.werewolfapi.basekeys.RoleBase;
 import fr.ph1lou.werewolfapi.basekeys.TimerBase;
+import fr.ph1lou.werewolfapi.enums.Category;
 import fr.ph1lou.werewolfapi.enums.StateGame;
 import fr.ph1lou.werewolfapi.events.game.day_cycle.DayEvent;
 import fr.ph1lou.werewolfapi.events.game.day_cycle.NightEvent;
-import fr.ph1lou.werewolfapi.events.werewolf.AppearInWereWolfListEvent;
-import fr.ph1lou.werewolfapi.enums.StatePlayer;
 import fr.ph1lou.werewolfapi.events.game.game_cycle.WinEvent;
 import fr.ph1lou.werewolfapi.game.IConfiguration;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
+import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
-import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 /**
@@ -33,23 +34,23 @@ import java.util.stream.Collectors;
 public final class PartieTest {
 
     private static final int DELAI_CARTE = 300;
-    private static final int DELAI_MORT = 40;
+    private static final int DELAI = 40;
 
     private final Plugin plugin;
     private final Serveur serveur;
     private final int nombreJoueurs;
     private final Map<String, Integer> composition = new LinkedHashMap<>();
     private final List<Consumer<IConfiguration>> restaurations = new ArrayList<>();
-    private final List<Ecoute<?>> ecoutes = new ArrayList<>();
     private final Listener interventions = new Listener() {
     };
     private final Messages messages;
-    private Ecoute<WinEvent> victoires;
+    private final Evenements evenements;
 
-    PartieTest(Plugin plugin, Serveur serveur, Messages messages, int nombreJoueurs) {
-        this.messages = messages;
+    PartieTest(Plugin plugin, Serveur serveur, Messages messages, Evenements evenements, int nombreJoueurs) {
         this.plugin = plugin;
         this.serveur = serveur;
+        this.messages = messages;
+        this.evenements = evenements;
         this.nombreJoueurs = nombreJoueurs;
     }
 
@@ -62,7 +63,7 @@ public final class PartieTest {
     }
 
     /**
-     * L'API de la partie, à n'utiliser que dans {@link #surServeur}.
+     * L'API de la partie, à n'utiliser que dans {@link #surServeur} ou {@link #faire}.
      */
     public WereWolfAPI jeu() {
         return api().getWereWolfAPI();
@@ -81,27 +82,17 @@ public final class PartieTest {
         return this;
     }
 
-    public PartieTest timer(String cle, int secondes) {
-        return this.regler(config -> {
-            int avant = config.getTimerValue(cle);
-            this.restaurations.add(c -> c.setTimerValue(cle, avant));
-            config.setTimerValue(cle, secondes);
-        });
-    }
-
-    public PartieTest option(String cle, boolean active) {
-        return this.regler(config -> {
-            boolean avant = config.isConfigActive(cle);
-            this.restaurations.add(c -> c.setConfig(cle, avant));
-            config.setConfig(cle, active);
-        });
-    }
-
-    public PartieTest valeur(String cle, int valeur) {
-        return this.regler(config -> {
-            int avant = config.getValue(cle);
-            this.restaurations.add(c -> c.setValue(cle, avant));
-            config.setValue(cle, valeur);
+    /**
+     * Change un minuteur en secondes, une valeur, ou une option (1 pour l'activer, 0 pour la couper).
+     */
+    public PartieTest regler(String cle, int valeur) {
+        return this.surServeur(() -> {
+            Reglages reglages = Reglages.charger(api().getRegisterManager());
+            return this.configurer(config -> {
+                int avant = reglages.lire(config, cle);
+                this.restaurations.add(c -> reglages.ecrire(c, cle, avant));
+                reglages.ecrire(config, cle, valeur);
+            });
         });
     }
 
@@ -109,7 +100,7 @@ public final class PartieTest {
      * Active un événement aléatoire à coup sûr. Les autres sont coupés.
      */
     public PartieTest evenementAleatoire(String cle) {
-        return this.regler(config -> config.setProbability(cle, 100));
+        return this.configurer(config -> config.setProbability(cle, 100));
     }
 
     /**
@@ -140,7 +131,7 @@ public final class PartieTest {
         });
     }
 
-    private PartieTest regler(Consumer<IConfiguration> reglage) {
+    private PartieTest configurer(Consumer<IConfiguration> reglage) {
         return this.surServeur(() -> {
             reglage.accept(this.jeu().getConfig());
             // Scénarios, options et événements aléatoires ne s'activent qu'ici.
@@ -153,26 +144,38 @@ public final class PartieTest {
      * Réglages communs à tous les tests : aucun hasard, et pas d'attente inutile.
      */
     void preparer() {
-        this.regler(config -> {
+        this.evenements.oublier();
+        this.configurer(config -> {
             api().getRegisterManager().getRolesRegister().forEach(w -> config.setRole(w.getMetaDatas().key(), 0));
             api().getRegisterManager().getLoversRegister().forEach(w -> config.setLoverCount(w.getMetaDatas().key(), 0));
             api().getRegisterManager().getRandomEventsRegister().forEach(w -> config.setProbability(w.getMetaDatas().key(), 0));
         });
-        this.timer(TimerBase.INVULNERABILITY, 0)
-                .timer(TimerBase.PVP, 0)
-                .timer(TimerBase.ROLE_DURATION, 3) // après le jour 1, que le plugin annonce une seconde après le départ
-                .timer(TimerBase.DAY_DURATION, 3000) // les jours suivants ne viennent que de jour() et nuit()
-                .timer(TimerBase.LOVER_DURATION, 5)
-                .timer(TimerBase.WEREWOLF_LIST, 5)
-                .timer(TimerBase.BORDER_BEGIN, 3600)
-                .timer(TimerBase.AUTO_RESTART_DURATION, 3600);
+        this.regler(TimerBase.INVULNERABILITY, 0)
+                .regler(TimerBase.PVP, 0)
+                .regler(TimerBase.ROLE_DURATION, 3) // après le jour 1, que le plugin annonce une seconde après le départ
+                .regler(TimerBase.DAY_DURATION, 3000) // les jours suivants ne viennent que de jour() et nuit()
+                .regler(TimerBase.LOVER_DURATION, 5)
+                .regler(TimerBase.WEREWOLF_LIST, 5)
+                .regler(TimerBase.BORDER_BEGIN, 3600)
+                .regler(TimerBase.AUTO_RESTART_DURATION, 3600);
+    }
+
+    /**
+     * Un Village sans adversaire gagnerait dès la distribution des rôles : on lui ajoute un Loup-Garou.
+     */
+    void ajouterUnAdversaire() {
+        boolean villageSeul = this.surServeur(() -> api().getRegisterManager().getRolesRegister().stream()
+                .filter(w -> this.composition.containsKey(w.getMetaDatas().key()))
+                .allMatch(w -> w.getMetaDatas().category() == Category.VILLAGER));
+        if (villageSeul) {
+            this.composition(RoleBase.WEREWOLF, 1);
+        }
     }
 
     /**
      * Lance la partie et attend que chaque joueur ait son rôle.
      */
     public void demarrer() {
-        this.victoires = this.ecouter(WinEvent.class);
         this.attendre("la génération de la carte", DELAI_CARTE,
                 () -> this.jeu().getMapManager().getPercentageGenerated() >= 100);
         this.surServeur(() -> {
@@ -226,40 +229,16 @@ public final class PartieTest {
                 .collect(Collectors.toList());
     }
 
+    public JoueurTest joueur(IPlayerWW playerWW) {
+        return new JoueurTest(this, playerWW);
+    }
+
     /**
      * Les rôles sont tirés au sort : on retrouve un joueur par son rôle.
      */
     public JoueurTest joueur(String role) {
         return this.joueurs(role).stream().findFirst()
                 .orElseThrow(() -> new AssertionError("Personne n'a le rôle " + role));
-    }
-
-    /**
-     * Un vrai coup mortel. La victime est alors en sursis : les pouvoirs de résurrection ont une quinzaine de secondes.
-     */
-    public void frapper(JoueurTest tueur, JoueurTest victime) {
-        verifier(victime.estEnVie(), victime + " est déjà mort");
-        this.attendre("le coup mortel sur " + victime, 20, () -> {
-            if (!victime.joueurWW().isState(StatePlayer.ALIVE)) {
-                return true;
-            }
-            Player cible = victime.joueur();
-            cible.setNoDamageTicks(0);
-            cible.damage(1000, tueur.joueur());
-            return !victime.joueurWW().isState(StatePlayer.ALIVE);
-        });
-    }
-
-    /**
-     * Un coup mortel dont personne ne réchappe.
-     */
-    public void tuer(JoueurTest tueur, JoueurTest victime) {
-        this.frapper(tueur, victime);
-        this.attendreMort(victime);
-    }
-
-    public void attendreMort(JoueurTest joueur) {
-        this.attendre("la mort de " + joueur, DELAI_MORT, () -> joueur.joueurWW().isState(StatePlayer.DEATH));
     }
 
     /**
@@ -274,30 +253,35 @@ public final class PartieTest {
     }
 
     public void declencher(Event event) {
-        this.surServeur(() -> {
-            Bukkit.getPluginManager().callEvent(event);
-            return null;
-        });
+        this.faire(() -> Bukkit.getPluginManager().callEvent(event));
     }
 
     /**
-     * Vrai si le premier joueur voit le second dans sa liste des Loups-Garous.
+     * Le premier événement de ce type depuis le début du test, ou le prochain s'il n'y en a pas encore eu.
      */
-    public boolean voitCommeLoup(JoueurTest joueur, JoueurTest cible) {
-        return this.surServeur(() -> {
-            AppearInWereWolfListEvent event = new AppearInWereWolfListEvent(joueur.joueurWW(), cible.joueurWW());
-            Bukkit.getPluginManager().callEvent(event);
-            return event.isAppear();
-        });
+    public <E extends Event> E attendre(Class<E> type) {
+        return this.attendre(type, event -> true);
+    }
+
+    public <E extends Event> E attendre(Class<E> type, Predicate<E> filtre) {
+        this.attendre(type.getSimpleName(), () -> this.recus(type).stream().anyMatch(filtre));
+        return this.recus(type).stream().filter(filtre).findFirst().orElseThrow(IllegalStateException::new);
+    }
+
+    /**
+     * Les événements de ce type depuis le début du test.
+     */
+    public <E extends Event> List<E> recus(Class<E> type) {
+        return this.evenements.recus(type);
     }
 
     public void attendreVictoire(String camp) {
-        String gagnant = this.victoires.attendre(20).getRole();
+        String gagnant = this.attendre(WinEvent.class).getRole();
         verifier(gagnant.equals(camp), String.format("Victoire de %s au lieu de %s", gagnant, camp));
     }
 
     public void verifierPasDeVictoire() {
-        verifier(this.victoires.recus().isEmpty(), "La partie est déjà finie");
+        verifier(this.recus(WinEvent.class).isEmpty(), "La partie est déjà finie");
     }
 
     /* ---------- Outils ---------- */
@@ -306,13 +290,8 @@ public final class PartieTest {
         Bukkit.getOnlinePlayers().iterator().next().performCommand("a " + this.jeu().translate(cle));
     }
 
-    /**
-     * À appeler avant l'action qui déclenche l'événement.
-     */
-    public <E extends Event> Ecoute<E> ecouter(Class<E> type) {
-        Ecoute<E> ecoute = new Ecoute<>(this.plugin, this.serveur, type);
-        this.ecoutes.add(ecoute);
-        return ecoute;
+    public void attendre(String quoi, Callable<Boolean> condition) {
+        this.attendre(quoi, DELAI, condition);
     }
 
     public void attendre(String quoi, int secondes, Callable<Boolean> condition) {
@@ -323,8 +302,21 @@ public final class PartieTest {
         this.serveur.pause(secondes * 1000L);
     }
 
+    /**
+     * Tout accès direct à l'API ou à Bukkit passe par ici.
+     */
     public <T> T surServeur(Callable<T> action) {
         return this.serveur.executer(action);
+    }
+
+    /**
+     * Comme {@link #surServeur}, quand il n'y a rien à rendre.
+     */
+    public void faire(Runnable action) {
+        this.surServeur(() -> {
+            action.run();
+            return null;
+        });
     }
 
     Messages messages() {
@@ -349,7 +341,6 @@ public final class PartieTest {
      */
     void terminer() {
         this.surServeur(() -> {
-            this.ecoutes.forEach(Ecoute::arreter);
             HandlerList.unregisterAll(this.interventions);
             WereWolfAPI ancienne = this.jeu();
             if (ancienne.isState(StateGame.LOBBY)) {
@@ -360,6 +351,6 @@ public final class PartieTest {
             verifier(this.jeu() != ancienne, "La partie ne s'est pas arrêtée");
             return null;
         });
-        this.regler(config -> this.restaurations.forEach(restauration -> restauration.accept(config)));
+        this.configurer(config -> this.restaurations.forEach(restauration -> restauration.accept(config)));
     }
 }

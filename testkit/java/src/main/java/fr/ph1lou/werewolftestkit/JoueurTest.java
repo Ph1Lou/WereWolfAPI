@@ -2,6 +2,7 @@ package fr.ph1lou.werewolftestkit;
 
 import fr.ph1lou.werewolfapi.enums.StatePlayer;
 import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
+import fr.ph1lou.werewolfapi.events.werewolf.AppearInWereWolfListEvent;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.role.interfaces.IAffectedPlayers;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
@@ -31,6 +32,8 @@ import java.util.function.Function;
  * Un joueur de la partie de test.
  */
 public final class JoueurTest {
+
+    private static final int DELAI_MESSAGE = 40;
 
     private final PartieTest partie;
     private final IPlayerWW playerWW;
@@ -67,53 +70,139 @@ public final class JoueurTest {
     }
 
     /**
+     * Vrai si c'est ce joueur que désigne l'API, par exemple dans un événement.
+     */
+    public boolean est(IPlayerWW autre) {
+        return this.playerWW.equals(autre);
+    }
+
+    public boolean aLeRole(String cle) {
+        return this.role(role -> role.isKey(cle));
+    }
+
+    public void attendreRole(String cle) {
+        this.partie.attendre(this + " avec le rôle " + cle, () -> this.playerWW.getRole().isKey(cle));
+    }
+
+    public boolean estLoup() {
+        return this.role(IRole::isWereWolf);
+    }
+
+    public void devientLoup() {
+        this.partie.attendre("le passage de " + this + " chez les loups", () -> this.playerWW.getRole().isWereWolf());
+    }
+
+    /**
+     * Faux quand ses pouvoirs ont été désactivés.
+     */
+    public boolean aSesPouvoirs() {
+        return this.role(IRole::isAbilityEnabled);
+    }
+
+    /**
+     * Vrai si ce joueur voit l'autre dans sa liste des Loups-Garous.
+     */
+    public boolean voitCommeLoup(JoueurTest autre) {
+        AppearInWereWolfListEvent event = new AppearInWereWolfListEvent(this.playerWW, autre.playerWW);
+        this.partie.declencher(event);
+        return event.isAppear();
+    }
+
+    public int honneur() {
+        return this.partie.surServeur(this.playerWW::getHonor);
+    }
+
+    public void changerHonneur(int difference) {
+        this.partie.faire(() -> this.playerWW.modifyHonor(difference));
+    }
+
+    /**
+     * Un vrai coup mortel. La victime est alors en sursis : les pouvoirs de résurrection ont une quinzaine de secondes.
+     */
+    public void frappe(JoueurTest victime) {
+        PartieTest.verifier(victime.estEnVie(), victime + " est déjà mort");
+        this.partie.attendre("le coup mortel sur " + victime, () -> {
+            if (victime.playerWW.isState(StatePlayer.ALIVE)) {
+                victime.joueur().setNoDamageTicks(0);
+                victime.joueur().damage(1000, this.joueur());
+            }
+            return !victime.playerWW.isState(StatePlayer.ALIVE);
+        });
+    }
+
+    /**
+     * Un coup mortel dont personne ne réchappe.
+     */
+    public void tue(JoueurTest victime) {
+        this.frappe(victime);
+        victime.attendreMort();
+    }
+
+    public void attendreMort() {
+        this.partie.attendre("la mort de " + this, () -> this.playerWW.isState(StatePlayer.DEATH));
+    }
+
+    public void attendreResurrection() {
+        this.partie.attendre("la résurrection de " + this, () -> this.playerWW.isState(StatePlayer.ALIVE));
+    }
+
+    /**
      * Tape une commande de rôle, comme le ferait le joueur.
      *
-     * @param cle       la clé de la commande, celle de l'annotation RoleCommand
-     * @param arguments ce qui suit la commande
+     * @param cle       la clé de la commande. « command » suffit pour « werewolf.roles.seer.command » si le joueur est Voyante.
+     * @param arguments ce qui suit la commande. Un joueur est remplacé par son nom.
      */
-    public void commande(String cle, String... arguments) {
-        this.partie.surServeur(() -> {
+    public void commande(String cle, Object... arguments) {
+        this.partie.faire(() -> {
             this.partie.verifierEnCours();
-            StringBuilder commande = new StringBuilder("ww ").append(this.partie.jeu().translate(cle));
-            for (String argument : arguments) {
+            StringBuilder commande = new StringBuilder("ww ").append(this.partie.jeu().translate(this.cleComplete(cle)));
+            for (Object argument : arguments) {
                 commande.append(' ').append(argument);
             }
             this.joueur().performCommand(commande.toString());
-            return null;
         });
+    }
+
+    /**
+     * Une clé sans point est celle d'un texte du rôle de ce joueur.
+     */
+    private String cleComplete(String cle) {
+        if (cle.indexOf('.') >= 0) {
+            return cle;
+        }
+        String role = this.playerWW.getRole().getKey();
+        return role.substring(0, role.lastIndexOf('.') + 1) + cle;
     }
 
     /**
      * Place le joueur à une distance donnée d'un autre, en l'air pour ne pas dépendre du relief.
      */
     public void placerPresDe(JoueurTest autre, double distance) {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             Location lieu = autre.joueur().getLocation().clone().add(distance, 0, 0);
             this.joueur().teleport(lieu);
-            return null;
         });
-        this.partie.attendre("le déplacement de " + this, 10, () -> {
+        this.partie.attendre("le déplacement de " + this, () -> {
             Location lieu = this.joueur().getLocation();
             Location cible = autre.joueur().getLocation();
             return lieu.getWorld() == cible.getWorld() && Math.abs(lieu.distance(cible) - distance) < 1;
         });
     }
 
-    public boolean aEffet(UniversalPotionEffectType effet) {
-        return this.partie.surServeur(() -> this.joueur().hasPotionEffect(effet.getPotionEffectType()));
-    }
-
     /**
-     * Le Speed 0.5 n'est pas une potion : le plugin augmente la vitesse de marche.
+     * Vitesse compte aussi le Speed 0.5 : ce n'est pas une potion, le plugin augmente la vitesse de marche.
      */
-    public void attendreDemiVitesse(boolean presente) {
-        this.partie.attendre(this + (presente ? " reçoit " : " perd ") + "Speed 0.5", 10,
-                () -> this.joueur().getWalkSpeed() > 0.21f == presente);
+    public boolean aEffet(UniversalPotionEffectType effet) {
+        return this.partie.surServeur(() -> this.joueur().hasPotionEffect(effet.getPotionEffectType())
+                || effet == UniversalPotionEffectType.SPEED && this.joueur().getWalkSpeed() > 0.21f);
     }
 
-    public void attendreEffet(UniversalPotionEffectType effet, boolean present) {
-        this.partie.attendre(this + (present ? " reçoit " : " perd ") + effet, 10, () -> this.aEffet(effet) == present);
+    public void recoit(UniversalPotionEffectType effet) {
+        this.partie.attendre(this + " avec l'effet " + effet, () -> this.aEffet(effet));
+    }
+
+    public void perd(UniversalPotionEffectType effet) {
+        this.partie.attendre(this + " sans l'effet " + effet, () -> !this.aEffet(effet));
     }
 
     /**
@@ -124,7 +213,7 @@ public final class JoueurTest {
     }
 
     public void attendreVieMax(double attendue) {
-        this.partie.attendre(this + " à " + attendue + " de vie maximale (" + this.vieMax() + " avant)", 10,
+        this.partie.attendre(this + " à " + attendue + " de vie maximale (" + this.vieMax() + " avant)",
                 () -> this.playerWW.getMaxHealth() == attendue);
     }
 
@@ -133,9 +222,8 @@ public final class JoueurTest {
     }
 
     public void fixerVie(double vie) {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             this.joueur().setHealth(vie);
-            return null;
         });
     }
 
@@ -151,10 +239,9 @@ public final class JoueurTest {
      * Inflige des dégâts sans chercher à tuer.
      */
     public void blesser(JoueurTest cible, double degats) {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             cible.joueur().setNoDamageTicks(0);
             cible.joueur().damage(degats, this.joueur());
-            return null;
         });
     }
 
@@ -166,7 +253,7 @@ public final class JoueurTest {
      * Prend dans l'établi l'objet qui porte ce nom, sans en poser les ingrédients.
      */
     public void fabriquer(String cleNom) {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             String nom = ChatColor.stripColor(this.partie.jeu().translate(cleNom));
             Recipe recette = null;
             for (Iterator<Recipe> recettes = Bukkit.recipeIterator(); recettes.hasNext(); ) {
@@ -185,7 +272,6 @@ public final class JoueurTest {
             fabrication.getInventory().setResult(recette.getResult());
             Bukkit.getPluginManager().callEvent(fabrication);
             this.joueur().closeInventory();
-            return null;
         });
     }
 
@@ -193,17 +279,15 @@ public final class JoueurTest {
      * Déclenche ce que fait un joueur qui retire son armure puis ferme son inventaire.
      */
     public void retirerArmure() {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             this.joueur().getInventory().setArmorContents(new ItemStack[4]);
-            return null;
         });
         this.evenement(player -> new InventoryCloseEvent(player.getOpenInventory()));
     }
 
     public void sAccroupir(boolean accroupi) {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             this.joueur().setSneaking(accroupi);
-            return null;
         });
     }
 
@@ -213,23 +297,26 @@ public final class JoueurTest {
     }
 
     private void evenement(Function<Player, Event> creation) {
-        this.partie.surServeur(() -> {
+        this.partie.faire(() -> {
             Bukkit.getPluginManager().callEvent(creation.apply(this.joueur()));
-            return null;
         });
     }
 
     /**
      * Attend un message dans le chat du joueur et rend son texte.
      *
-     * @param cle la clé de traduction du message
+     * @param cle la clé de traduction du message, abrégée comme dans {@link #commande}
      */
-    public String attendreMessage(String cle, int secondes) {
-        return this.partie.messages().attendre(this.nom(), cle, this.partie.surServeur(() -> this.partie.jeu().translate(cle)), secondes);
+    public String attendreMessage(String cle) {
+        return this.partie.messages().attendre(this.nom(), cle, this.traduire(cle), DELAI_MESSAGE);
     }
 
     public boolean aRecuMessage(String cle) {
-        return this.partie.messages().chercher(this.nom(), this.partie.surServeur(() -> this.partie.jeu().translate(cle))) != null;
+        return this.partie.messages().chercher(this.nom(), this.traduire(cle)) != null;
+    }
+
+    private String traduire(String cle) {
+        return this.partie.surServeur(() -> this.partie.jeu().translate(this.cleComplete(cle)));
     }
 
     Player joueur() {

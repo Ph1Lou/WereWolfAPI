@@ -34,6 +34,7 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
 
     private final Serveur serveur = new Serveur(this);
     private final Messages messages = new Messages(this::signaler);
+    private final Evenements evenements = new Evenements(this);
     private Thread tests;
 
     @Override
@@ -96,16 +97,18 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
             jeu.getConfig().setBorderMax(BORDURE);
             jeu.getConfig().setBorderMin(BORDURE);
             jeu.getMapManager().changeBorder(BORDURE / 2);
+            this.evenements.suivreLesPlugins();
             return null;
         });
     }
 
     private void tester(Method methode) {
         String nom = methode.getDeclaringClass().getSimpleName() + "." + methode.getName();
-        int joueurs = methode.getAnnotation(WereWolfTest.class).joueurs();
+        Scenario scenario = new Scenario(methode);
+        int joueurs = scenario.nombreJoueurs();
         long debut = System.nanoTime();
         String echec = null;
-        PartieTest partie = new PartieTest(this, this.serveur, this.messages, joueurs);
+        PartieTest partie = new PartieTest(this, this.serveur, this.messages, this.evenements, joueurs);
 
         this.signaler("DEBUT", nom);
         this.signaler("JOUEURS", String.valueOf(joueurs));
@@ -113,7 +116,7 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
             this.serveur.attendre(joueurs + " joueurs au lobby", 180, () -> Bukkit.getOnlinePlayers().size() == joueurs
                     && PartieTest.api().getWereWolfAPI().getPlayersCount() == joueurs);
             partie.preparer();
-            methode.invoke(methode.getDeclaringClass().getConstructor().newInstance(), partie);
+            scenario.jouer(partie);
         } catch (InvocationTargetException e) {
             echec = this.decrire(e.getCause(), methode);
         } catch (Throwable e) {
