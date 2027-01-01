@@ -18,6 +18,9 @@ import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.LinkedHashSet;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -79,7 +82,9 @@ public class BukkitUtils {
 
         boolean isRole = listener instanceof IRole;
         boolean isPower = listener instanceof IPower;
-        Method[] methods = listener.getClass().getMethods();
+        // Comme Bukkit : les méthodes publiques, héritées comprises, puis celles de la classe, même privées.
+        Set<Method> methods = new LinkedHashSet<>(Arrays.asList(listener.getClass().getMethods()));
+        methods.addAll(Arrays.asList(listener.getClass().getDeclaredMethods()));
         boolean hasGuards = false;
 
         for (Method method : methods) {
@@ -131,6 +136,7 @@ public class BukkitUtils {
                 executor = new GuardedEventExecutor(method);
             } else {
                 final Method m = method;
+                m.setAccessible(true);
                 executor = (listenerRef, event) -> {
                     // Une HandlerList est partagée par toute une famille d'événements (EntityDamageEvent
                     // et EntityDamageByEntityEvent…) : ne garder que ceux du type attendu.

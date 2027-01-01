@@ -1,0 +1,164 @@
+# Workflow réutilisable : teste WereWolfPlugin, et au besoin un addon, sur de vrais serveurs Spigot.
+name: Tester sur Spigot
+
+on:
+  workflow_call:
+    inputs:
+      accepter-eula:
+        description: "true si vous acceptez https://aka.ms/MinecraftEULA"
+        type: boolean
+        required: true
+      versions:
+        description: Versions de Minecraft, en liste JSON
+        type: string
+        default: '["1.8.8", "1.21.4"]'
+      addon-jar:
+        description: "Jar de l'addon après mvn package (ex. target/*.jar). Vide : pas d'addon"
+        type: string
+        default: ''
+      addon-tests:
+        description: "Dossier du projet Maven des tests de l'addon (ex. tests). Vide : test de démarrage seul"
+        type: string
+        default: ''
+      tests-officiels:
+        description: Lancer aussi les tests du dossier tests de WereWolfPlugin
+        type: boolean
+        default: false
+      plugin-ref:
+        description: Branche, tag ou commit de WereWolfPlugin
+        type: string
+        default: ''
+      api-ref:
+        description: Branche, tag ou commit de WereWolfAPI, pour l'API et le kit de test
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  preparer:
+    runs-on: ubuntu-latest
+    outputs:
+      matrice: ${{ steps.matrice.outputs.matrice }}
+    steps:
+      - uses: actions/checkout@v7
+        with: { repository: Ph1Lou/WereWolfAPI, ref: '${{ inputs.api-ref }}', path: api }
+      - uses: actions/checkout@v7
+        with: { repository: Ph1Lou/WereWolfPlugin, ref: '${{ inputs.plugin-ref }}', path: plugin }
+      - if: inputs.addon-jar != ''
+        uses: actions/checkout@v7
+        with: { path: addon }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            21
+      - id: matrice
+        env:
+          VERSIONS: ${{ inputs.versions }}
+          OFFICIELS: ${{ inputs.tests-officiels }}
+        run: |
+          if [ "$OFFICIELS" = true ] && [ ! -f plugin/tests/pom.xml ]; then
+            echo "::warning::WereWolfPlugin n'a pas de dossier tests à cette version : seul le démarrage est testé"
+            OFFICIELS=false
+          fi
+          node --input-type=module -e '
+            import { javaPour } from "./api/testkit/src/versions.js";
+            const parts = process.env.OFFICIELS === "true" ? 4 : 1;
+            const include = JSON.parse(process.env.VERSIONS).flatMap(version =>
+              Array.from({ length: parts }, (_, i) => ({ version, java: javaPour(version), part: `${i + 1}/${parts}`, numero: i + 1 })));
+            console.log("matrice=" + JSON.stringify({ include }));
+          ' >> "$GITHUB_OUTPUT"
+      - run: mvn -B -q install -DskipTests -Dmaven.javadoc.skip=true
+        working-directory: api
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/com/pieterdebot
+          key: biomemapping-76519df-v1
+      - run: api/testkit/scripts/installer-biomemapping.sh "$JAVA_HOME_17_X64"
+      - run: mvn -B -q package -DskipTests -s ../api/testkit/maven-settings.xml
+        working-directory: plugin
+      - name: Construire l'addon
+        if: inputs.addon-jar != ''
+        working-directory: addon
+        run: mvn -B -q package -DskipTests
+      - run: mvn -B -q install
+        working-directory: api/testkit/java
+      - if: inputs.tests-officiels && hashFiles('plugin/tests/pom.xml') != ''
+        run: mvn -B -q package
+        working-directory: plugin/tests
+      - name: Construire les tests de l'addon
+        if: inputs.addon-tests != ''
+        working-directory: addon
+        env:
+          TESTS: ${{ inputs.addon-tests }}
+        run: mvn -B -q install -DskipTests && mvn -B -q package -DskipTests -f "$TESTS"
+      - name: Rassembler les jars
+        env:
+          ADDON: ${{ inputs.addon-jar }}
+          TESTS: ${{ inputs.addon-tests }}
+        run: |
+          mkdir -p jars/addon jars/tests
+          cp api/testkit/java/target/werewolftestkit.jar jars/
+          if [ -f plugin/tests/target/werewolftests.jar ]; then cp plugin/tests/target/werewolftests.jar jars/tests/; fi
+          if [ -n "$TESTS" ]; then cp "addon/$TESTS"/target/*.jar jars/tests/; fi
+          cp plugin/target/werewolfplugin-*.jar jars/werewolfplugin.jar
+          if [ -n "$ADDON" ]; then
+            mapfile -t trouves < <(cd addon && compgen -G "$ADDON" | grep -vE '(^|/)original-|-(sources|javadoc)\.jar$')
+            [ "${#trouves[@]}" -eq 1 ] || { echo "::error::addon-jar doit désigner un seul jar, trouvé : ${trouves[*]:-aucun}"; exit 1; }
+            cp "addon/${trouves[0]}" jars/addon/
+          fi
+      - uses: actions/upload-artifact@v7
+        with: { name: jars, path: jars, retention-days: 3 }
+
+  spigot:
+    needs: preparer
+    name: Spigot ${{ matrix.version }} (${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.preparer.outputs.matrice) }}
+    defaults:
+      run:
+        working-directory: testkit
+    steps:
+      - uses: actions/checkout@v7
+        with: { repository: Ph1Lou/WereWolfAPI, ref: '${{ inputs.api-ref }}' }
+      - uses: actions/download-artifact@v8
+        with: { name: jars, path: testkit/jars }
+      - uses: actions/setup-node@v7
+        with: { node-version: 22, cache: npm, cache-dependency-path: testkit/package-lock.json }
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '${{ matrix.java }}' }
+      - run: npm ci
+      - uses: actions/cache@v6
+        with:
+          path: testkit/serveurs
+          key: spigot-${{ matrix.version }}-v1
+      - run: scripts/construire-spigot.sh "$VERSION" "serveurs/spigot-$VERSION.jar"
+        env:
+          VERSION: ${{ matrix.version }}
+      - name: Tester
+        env:
+          VERSION: ${{ matrix.version }}
+          PART: ${{ matrix.part }}
+          EULA: ${{ inputs.accepter-eula }}
+        run: |
+          shopt -s nullglob
+          args=()
+          for jar in jars/addon/*.jar; do args+=(--addon "$jar"); done
+          for jar in jars/tests/*.jar; do args+=(--tests "$jar"); done
+          node bin/tester.js --version "$VERSION" --part "$PART" --serveur "serveurs/spigot-$VERSION.jar" \
+            --plugin jars/werewolfplugin.jar --kit jars/werewolftestkit.jar "${args[@]}"
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: console-${{ matrix.version }}-${{ matrix.numero }}
+          path: testkit/travail/*/console.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -1,0 +1,7 @@
+node_modules/
+travail/
+*.jar
+*.log
+serveurs/
+jars/
+target/

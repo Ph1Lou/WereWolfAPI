@@ -22,6 +22,7 @@ import org.bukkit.inventory.ShapedRecipe;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.scheduler.BukkitRunnable;
 import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.scoreboard.NameTagVisibility;
@@ -49,6 +50,8 @@ public class VersionUtils_1_8 extends VersionUtils {
 
     private static final int BIOME_SIZE_LIMIT = 30000;
     private static final int BIOME_SIZE_TOO_BIG = 33333;
+    private static final int BIOME_SEARCH_RADIUS = 2000;
+    private static final long BIOME_SEARCH_NANOS_PER_TICK = 20_000_000L;
 
     @Override
     public void setSkullOwner(SkullMeta skull, OfflinePlayer player, String name) {
@@ -378,23 +381,40 @@ public class VersionUtils_1_8 extends VersionUtils {
             return completableFuture;
         }
 
-        Bukkit.getScheduler().runTaskAsynchronously((Plugin) getWereWolfAPI, () -> {
-            try {
-                for (int i = -2000; i < 2000; i += 16) {
-                    for (int j = -2000; j < 2000; j += 16) {
-                        if (getSurfaceBiome(world, i, j) == darkForest) {
-                            completableFuture.complete(new Location(world, i, 151, j));
-                            return;
+        // Sur le fil du serveur, par petites tranches : le cache de biomes des anciennes versions
+        // ne supporte pas les accès simultanés et ferait planter le serveur.
+        new BukkitRunnable() {
+            private int x = -BIOME_SEARCH_RADIUS;
+            private int z = -BIOME_SEARCH_RADIUS;
+
+            @Override
+            public void run() {
+                Location found = world.getSpawnLocation();
+                try {
+                    long end = System.nanoTime() + BIOME_SEARCH_NANOS_PER_TICK;
+                    while (this.x < BIOME_SEARCH_RADIUS) {
+                        if (getSurfaceBiome(world, this.x, this.z) == darkForest) {
+                            found = new Location(world, this.x, 151, this.z);
+                            break;
                         }
+                        this.z += 16;
+                        if (this.z >= BIOME_SEARCH_RADIUS) {
+                            this.z = -BIOME_SEARCH_RADIUS;
+                            this.x += 16;
+                        }
+                        if (System.nanoTime() > end) return; // suite au prochain tick
                     }
+                    if (this.x >= BIOME_SEARCH_RADIUS) {
+                        Bukkit.getLogger().warning("Roofed not found");
+                    }
+                } catch (RuntimeException | LinkageError e) {
+                    Bukkit.getLogger().log(Level.WARNING, "[WereWolfPlugin] Biome search failed", e);
                 }
-                Bukkit.getLogger().warning("Roofed not found");
-            } catch (RuntimeException | LinkageError e) {
-                Bukkit.getLogger().log(Level.WARNING, "[WereWolfPlugin] Biome search failed", e);
+                // Toujours terminer : la plateforme et la génération de la carte attendent ce résultat.
+                this.cancel();
+                completableFuture.complete(found);
             }
-            // Toujours terminer : la plateforme et la génération de la carte attendent ce résultat.
-            completableFuture.complete(world.getSpawnLocation());
-        });
+        }.runTaskTimer((Plugin) getWereWolfAPI, 1, 1);
         return completableFuture;
     }
 
