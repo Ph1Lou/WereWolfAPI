@@ -188,6 +188,13 @@ public abstract class VersionUtils {
         return 16;
     }
 
+    /**
+     * Coupe un titre d'inventaire trop long : avant la 1.14, un titre de plus de 32 caractères empêche l'inventaire de s'ouvrir.
+     */
+    public String limitInventoryTitle(String title) {
+        return title.substring(0, Math.min(32, title.length()));
+    }
+
     public abstract TextComponent createClickableText(String text, String command, ClickEvent.Action action, @Nullable String hover);
 
     public abstract TextComponent createClickableText(String text, String command, ClickEvent.Action action);
