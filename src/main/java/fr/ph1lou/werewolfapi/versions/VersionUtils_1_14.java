@@ -10,6 +10,10 @@ import org.jetbrains.annotations.NotNull;
 
 public class VersionUtils_1_14 extends VersionUtils_1_13 {
 
+    @Override
+    public String limitInventoryTitle(String title) {
+        return title;
+    }
 
     @Override
     public void sendTabTitle(@NotNull Player player, @NotNull String header, @NotNull String footer) {
