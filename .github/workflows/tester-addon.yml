@@ -21,7 +21,7 @@ on:
         type: string
         default: ''
       tests-officiels:
-        description: Lancer aussi les tests des rôles de WereWolfPlugin
+        description: Lancer aussi les tests du dossier tests de WereWolfPlugin
         type: boolean
         default: false
       plugin-ref:
@@ -62,6 +62,10 @@ jobs:
           VERSIONS: ${{ inputs.versions }}
           OFFICIELS: ${{ inputs.tests-officiels }}
         run: |
+          if [ "$OFFICIELS" = true ] && [ ! -f plugin/tests/pom.xml ]; then
+            echo "::warning::WereWolfPlugin n'a pas de dossier tests à cette version : seul le démarrage est testé"
+            OFFICIELS=false
+          fi
           node --input-type=module -e '
             import { javaPour } from "./api/testkit/src/versions.js";
             const parts = process.env.OFFICIELS === "true" ? 4 : 1;
@@ -84,9 +88,9 @@ jobs:
         run: mvn -B -q package -DskipTests
       - run: mvn -B -q install
         working-directory: api/testkit/java
-      - if: inputs.tests-officiels
+      - if: inputs.tests-officiels && hashFiles('plugin/tests/pom.xml') != ''
         run: mvn -B -q package
-        working-directory: api/testkit/roles
+        working-directory: plugin/tests
       - name: Construire les tests de l'addon
         if: inputs.addon-tests != ''
         working-directory: addon
@@ -100,7 +104,7 @@ jobs:
         run: |
           mkdir -p jars/addon jars/tests
           cp api/testkit/java/target/werewolftestkit.jar jars/
-          if [ -f api/testkit/roles/target/werewolftests.jar ]; then cp api/testkit/roles/target/werewolftests.jar jars/tests/; fi
+          if [ -f plugin/tests/target/werewolftests.jar ]; then cp plugin/tests/target/werewolftests.jar jars/tests/; fi
           if [ -n "$TESTS" ]; then cp "addon/$TESTS"/target/*.jar jars/tests/; fi
           cp plugin/target/werewolfplugin-*.jar jars/werewolfplugin.jar
           if [ -n "$ADDON" ]; then

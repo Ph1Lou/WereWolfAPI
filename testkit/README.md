@@ -29,7 +29,7 @@ La console complète de chaque serveur est jointe à l'exécution.
 
 ## Écrire un test de rôle
 
-Les tests sont un petit projet Maven à part, par exemple dans le dossier `tests` de l'addon. [`roles/pom.xml`](roles/pom.xml) peut servir de modèle : il faut y ajouter la dépendance vers l'addon si le test utilise ses classes.
+Les tests sont un petit projet Maven à part, par exemple dans le dossier `tests` de l'addon. Celui de [WereWolfPlugin](https://github.com/Ph1Lou/WereWolfPlugin/blob/master/tests/pom.xml) peut servir de modèle : il faut y ajouter la dépendance vers l'addon si le test utilise ses classes.
 
 ```java
 public class BarbapapaTest {
@@ -64,7 +64,7 @@ public class BarbapapaTest {
 - `joueur.attendreEffet(...)`, `attendreMessage(...)` et `attendreVieMax(...)` vérifient ce que vit le joueur ; `attendreDemiVitesse(...)` sert pour le Speed 0.5, qui n'est pas une potion.
 - Tout accès direct à l'API passe par `partie.surServeur(() -> ...)`.
 
-Les tests des rôles officiels sont dans [`roles`](roles/src/main/java/fr/ph1lou/werewolftests).
+Les tests des rôles officiels sont dans le dossier [`tests`](https://github.com/Ph1Lou/WereWolfPlugin/tree/master/tests) de WereWolfPlugin. Ils sont aussi lancés sur les PR de WereWolfAPI.
 
 ## Sur son ordinateur
 
@@ -77,7 +77,7 @@ EULA=true node bin/tester.js --version 1.8.8 --serveur serveurs/spigot-1.8.8.jar
   --plugin werewolfplugin.jar --addon mon-addon.jar
 ```
 
-Pour lancer aussi des tests de rôles, construire WereWolfAPI (`mvn install`), puis `java` (`mvn install`) et le projet de tests (`mvn package`), et ajouter `--kit java/target/werewolftestkit.jar --tests roles/target/werewolftests.jar`.
+Pour lancer aussi des tests de rôles, construire WereWolfAPI (`mvn install`), puis `java` (`mvn install`) et le projet de tests (`mvn package`), et ajouter `--kit java/target/werewolftestkit.jar --tests tests/target/mes-tests.jar`.
 
 `EULA=true` signifie que vous acceptez l'[EULA de Minecraft](https://aka.ms/MinecraftEULA).
 
