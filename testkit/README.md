@@ -53,10 +53,15 @@ public class BarbapapaTest {
 ```
 
 - Les joueurs sans rôle dans la composition sont Simples Villageois.
+- Il faut au moins deux camps, sinon la partie est gagnée dès la distribution des rôles.
 - Les rôles sont tirés au sort : `partie.joueur(role)` retrouve celui qui l'a.
 - `tuer` attend la mort définitive. `frapper` laisse la victime en sursis, le temps d'utiliser un pouvoir de résurrection.
 - `joueur.commande(cle, ...)` tape une commande de rôle.
 - `partie.ecouter(MonEvent.class)` retient les événements ; à appeler avant l'action qui les déclenche.
+- `partie.jour(5)` et `partie.nuit(5)` déclenchent ce jour ou cette nuit sans attendre.
+- `partie.evenementAleatoire(cle)` active un événement aléatoire ; `partie.fixerHasard(UnEvent.class, graine)` rend un tirage au sort prévisible.
+- L'Honneur de tous les joueurs commence à 0.
+- `joueur.attendreEffet(...)`, `attendreMessage(...)` et `attendreVieMax(...)` vérifient ce que vit le joueur ; `attendreDemiVitesse(...)` sert pour le Speed 0.5, qui n'est pas une potion.
 - Tout accès direct à l'API passe par `partie.surServeur(() -> ...)`.
 
 Les tests des rôles officiels sont dans [`roles`](roles/src/main/java/fr/ph1lou/werewolftests).
