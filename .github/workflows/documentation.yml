@@ -3,7 +3,7 @@ name: Publier la documentation
 on:
   push:
     branches: [master]
-    paths: ['docs/**', 'zensical.toml', 'requirements-docs.txt', '.github/workflows/documentation.yml']
+    paths: ['docs/**', 'zensical*.toml', 'requirements-docs.txt', '.github/workflows/documentation.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,7 +30,12 @@ jobs:
           cache-dependency-path: requirements-docs.txt
       - run: pip install -r requirements-docs.txt
       - uses: actions/configure-pages@v6
-      - run: zensical build --clean --strict
+      # Le français d'abord : les autres langues vont dans des sous-dossiers de site/.
+      - run: |
+          zensical build --clean --strict
+          for langue in en it es de pt ru ar zh; do
+            zensical build --strict -f "zensical.$langue.toml"
+          done
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site

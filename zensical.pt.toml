@@ -1,0 +1,86 @@
+[project]
+site_name = "WereWolfAPI"
+site_description = "Uma API para adicionar conteúdo ao plugin LG UHC"
+site_url = "https://doc-werewolfapi.ph1lou.fr/pt/"
+repo_url = "https://github.com/Ph1Lou/WereWolfAPI"
+repo_name = "Ph1Lou/WereWolfAPI"
+edit_uri = "edit/master/docs/pt/"
+docs_dir = "docs/pt"
+site_dir = "site/pt"
+nav = [
+  { "Instalação" = "index.md" },
+  { "Primeiros passos" = "first-steps.md" },
+  { "As chaves" = "keys.md" },
+  { "Criar um papel" = "create-a-role.md" },
+  { "Criar um comando" = "create-a-command.md" },
+  { "Criar um cenário" = "create-a-scenario.md" },
+  { "Criar um temporizador" = "create-a-timer.md" },
+  { "Criar uma configuração" = "create-a-configuration.md" },
+  { "Criar um evento aleatório" = "create-a-random-event.md" },
+]
+
+[project.theme]
+language = "pt-BR"
+font = false
+features = [
+  "navigation.footer",
+  "content.action.edit",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Mudar para o modo escuro"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Mudar para o modo claro"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "English"
+link = "/en/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/es/"
+lang = "es"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Português"
+link = "/pt/"
+lang = "pt-BR"
+
+[[project.extra.alternate]]
+name = "Русский"
+link = "/ru/"
+lang = "ru"
+
+[[project.extra.alternate]]
+name = "العربية"
+link = "/ar/"
+lang = "ar"
+
+[[project.extra.alternate]]
+name = "简体中文"
+link = "/zh/"
+lang = "zh"

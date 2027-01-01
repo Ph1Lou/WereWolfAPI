@@ -1,0 +1,86 @@
+[project]
+site_name = "WereWolfAPI"
+site_description = "An API to add content to the LG UHC plugin"
+site_url = "https://doc-werewolfapi.ph1lou.fr/en/"
+repo_url = "https://github.com/Ph1Lou/WereWolfAPI"
+repo_name = "Ph1Lou/WereWolfAPI"
+edit_uri = "edit/master/docs/en/"
+docs_dir = "docs/en"
+site_dir = "site/en"
+nav = [
+  { "Installation" = "index.md" },
+  { "First steps" = "first-steps.md" },
+  { "Keys" = "keys.md" },
+  { "Create a role" = "create-a-role.md" },
+  { "Create a command" = "create-a-command.md" },
+  { "Create a scenario" = "create-a-scenario.md" },
+  { "Create a timer" = "create-a-timer.md" },
+  { "Create a configuration" = "create-a-configuration.md" },
+  { "Create a random event" = "create-a-random-event.md" },
+]
+
+[project.theme]
+language = "en"
+font = false
+features = [
+  "navigation.footer",
+  "content.action.edit",
+  "content.code.copy",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[[project.extra.alternate]]
+name = "Français"
+link = "/"
+lang = "fr"
+
+[[project.extra.alternate]]
+name = "English"
+link = "/en/"
+lang = "en"
+
+[[project.extra.alternate]]
+name = "Italiano"
+link = "/it/"
+lang = "it"
+
+[[project.extra.alternate]]
+name = "Español"
+link = "/es/"
+lang = "es"
+
+[[project.extra.alternate]]
+name = "Deutsch"
+link = "/de/"
+lang = "de"
+
+[[project.extra.alternate]]
+name = "Português"
+link = "/pt/"
+lang = "pt-BR"
+
+[[project.extra.alternate]]
+name = "Русский"
+link = "/ru/"
+lang = "ru"
+
+[[project.extra.alternate]]
+name = "العربية"
+link = "/ar/"
+lang = "ar"
+
+[[project.extra.alternate]]
+name = "简体中文"
+link = "/zh/"
+lang = "zh"
