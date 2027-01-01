@@ -30,4 +30,3 @@ jobs:
       accepter-eula: true # https://aka.ms/MinecraftEULA
       api-ref: ${{ github.sha }}
       tests-officiels: true
-      plugin-ref: fix/amnesique-grigri-mire # TEMPORAIRE
