@@ -2,7 +2,7 @@
 
 واجهة برمجية لإضافة محتوى إلى إضافة LG UHC: أدوار وأوامر وسيناريوهات وإعدادات وأحداث عشوائية.
 
-[![Javadoc](https://javadoc.jitpack.io/v/Ph1Lou/WereWolfAPI.svg)](https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/master-SNAPSHOT/javadoc/)
+[![Javadoc](https://javadoc.jitpack.io/v/Ph1Lou/WereWolfAPI.svg)](https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/werewolfapi/master-SNAPSHOT/javadoc/)
 
 ## التثبيت باستخدام Maven { #installation-with-maven }
 

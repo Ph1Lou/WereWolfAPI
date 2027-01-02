@@ -16,8 +16,8 @@
 </repository>
 
 <dependency>
-    <groupId>com.github.Ph1Lou</groupId>
-    <artifactId>WereWolfAPI</artifactId>
+    <groupId>com.github.Ph1Lou.WereWolfAPI</groupId>
+    <artifactId>werewolfapi</artifactId>
     <version>master-SNAPSHOT</version>
     <scope>provided</scope>
 </dependency>

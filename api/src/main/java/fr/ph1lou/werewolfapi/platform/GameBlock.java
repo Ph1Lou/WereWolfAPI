@@ -1,8 +1,11 @@
 package fr.ph1lou.werewolfapi.platform;
 
+import fr.ph1lou.werewolfapi.enums.BannerColor;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import java.util.Collection;
+import java.util.Map;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Un emplacement du monde. Toujours relu et modifié en direct : ce n'est pas une copie du bloc.
@@ -47,6 +50,22 @@ public interface GameBlock {
      * @param physics false pour ne pas prévenir les blocs voisins (un feu ou un bloc suspendu reste en place)
      */
     void setType(@NotNull UniversalMaterial material, boolean physics);
+
+    /**
+     * Pose un bloc orienté, sans prévenir les blocs voisins.
+     *
+     * @param typeName nom du bloc depuis la 1.13 (ex. OAK_STAIRS), traduit sur les versions précédentes
+     * @param states   propriétés du bloc : facing, half, axis, hinge, open. Celles qui ne lui vont pas sont ignorées.
+     * @return faux, sans rien changer, si ce bloc n'existe pas sur cette version
+     */
+    boolean setType(@NotNull String typeName, @NotNull Map<String, String> states);
+
+    /**
+     * Pose une bannière sur pied, ou de la laine de cette couleur si elle ne peut pas être posée.
+     *
+     * @param color null pour du blanc
+     */
+    void setBanner(@Nullable BannerColor color);
 
     default GameBlock getRelative(int x, int y, int z) {
         return this.getPosition().add(x, y, z).getBlock();

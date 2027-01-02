@@ -1,20 +1,24 @@
 package fr.ph1lou.werewolfapi.platform.bukkit;
 
+import fr.ph1lou.werewolfapi.enums.BannerColor;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.platform.BlockGroup;
 import fr.ph1lou.werewolfapi.platform.GameBlock;
 import fr.ph1lou.werewolfapi.platform.GameItem;
 import fr.ph1lou.werewolfapi.platform.GameWorld;
 import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.versions.VersionUtils;
 import org.bukkit.block.BlockState;
 import org.bukkit.block.Chest;
 import org.bukkit.block.Furnace;
 import org.bukkit.block.Sign;
 import java.util.Collection;
+import java.util.Map;
 import java.util.stream.Collectors;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 final class BukkitGameBlock implements GameBlock {
 
@@ -101,6 +105,21 @@ final class BukkitGameBlock implements GameBlock {
     @Override
     public void setType(@NotNull UniversalMaterial material, boolean physics) {
         this.block.setType(Materials.type(material), physics);
+    }
+
+    @Override
+    public boolean setType(@NotNull String typeName, @NotNull Map<String, String> states) {
+        Material material = Materials.byName(typeName);
+        if (material == null) {
+            return false;
+        }
+        VersionUtils.getVersionUtils().setBlock(this.block, material, states);
+        return true;
+    }
+
+    @Override
+    public void setBanner(@Nullable BannerColor color) {
+        VersionUtils.getVersionUtils().placeColoredBanner(this.block, color == null ? null : BukkitAdapter.dye(color));
     }
 
     @Override

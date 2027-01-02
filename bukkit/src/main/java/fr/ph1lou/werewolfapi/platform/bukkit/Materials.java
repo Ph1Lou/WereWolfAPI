@@ -7,6 +7,9 @@ import org.bukkit.block.Block;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Correspondance entre {@link UniversalMaterial} et les matériaux de Bukkit.
  */
@@ -24,7 +27,72 @@ public final class Materials {
         }
     }
 
+    private static final Map<String, Material> BY_NAME = new HashMap<>();
+
     private Materials() {
+    }
+
+    /**
+     * @param name nom du bloc depuis la 1.13, ou nom d'un {@link UniversalMaterial}
+     * @return le matériau, ou null s'il n'existe pas sur cette version
+     */
+    @Nullable
+    public static Material byName(String name) {
+        return BY_NAME.computeIfAbsent(name, Materials::findByName);
+    }
+
+    private static Material findByName(String name) {
+        try {
+            return type(UniversalMaterial.valueOf(name));
+        } catch (IllegalArgumentException ignored) {
+            Material material = Material.matchMaterial(name);
+            return material == null ? matchLegacy(name) : material;
+        }
+    }
+
+    private static Material matchLegacy(String name) {
+        switch (name) {
+            case "OAK_PLANKS":
+                return Material.matchMaterial("WOOD");
+            case "STONE_BRICKS":
+                return Material.matchMaterial("SMOOTH_BRICK");
+            case "OAK_SLAB":
+                return Material.matchMaterial("STEP");
+            case "STONE_PRESSURE_PLATE":
+                return Material.matchMaterial("STONE_PLATE");
+            case "OAK_PRESSURE_PLATE":
+                return Material.matchMaterial("WOOD_PLATE");
+            case "WHITE_STAINED_GLASS":
+                return Material.matchMaterial("STAINED_GLASS");
+            case "LANTERN":
+                return Material.matchMaterial("TORCH");
+            case "STONE_BRICK_STAIRS":
+                return Material.matchMaterial("SMOOTH_STAIRS");
+            case "OAK_STAIRS":
+                return Material.matchMaterial("WOOD_STAIRS");
+            case "OAK_DOOR":
+                return Material.matchMaterial("WOODEN_DOOR");
+            case "OAK_TRAPDOOR":
+                return Material.matchMaterial("TRAP_DOOR");
+            case "OAK_FENCE":
+                return Material.matchMaterial("FENCE");
+            case "WALL_TORCH":
+                return Material.matchMaterial("TORCH");
+            case "COBWEB":
+                return Material.matchMaterial("WEB");
+            case "WHITE_CARPET":
+                return Material.matchMaterial("CARPET");
+            case "BRICKS":
+                return Material.matchMaterial("BRICK");
+            case "SPRUCE_STAIRS":
+                return Material.matchMaterial("SPRUCE_WOOD_STAIRS");
+            case "BIRCH_STAIRS":
+                return Material.matchMaterial("BIRCH_WOOD_STAIRS");
+            case "JUNGLE_STAIRS":
+                return Material.matchMaterial("JUNGLE_WOOD_STAIRS");
+            default:
+                return null;
+        }
     }
 
     /**
