@@ -10,6 +10,7 @@ import fr.ph1lou.werewolfapi.platform.events.CraftPreviewEvent;
 import fr.ph1lou.werewolfapi.platform.events.DamageCause;
 import fr.ph1lou.werewolfapi.platform.events.DamageEvent;
 import fr.ph1lou.werewolfapi.platform.events.EntityDropsEvent;
+import fr.ph1lou.werewolfapi.platform.events.LeavesDecayingEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerArrivalEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerBreakBlockEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerClickEvent;
@@ -21,6 +22,7 @@ import fr.ph1lou.werewolfapi.platform.events.PlayerDamageEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerHitEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerKilledEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerMovementEvent;
+import fr.ph1lou.werewolfapi.platform.events.PlayerPlaceBlockEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerTeleportationEvent;
 import fr.ph1lou.werewolfapi.utils.HandUtils;
 import org.bukkit.entity.Arrow;
@@ -30,6 +32,8 @@ import org.bukkit.event.Cancellable;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockExpEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.block.LeavesDecayEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDamageEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
@@ -69,6 +73,8 @@ final class ServerEvents {
         EventBridges.register(PlayerCloseInventoryEvent.class, InventoryCloseEvent.class,
                 event -> event.getPlayer() instanceof Player ? new CloseInventory((Player) event.getPlayer()) : null);
         EventBridges.register(PlayerBreakBlockEvent.class, BlockBreakEvent.class, BreakBlock::new);
+        EventBridges.register(PlayerPlaceBlockEvent.class, BlockPlaceEvent.class, PlaceBlock::new);
+        EventBridges.register(LeavesDecayingEvent.class, LeavesDecayEvent.class, LeavesDecaying::new);
         EventBridges.register(PlayerMovementEvent.class, PlayerMoveEvent.class, Movement::new);
         EventBridges.register(PlayerClickEvent.class, PlayerInteractEvent.class, Click::new);
         EventBridges.register(PlayerClickPlayerEvent.class, PlayerInteractAtEntityEvent.class,
@@ -268,6 +274,41 @@ final class ServerEvents {
         }
     }
 
+    private static final class PlaceBlock extends Cancelling implements PlayerPlaceBlockEvent {
+
+        private final BlockPlaceEvent event;
+
+        private PlaceBlock(BlockPlaceEvent event) {
+            super(event);
+            this.event = event;
+        }
+
+        @Override
+        public OnlinePlayer getPlayer() {
+            return BukkitAdapter.player(this.event.getPlayer());
+        }
+
+        @Override
+        public GameBlock getBlock() {
+            return BukkitAdapter.block(this.event.getBlock());
+        }
+    }
+
+    private static final class LeavesDecaying extends Cancelling implements LeavesDecayingEvent {
+
+        private final LeavesDecayEvent event;
+
+        private LeavesDecaying(LeavesDecayEvent event) {
+            super(event);
+            this.event = event;
+        }
+
+        @Override
+        public GameBlock getBlock() {
+            return BukkitAdapter.block(this.event.getBlock());
+        }
+    }
+
     private static final class Movement extends Cancelling implements PlayerMovementEvent {
 
         private final PlayerMoveEvent event;
@@ -380,6 +421,21 @@ final class ServerEvents {
 
         private Drops(EntityDeathEvent event) {
             this.event = event;
+        }
+
+        @Override
+        public String getEntityName() {
+            return this.event.getEntity().getType().name();
+        }
+
+        @Override
+        public void clearDrops() {
+            this.event.getDrops().clear();
+        }
+
+        @Override
+        public void addDrop(@NotNull ItemStack item) {
+            this.event.getDrops().add(item);
         }
 
         @Override

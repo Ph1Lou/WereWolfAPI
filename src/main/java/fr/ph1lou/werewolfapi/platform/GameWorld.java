@@ -1,5 +1,6 @@
 package fr.ph1lou.werewolfapi.platform;
 
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -49,4 +50,23 @@ public interface GameWorld {
      * @return l'étendue du biome qui contient ce point, mesurée autour de lui
      */
     int getBiomeSize(@NotNull Position position);
+
+    /**
+     * @param time l'heure du monde, en ticks : 0 au lever du jour, 13000 à la tombée de la nuit
+     */
+    void setTime(long time);
+
+    void setPvp(boolean pvp);
+
+    /**
+     * Pose l'item exactement à cet endroit.
+     */
+    void dropItem(@NotNull Position position, @NotNull ItemStack item);
+
+    /**
+     * Jette l'item près de cet endroit, comme le ferait un bloc cassé.
+     */
+    void dropItemNaturally(@NotNull Position position, @NotNull ItemStack item);
+
+    void dropExperience(@NotNull Position position, int experience);
 }

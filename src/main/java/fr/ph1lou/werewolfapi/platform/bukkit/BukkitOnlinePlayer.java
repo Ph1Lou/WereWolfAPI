@@ -5,6 +5,7 @@ import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.enums.UniversalParticle;
 import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
 import fr.ph1lou.werewolfapi.platform.ChatMessage;
+import fr.ph1lou.werewolfapi.platform.GameBlock;
 import fr.ph1lou.werewolfapi.platform.GameWorld;
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.ParticleColor;
@@ -14,6 +15,7 @@ import fr.ph1lou.werewolfapi.versions.VersionUtils;
 import org.bukkit.Color;
 import org.bukkit.Effect;
 import org.bukkit.GameMode;
+import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.potion.PotionEffect;
@@ -181,6 +183,16 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     }
 
     @Override
+    public int getPotionAmplifier(@NotNull UniversalPotionEffectType type) {
+        for (PotionEffect effect : this.player.getActivePotionEffects()) {
+            if (effect.getType().equals(type.getPotionEffectType())) {
+                return effect.getAmplifier();
+            }
+        }
+        return -1;
+    }
+
+    @Override
     public void addPotionEffect(@NotNull UniversalPotionEffectType type, int duration, int amplifier) {
         this.player.addPotionEffect(new PotionEffect(type.getPotionEffectType(), duration, amplifier, false, false));
     }
@@ -208,6 +220,27 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     @Override
     public void giveItem(@NotNull ItemStack item) {
         this.player.getInventory().addItem(item);
+    }
+
+    private Material getHeldType() {
+        ItemStack item = VersionUtils.getVersionUtils().getItemInHand(this.player);
+        return item == null ? Material.AIR : item.getType();
+    }
+
+    @Override
+    public boolean isHolding(@NotNull UniversalMaterial... materials) {
+        Material held = this.getHeldType();
+        for (UniversalMaterial material : materials) {
+            if (held == material.getType()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean canHarvest(@NotNull GameBlock block) {
+        return UniversalMaterial.isCorrectTool(BukkitAdapter.block(block).getType(), this.getHeldType());
     }
 
     @Override

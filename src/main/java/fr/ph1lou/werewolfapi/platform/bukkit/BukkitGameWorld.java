@@ -7,6 +7,8 @@ import fr.ph1lou.werewolfapi.versions.VersionUtils;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
+import org.bukkit.entity.ExperienceOrb;
+import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 final class BukkitGameWorld implements GameWorld {
@@ -63,6 +65,31 @@ final class BukkitGameWorld implements GameWorld {
     @Override
     public int getBiomeSize(@NotNull Position position) {
         return VersionUtils.getVersionUtils().biomeSize(BukkitAdapter.location(position), this.world);
+    }
+
+    @Override
+    public void setTime(long time) {
+        this.world.setTime(time);
+    }
+
+    @Override
+    public void setPvp(boolean pvp) {
+        this.world.setPVP(pvp);
+    }
+
+    @Override
+    public void dropItem(@NotNull Position position, @NotNull ItemStack item) {
+        this.world.dropItem(BukkitAdapter.location(position), item);
+    }
+
+    @Override
+    public void dropItemNaturally(@NotNull Position position, @NotNull ItemStack item) {
+        this.world.dropItemNaturally(BukkitAdapter.location(position), item);
+    }
+
+    @Override
+    public void dropExperience(@NotNull Position position, int experience) {
+        this.world.spawn(BukkitAdapter.location(position), ExperienceOrb.class).setExperience(experience);
     }
 
     @Override

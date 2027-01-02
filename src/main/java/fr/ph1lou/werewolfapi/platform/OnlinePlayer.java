@@ -97,6 +97,11 @@ public interface OnlinePlayer {
     boolean hasPotionEffect(@NotNull UniversalPotionEffectType type);
 
     /**
+     * @return l'amplificateur de l'effet (0 pour le niveau I), ou -1 si le joueur ne l'a pas
+     */
+    int getPotionAmplifier(@NotNull UniversalPotionEffectType type);
+
+    /**
      * Donne un effet sans particules. Pour un effet donné par un rôle, utiliser
      * {@link fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW#addPotionModifier}, qui gère les cumuls.
      *
@@ -133,6 +138,16 @@ public interface OnlinePlayer {
     void giveItem(@NotNull ItemStack item);
 
     void clearInventory();
+
+    /**
+     * @return true si l'item en main principale est de l'un de ces types
+     */
+    boolean isHolding(@NotNull UniversalMaterial... materials);
+
+    /**
+     * @return true si l'item en main principale est l'outil qui permet de récolter ce minerai, ce sable ou ce gravier
+     */
+    boolean canHarvest(@NotNull GameBlock block);
 
     void closeInventory();
 

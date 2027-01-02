@@ -6,6 +6,7 @@ import org.bukkit.scheduler.BukkitRunnable;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Tâches qui ne dépendent pas de la partie en cours : elles continuent après sa fin. Pour une tâche liée à la partie,
@@ -53,6 +54,20 @@ public final class GameScheduler {
      */
     public static Task runAsync(@NotNull Runnable runnable) {
         return of(Bukkit.getScheduler().runTaskAsynchronously(plugin(), runnable).getTaskId());
+    }
+
+    /**
+     * Calcule une valeur hors du fil principal (fichier, réseau), puis la traite sur le fil principal.
+     * Elle est ignorée si elle est null ou si le serveur s'arrête avant la fin du calcul.
+     */
+    public static <T> void supplyAsync(@NotNull Supplier<T> supplier, @NotNull Consumer<T> onMainThread) {
+        Plugin plugin = plugin();
+        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
+            T value = supplier.get();
+            if (value != null && plugin.isEnabled()) {
+                Bukkit.getScheduler().runTask(plugin, () -> onMainThread.accept(value));
+            }
+        });
     }
 
     public static Task runAsyncLater(@NotNull Runnable runnable, long delay) {
