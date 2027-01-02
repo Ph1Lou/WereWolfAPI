@@ -14,7 +14,7 @@ public class Eclipse extends ListenerWerewolf {
         super(game);
     }
 
-    @EventHandler
+    @GameEventHandler
     public void onDay(DayEvent event) {
         // يُستدعى فقط إذا تم اختيار الحدث بالقرعة
     }

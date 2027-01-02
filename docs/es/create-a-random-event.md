@@ -14,7 +14,7 @@ public class Eclipse extends ListenerWerewolf {
         super(game);
     }
 
-    @EventHandler
+    @GameEventHandler
     public void onDay(DayEvent event) {
         // Se llama solo si el evento ha salido en el sorteo
     }

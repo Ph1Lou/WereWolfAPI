@@ -14,7 +14,7 @@ public class Eclipse extends ListenerWerewolf {
         super(game);
     }
 
-    @EventHandler
+    @GameEventHandler
     public void onDay(DayEvent event) {
         // 仅在抽中该事件时调用
     }

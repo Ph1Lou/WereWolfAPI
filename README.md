@@ -12,8 +12,8 @@ Une API pour intéragir avec le plugin de LG UHC By Ph1Lou
 
 ## Getting Started
 
-Cette API a pour but d'être intégré dans un plugin tournant dans la même jvm que le plugin lg uhc. Cette API permet
-d'intéragir avec le plugin.
+Cette API permet d'écrire des addons pour le plugin LG UHC, sans dépendre de Bukkit ni de Spigot. Un addon est un jar à
+déposer dans `plugins/WereWolfPlugin/addons`.
 
 ### Tutoriel
 

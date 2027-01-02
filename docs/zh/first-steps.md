@@ -3,38 +3,56 @@
 ## 前提条件 { #requirements }
 
 - 了解 Java
-- 了解 Spigot API
 - 识字
 
-## 第 1 步：创建插件 { #step-1-create-the-plugin }
+## 第 1 步：创建项目 { #step-1-create-the-project }
 
-- 创建一个标准的 Spigot 插件。
-- 下载 [LG UHC 插件](https://www.spigotmc.org/resources/loup-garou-uhc-werewolf-uhc.73113/)，运行你的扩展需要它。
+创建一个 Java 项目，WereWolfAPI 是唯一的依赖。不需要 Bukkit，也不需要 Spigot。使用 Maven：
 
-## 第 2 步：声明依赖 { #step-2-declare-the-dependency }
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
 
-在插件的 `plugin.yml` 中添加以下几行：
-
-```yaml
-load: STARTUP
-depend: [WereWolfPlugin]
+<dependency>
+    <groupId>com.github.Ph1Lou</groupId>
+    <artifactId>WereWolfAPI</artifactId>
+    <version>master-SNAPSHOT</version>
+    <scope>provided</scope>
+</dependency>
 ```
 
-!!! info "须知"
-    WereWolfPlugin 在 `STARTUP` 阶段启动，即在世界生成之前。因此建议扩展也在 `STARTUP` 阶段加载。
+## 第 2 步：编写主类 { #step-2-write-the-main-class }
 
-!!! info "须知"
-    第二行让你的扩展在 WereWolfPlugin 之后加载；如果缺少该插件，则不会加载扩展。
-
-## 第 3 步：获取 API { #step-3-get-the-api }
-
-终于可以获取 API 的第一个对象了，最好在 `onEnable` 中进行：
+主类继承 `WereWolfAddon`，并带有 `@ModuleWerewolf` 注解，详见[键](keys.md)页面。不需要 `plugin.yml`。
 
 ```java
-GetWereWolfAPI ww = getServer().getServicesManager().load(GetWereWolfAPI.class);
+@ModuleWerewolf(key = "mon_addon.nom",
+        loreKeys = {},
+        item = UniversalMaterial.CARROT,
+        defaultLanguage = "fr_FR",
+        authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
+public class MonAddon extends WereWolfAddon {
+
+    @Override
+    public void onEnable() {
+        GetWereWolfAPI ww = this.getWereWolfAPI();
+    }
+}
 ```
 
 !!! info "须知"
-    在服务器重启之前，`GetWereWolfAPI` 实例保持不变。
+    `onEnable` 在服务器启动时、第一局游戏之前调用，`onDisable` 在服务器停止时调用。两者都是可选的。在服务器重启之前，`GetWereWolfAPI` 实例保持不变。
 
-至此，你已具备开始开发扩展所需的一切。下一步：[键](keys.md)。
+## 第 3 步：安装扩展 { #step-3-install-the-addon }
+
+将 [LG UHC 插件](https://www.spigotmc.org/resources/loup-garou-uhc-werewolf-uhc.73113/)放入服务器的 `plugins` 文件夹，将扩展的 jar 放入 `plugins/WereWolfPlugin/addons`，然后重启服务器。
+
+!!! info "须知"
+    扩展的文件（`getDataFolder()`）位于以其键的开头命名的文件夹中：此处为 `plugins/WereWolfPlugin/addons/mon_addon`。
+
+!!! warning "注意"
+    为旧版本制作的、带有 `plugin.yml` 的扩展不再加载，必须重写。扩展不能使用其他扩展的类。
+
+这里有一个[完整的示例扩展](https://github.com/Ph1Lou/WereWolfPlugin/tree/master/tests/addon)。下一步：[键](keys.md)。

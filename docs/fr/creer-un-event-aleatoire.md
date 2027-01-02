@@ -15,7 +15,7 @@ public class Eclipse extends ListenerWerewolf {
         super(game);
     }
 
-    @EventHandler
+    @GameEventHandler
     public void onDay(DayEvent event) {
         // Appelé seulement si l'événement a été tiré
     }

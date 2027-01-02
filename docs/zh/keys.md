@@ -38,7 +38,7 @@ LG UHC 插件使用键系统来管理文本和注册角色。所有文本都集�
         item = UniversalMaterial.CARROT,
         defaultLanguage = "fr_FR",
         authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
-public class Main extends JavaPlugin {
+public class MonAddon extends WereWolfAddon {
 }
 ```
 
@@ -48,4 +48,4 @@ public class Main extends JavaPlugin {
 
 编译扩展并放到服务器上。它应该出现在 `/a config` 右上角的菜单中。
 
-如果没有出现，请查看服务器日志，并用 `/pl` 命令检查扩展是否在列。
+如果没有出现，请查看服务器日志：每个已加载的扩展都会有一行 `Addon mon_addon loaded from …`。

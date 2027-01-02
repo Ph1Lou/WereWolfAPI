@@ -43,10 +43,10 @@ public class Barbapapa extends RoleWereWolf {
 - `recoverPotionEffect` вызывается при объявлении ролей, для эффектов зелий.
 
 !!! danger "Внимание"
-    Никогда не используйте `Player` из Bukkit в классе роли. `this.getPlayerWW()` возвращает игрока с этой ролью.
+    `this.getPlayerWW()` возвращает игрока с этой ролью, даже если он не в сети. `getOnlinePlayer()` возвращает подключённого игрока или `null`: никогда не храните его в поле.
 
 !!! info "Полезно знать"
-    Класс роли — это `Listener` Spigot: в нём можно слушать события с помощью `@EventHandler`.
+    Класс роли — это слушатель: в нём можно получать события с помощью `@GameEventHandler`.
 
 ## Регистрация роли { #registering-the-role }
 

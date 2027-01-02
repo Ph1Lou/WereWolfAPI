@@ -4,7 +4,7 @@ Teste [WereWolfPlugin](https://github.com/Ph1Lou/WereWolfPlugin) et ses addons s
 
 ## Ce qui est vérifié
 
-1. Le serveur démarre et les plugins s'activent.
+1. Le serveur démarre, les plugins s'activent et les addons se chargent.
 2. Des joueurs rejoignent la partie et restent connectés.
 3. Le plugin répond à `/ww`.
 4. Les tests de rôles passent, dans de vraies parties.
@@ -29,7 +29,7 @@ La console complète de chaque serveur est jointe à l'exécution.
 
 ## Écrire un test de rôle
 
-Les tests sont un petit projet Maven à part, par exemple dans le dossier `tests` de l'addon. Celui de [WereWolfPlugin](https://github.com/Ph1Lou/WereWolfPlugin/blob/master/tests/pom.xml) peut servir de modèle : il faut y ajouter la dépendance vers l'addon si le test utilise ses classes.
+Un addon n'a pas besoin de Spigot, mais ses tests oui : ils font agir de vrais joueurs. Les tests sont un petit projet Maven à part, par exemple dans le dossier `tests` de l'addon. Celui de [WereWolfPlugin](https://github.com/Ph1Lou/WereWolfPlugin/blob/master/tests/pom.xml) peut servir de modèle : il faut y ajouter la dépendance vers l'addon si le test utilise ses classes.
 
 ```java
 public class BarbapapaTest {
@@ -60,7 +60,7 @@ Quand le test commence, la partie est lancée et chaque paramètre est le joueur
 - `partie.jour(5)` et `partie.nuit(5)` déclenchent ce jour ou cette nuit sans attendre.
 - `partie.attendre(UnEvent.class)` et `partie.recus(UnEvent.class)` donnent les événements du plugin et des addons depuis le début du test.
 - `verifier(condition, "message")` fait échouer le test avec ce message.
-- `partie.fixerHasard(UnEvent.class, graine)` rend un tirage au sort prévisible et `partie.modifier(UnEvent.class, event -> ...)` change un événement.
+- `partie.fixerHasard(UnEvent.class, graine)` rend un tirage au sort prévisible et `partie.modifier(UnEvent.class, event -> ...)` change un événement. `partie.modifierServeur` fait de même pour un événement de Bukkit.
 - L'Honneur de tous les joueurs commence à 0.
 - Tout accès direct à l'API passe par `partie.faire(() -> ...)`, ou `partie.surServeur(() -> ...)` pour rendre une valeur.
 

@@ -32,7 +32,7 @@ Une clef est le chemin vers une valeur, avec des points comme séparateurs. Dans
 
 ## Enregistrer votre addon
 
-L'enregistrement se fait avec l'annotation `@ModuleWerewolf`, au-dessus de la classe principale de votre plugin. `key` est
+L'enregistrement se fait avec l'annotation `@ModuleWerewolf`, au-dessus de la classe principale de votre addon. `key` est
 la clef du nom de l'addon : ici, il s'appelle donc « Un nom unique ».
 
 ```java
@@ -41,7 +41,7 @@ la clef du nom de l'addon : ici, il s'appelle donc « Un nom unique ».
         item = UniversalMaterial.CARROT,
         defaultLanguage = "fr_FR",
         authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
-public class Main extends JavaPlugin {
+public class MonAddon extends WereWolfAddon {
 }
 ```
 
@@ -53,4 +53,5 @@ un fichier par langue.
 
 Compilez l'addon et mettez-le sur le serveur. Il doit apparaître dans le menu en haut à droite de `/a config`.
 
-Si ce n'est pas le cas, regardez les logs du serveur et vérifiez que l'addon apparaît avec la commande `/pl`.
+Si ce n'est pas le cas, regardez les logs du serveur : une ligne `Addon mon_addon loaded from …` y annonce chaque addon
+chargé.

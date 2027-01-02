@@ -31,8 +31,8 @@ D'autres fautes ne donnent qu'un avertissement, et la classe est gardée :
 ## Pendant la partie : les erreurs
 
 Sont protégés : les constructeurs, `getDescription`, `recoverPower` et `recoverPotionEffects` à l'annonce des rôles,
-`second`, les commandes, les fichiers de langue, et tout ce que vous enregistrez avec `BukkitUtils.registerListener`,
-`BukkitUtils.scheduleSyncDelayedTask` et `BukkitUtils.scheduleSyncRepeatingTask`.
+`onEnable`, `onDisable`, `second`, les commandes, les fichiers de langue, les écouteurs enregistrés avec
+`GameEvents.register` et les tâches lancées avec `GameScheduler`.
 
 - La première erreur est écrite avec le nom de l'addon, la méthode et la pile d'appels. Les suivantes, si elles sont du
   même type, sont seulement comptées : 10, 100, 1000…
@@ -50,7 +50,7 @@ Tout repart de zéro à la partie suivante.
 Le serveur a 50 ms pour faire un tick. La console avertit quand une méthode dépasse plusieurs fois 50 ms, ou quand
 l'addon occupe plus de 250 ms par seconde. Le temps compté comprend les événements que votre méthode lance.
 
-Gardez `second`, `PlayerMoveEvent` et les événements de dégâts très légers, et ne lisez jamais un fichier ou un site web
+Gardez `second`, `PlayerMovementEvent` et les événements de dégâts très légers, et ne lisez jamais un fichier ou un site web
 sur le fil principal.
 
 ## Régler les seuils
@@ -67,11 +67,11 @@ addons:
 
 ## Fin de partie
 
-Les tâches lancées avec `BukkitUtils` sont annulées. Les écouteurs liés à la partie sont retirés, même si vous les avez
+Les tâches lancées avec `GameScheduler.runInGame` et `repeatInGame` sont annulées. Les écouteurs liés à la partie sont retirés, même si vous les avez
 enregistrés vous-même : les rôles, les couples et les classes qui étendent `ListenerWerewolf`.
 
-Un `Listener` ordinaire n'est jamais retiré, car il peut servir à tout votre addon. S'il ne concerne qu'une partie,
-étendez `ListenerWerewolf` ou retirez-le vous-même quand `StopEvent` arrive.
+Un `GameListener` ordinaire n'est jamais retiré, car il peut servir à tout votre addon. S'il ne concerne qu'une partie,
+étendez `ListenerWerewolf` ou retirez-le vous-même avec `GameEvents.unregister` quand `StopEvent` arrive.
 
 !!! warning "Attention"
     Ne gardez jamais une partie, un joueur ou un rôle dans un champ `static` : toute l'ancienne partie resterait en
@@ -83,7 +83,7 @@ Votre addon tourne dans le même programme que le serveur, avec les mêmes droit
 
 - interrompre une boucle infinie ou un appel bloquant, qui figent le serveur ;
 - limiter la mémoire d'un addon ;
-- interdire l'accès à Bukkit, aux fichiers ou à la réflexion ;
-- protéger les écouteurs et les tâches que vous enregistrez directement auprès de Bukkit, sans `BukkitUtils`.
+- interdire l'accès aux fichiers ou à la réflexion ;
+- protéger les fils d'exécution que vous créez vous-même, sans `GameScheduler`.
 
 Testez votre addon avec le [kit de test](https://github.com/Ph1Lou/WereWolfAPI/tree/master/testkit) avant de le publier.

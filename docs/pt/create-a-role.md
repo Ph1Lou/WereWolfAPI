@@ -43,10 +43,10 @@ public class Barbapapa extends RoleWereWolf {
 - `recoverPotionEffect` é chamado no anúncio dos papéis, para os efeitos de poção.
 
 !!! danger "Atenção"
-    Nunca use o `Player` do Bukkit na sua classe de papel. `this.getPlayerWW()` retorna o jogador que tem este papel.
+    `this.getPlayerWW()` retorna o jogador que tem este papel, mesmo desconectado. `getOnlinePlayer()` retorna o jogador conectado, ou `null`: nunca o guarde em um campo.
 
 !!! info "Bom saber"
-    Uma classe de papel é um `Listener` do Spigot: você pode escutar eventos nela com `@EventHandler`.
+    Uma classe de papel é um listener: você pode receber eventos nela com `@GameEventHandler`.
 
 ## Registrar o papel
 

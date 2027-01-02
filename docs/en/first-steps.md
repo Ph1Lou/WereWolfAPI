@@ -3,38 +3,56 @@
 ## Requirements
 
 - Knowing Java
-- Knowing the Spigot API
 - Being able to read
 
-## Step 1: create the plugin
+## Step 1: create the project
 
-- Set up a standard Spigot plugin.
-- Get the [LG UHC plugin](https://www.spigotmc.org/resources/loup-garou-uhc-werewolf-uhc.73113/), which your addon needs to run.
+Create a Java project with WereWolfAPI as its only dependency. You need neither Bukkit nor Spigot. With Maven:
 
-## Step 2: declare the dependency
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
 
-In your plugin's `plugin.yml`, add these lines:
-
-```yaml
-load: STARTUP
-depend: [WereWolfPlugin]
+<dependency>
+    <groupId>com.github.Ph1Lou</groupId>
+    <artifactId>WereWolfAPI</artifactId>
+    <version>master-SNAPSHOT</version>
+    <scope>provided</scope>
+</dependency>
 ```
 
-!!! info "Good to know"
-    WereWolfPlugin starts at `STARTUP`, that is, before the world is generated. Loading your addon at `STARTUP` too is therefore recommended.
+## Step 2: write the main class
 
-!!! info "Good to know"
-    The second line loads your addon after WereWolfPlugin, and prevents it from loading if that plugin is missing.
-
-## Step 3: get the API
-
-It is finally time to get the first object of the API, preferably in your `onEnable`:
+It extends `WereWolfAddon` and has the `@ModuleWerewolf` annotation, explained on the [Keys](keys.md) page. There is no `plugin.yml`.
 
 ```java
-GetWereWolfAPI ww = getServer().getServicesManager().load(GetWereWolfAPI.class);
+@ModuleWerewolf(key = "mon_addon.nom",
+        loreKeys = {},
+        item = UniversalMaterial.CARROT,
+        defaultLanguage = "fr_FR",
+        authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
+public class MonAddon extends WereWolfAddon {
+
+    @Override
+    public void onEnable() {
+        GetWereWolfAPI ww = this.getWereWolfAPI();
+    }
+}
 ```
 
 !!! info "Good to know"
-    The `GetWereWolfAPI` instance stays the same until the server restarts.
+    `onEnable` is called when the server starts, before the first game, and `onDisable` when it stops. Both are optional. The `GetWereWolfAPI` instance stays the same until the server restarts.
 
-That is all you need to start developing your addon. Next: [keys](keys.md).
+## Step 3: install the addon
+
+Put the [LG UHC plugin](https://www.spigotmc.org/resources/loup-garou-uhc-werewolf-uhc.73113/) in the server's `plugins` folder, and your addon's jar in `plugins/WereWolfPlugin/addons`. Then restart the server.
+
+!!! info "Good to know"
+    Your addon's files (`getDataFolder()`) are in a folder named after the beginning of its key: here `plugins/WereWolfPlugin/addons/mon_addon`.
+
+!!! warning "Warning"
+    An addon made for an older version, with a `plugin.yml`, is no longer loaded: it has to be rewritten. An addon cannot use the classes of another addon.
+
+A [complete sample addon](https://github.com/Ph1Lou/WereWolfPlugin/tree/master/tests/addon) is available. Next: [keys](keys.md).

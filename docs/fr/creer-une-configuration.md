@@ -17,7 +17,7 @@ public class Brouillard extends ListenerWerewolf {
         super(game);
     }
 
-    @EventHandler
+    @GameEventHandler
     public void onNight(NightEvent event) {
         int distance = this.getGame().getConfig().getValue("mon_addon.configurations.brouillard.distance");
     }
