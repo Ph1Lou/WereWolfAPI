@@ -126,6 +126,14 @@ public interface OnlinePlayer {
 
     void setItem(int slot, @Nullable ItemStack item);
 
+    /**
+     * Ajoute l'item dans le sac. Il est perdu si le sac est plein : pour un participant, préférer
+     * {@link fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW#addItem}, qui le pose alors au sol.
+     */
+    void giveItem(@NotNull ItemStack item);
+
+    void clearInventory();
+
     void closeInventory();
 
     /**

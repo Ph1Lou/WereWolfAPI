@@ -206,6 +206,16 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     }
 
     @Override
+    public void giveItem(@NotNull ItemStack item) {
+        this.player.getInventory().addItem(item);
+    }
+
+    @Override
+    public void clearInventory() {
+        this.player.getInventory().clear();
+    }
+
+    @Override
     public void showParticle(@NotNull UniversalParticle particle, @NotNull Position position, int count,
                              double offsetX, double offsetY, double offsetZ, double speed) {
         VersionUtils.getVersionUtils().spawnParticle(this.player, particle, BukkitAdapter.location(position), count,

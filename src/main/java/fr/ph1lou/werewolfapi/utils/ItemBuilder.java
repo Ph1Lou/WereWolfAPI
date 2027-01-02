@@ -1,13 +1,18 @@
 package fr.ph1lou.werewolfapi.utils;
 
+import fr.ph1lou.werewolfapi.enums.BannerColor;
+import fr.ph1lou.werewolfapi.enums.BannerPattern;
 import fr.ph1lou.werewolfapi.enums.UniversalEnchantment;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.versions.VersionUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
+import org.bukkit.DyeColor;
 import org.bukkit.Material;
 import org.bukkit.OfflinePlayer;
 import org.bukkit.block.banner.Pattern;
+import org.bukkit.block.banner.PatternType;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
@@ -19,6 +24,8 @@ import org.bukkit.inventory.meta.SkullMeta;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @SuppressWarnings("UnusedReturnValue")
@@ -90,6 +97,11 @@ public class ItemBuilder {
         return this;
     }
 
+    public ItemBuilder addPattern(BannerColor color, BannerPattern pattern) {
+        PatternType type = Objects.requireNonNull(VersionedField.resolve(PatternType.class, pattern.name()));
+        return this.addPattern(new Pattern(DyeColor.valueOf(color.name()), type));
+    }
+
     public ItemBuilder setAmount(int amount) {
         stack.setAmount(amount);
         return this;
@@ -101,6 +113,13 @@ public class ItemBuilder {
         VersionUtils.getVersionUtils().setSkullOwner(meta, offlinePlayer, owner);
         setItemMeta(meta);
         return this;
+    }
+
+    /**
+     * @param uuid l'UUID Mojang du joueur, pour obtenir sa peau
+     */
+    public ItemBuilder setHead(String owner, UUID uuid) {
+        return this.setHead(owner, Bukkit.getOfflinePlayer(uuid));
     }
 
     public ItemBuilder setDisplayName(String displayname) {
