@@ -1,5 +1,7 @@
 package fr.ph1lou.werewolfapi.events.random_events;
 
+import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
+import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsTargets;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
@@ -8,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 
 import java.util.Set;
 
+@StatisticsEvent(key = "werewolf.discord")
 public class DiscordEvent extends Event implements Cancellable {
 
     private static final HandlerList HANDLERS_LIST = new HandlerList();
@@ -38,6 +41,7 @@ public class DiscordEvent extends Event implements Cancellable {
         this.cancel = cancel;
     }
 
+    @StatisticsTargets
     public Set<IPlayerWW> getPlayerWWs() {
         return playerWWs;
     }

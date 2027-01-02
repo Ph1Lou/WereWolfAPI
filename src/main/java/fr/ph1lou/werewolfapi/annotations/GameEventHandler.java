@@ -13,7 +13,8 @@ import java.lang.annotation.Target;
  * ({@code fr.ph1lou.werewolfapi.platform.events}).
  *
  * <p>Équivaut à {@code org.bukkit.event.EventHandler}, qui continue de fonctionner : les deux peuvent cohabiter
- * dans une même classe. Elle se combine avec {@link RequireAbility}, {@link RequireAlive} et {@link RequirePower}.</p>
+ * dans une même classe. Elle se combine avec {@link RequireAbility}, {@link RequireAlive},
+ * {@link RequirePower} et {@link RequireOwner}.</p>
  *
  * <p>Seul {@code BukkitUtils.registerListener} la connaît (rôles, scénarios, événements aléatoires, configurations,
  * timers et couples y passent tous) : elle est ignorée par {@code PluginManager.registerEvents}.</p>

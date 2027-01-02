@@ -19,6 +19,7 @@ public class TimerBase {
     public static final String POWER_DURATION = "werewolf.timers.power_duration.name";
     public static final String FOX_SMELL_DURATION = "werewolf.roles.fox.timers.fox_smell_duration";
     public static final String TWIN_DURATION = "werewolf.roles.twin.timers.twin_duration";
+    public static final String SISTER_LIST = "werewolf.roles.sister.timers.sister_list";
     public static final String ANALYSE_DURATION = "werewolf.roles.analyst.timers.analyse_duration";
     public static final String WEREWOLF_CHAT_DURATION = "werewolf.configurations.werewolf_chat.timers.werewolf_chat_duration";
     public static final String AUTO_RESTART_DURATION = "werewolf.timers.auto_restart_duration.name";

@@ -16,6 +16,7 @@ nav = [
   { "Créer un timer" = "creer-un-timer.md" },
   { "Créer une configuration" = "creer-une-configuration.md" },
   { "Créer un événement aléatoire" = "creer-un-event-aleatoire.md" },
+  { "Erreurs et performances" = "erreurs-et-performances.md" },
 ]
 
 [project.theme]

@@ -3,10 +3,21 @@ package fr.ph1lou.werewolfapi.utils;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class NMSUtils {
+
+    /**
+     * Classes déjà cherchées, vides si elles n'existent pas sur ce serveur : en 1.8, chaque barre d'action en demande
+     * plusieurs, et chercher une classe absente parcourt tous les plugins.
+     */
+    private static final Map<String, Optional<Class<?>>> CLASSES = new ConcurrentHashMap<>();
+    private static volatile PacketAccess packetAccess = null;
 
     public static String getVersion() {
         if (version != null) {
@@ -60,22 +71,38 @@ public class NMSUtils {
 
     public static void sendPacket(Player player, Object packet) {
         try {
-            Object handle = player.getClass().getMethod("getHandle").invoke(player);
-            Object playerConnection = handle.getClass().getField("playerConnection").get(handle);
-            playerConnection.getClass().getMethod("sendPacket", getNMSClass("Packet")).invoke(playerConnection, packet);
+            PacketAccess access = packetAccess;
+            if (access == null || access.playerClass != player.getClass()) {
+                access = new PacketAccess(player.getClass());
+                packetAccess = access;
+            }
+            Object handle = access.getHandle.invoke(player);
+            access.sendPacket.invoke(access.playerConnection.get(handle), packet);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     public static Class<?> getNMSClass(String name) throws ClassNotFoundException {
+        Optional<Class<?>> known = CLASSES.get(name);
+        if (known == null) {
+            known = Optional.ofNullable(findNMSClass(name));
+            CLASSES.put(name, known);
+        }
+        return known.orElseThrow(() -> new ClassNotFoundException(name));
+    }
+
+    private static Class<?> findNMSClass(String name) {
         try {
             return getClassWithException(name);
         } catch (ClassNotFoundException ex1) {
             // Continue and try craft class
         }
-
-        return getCraftClassWithException(name);
+        try {
+            return getCraftClassWithException(name);
+        } catch (ClassNotFoundException ex2) {
+            return null;
+        }
     }
 
     private static Class<?> getClassWithException(String name) throws ClassNotFoundException {
@@ -88,6 +115,22 @@ public class NMSUtils {
         return Class.forName(classname);
     }
 
+    /**
+     * Chemin d'un joueur à sa connexion, cherché une seule fois.
+     */
+    private static class PacketAccess {
+        private final Class<?> playerClass;
+        private final Method getHandle;
+        private final Field playerConnection;
+        private final Method sendPacket;
+
+        private PacketAccess(Class<?> playerClass) throws ReflectiveOperationException {
+            this.playerClass = playerClass;
+            this.getHandle = playerClass.getMethod("getHandle");
+            this.playerConnection = this.getHandle.getReturnType().getField("playerConnection");
+            this.sendPacket = this.playerConnection.getType().getMethod("sendPacket", getNMSClass("Packet"));
+        }
+    }
 
 
 }
