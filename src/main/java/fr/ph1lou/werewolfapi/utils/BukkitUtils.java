@@ -1,22 +1,22 @@
 package fr.ph1lou.werewolfapi.utils;
 
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
+import fr.ph1lou.werewolfapi.annotations.GameEventHandler;
 import fr.ph1lou.werewolfapi.annotations.RequireAbility;
 import fr.ph1lou.werewolfapi.annotations.RequireAlive;
 import fr.ph1lou.werewolfapi.annotations.RequirePower;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
+import fr.ph1lou.werewolfapi.platform.bukkit.EventBridges;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
 import org.bukkit.Bukkit;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventException;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
-import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
 
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
@@ -67,7 +67,9 @@ public class BukkitUtils {
      * annotated with {@link RequireAbility}, {@link RequireAlive} or
      * {@link RequirePower}, every {@code @EventHandler} of that listener is
      * registered through a dedicated {@link GuardedEventExecutor} that applies
-     * the guards before invoking the method. Otherwise the standard Bukkit
+     * the guards before invoking the method. The same path is used when at least
+     * one method is annotated with {@link GameEventHandler}, which Bukkit does
+     * not know. Otherwise the standard Bukkit
      * {@code registerEvents} path is used, so there is zero behavior change for
      * listeners that do not use the guard annotations.
      *
@@ -86,11 +88,14 @@ public class BukkitUtils {
         Set<Method> methods = new LinkedHashSet<>(Arrays.asList(listener.getClass().getMethods()));
         methods.addAll(Arrays.asList(listener.getClass().getDeclaredMethods()));
         boolean hasGuards = false;
+        boolean hasGameHandlers = false;
 
         for (Method method : methods) {
-            if (!method.isAnnotationPresent(EventHandler.class) || method.isBridge()) {
+            boolean gameHandler = method.isAnnotationPresent(GameEventHandler.class);
+            if (!(gameHandler || method.isAnnotationPresent(EventHandler.class)) || method.isBridge()) {
                 continue;
             }
+            hasGameHandlers |= gameHandler;
             boolean requireAbility = method.isAnnotationPresent(RequireAbility.class);
             boolean requireAlive = method.isAnnotationPresent(RequireAlive.class);
             boolean requirePower = method.isAnnotationPresent(RequirePower.class);
@@ -111,51 +116,46 @@ public class BukkitUtils {
             }
         }
 
-        if (!hasGuards || (!isRole && !isPower)) {
+        if (!hasGameHandlers && (!hasGuards || (!isRole && !isPower))) {
             Bukkit.getPluginManager().registerEvents(listener, plugin);
             return;
         }
 
         for (Method method : methods) {
-            if (!method.isAnnotationPresent(EventHandler.class) || method.isBridge()) {
-                continue;
+            if (!method.isBridge()) {
+                registerHandler(listener, method, plugin);
             }
-            Class<?>[] params = method.getParameterTypes();
-            if (params.length != 1 || !Event.class.isAssignableFrom(params[0])) {
-                continue;
-            }
-
-            EventHandler handler = method.getAnnotation(EventHandler.class);
-            @SuppressWarnings("unchecked")
-            Class<? extends Event> eventClass = (Class<? extends Event>) params[0];
-
-            EventExecutor executor;
-            if (method.isAnnotationPresent(RequireAbility.class)
-                    || method.isAnnotationPresent(RequireAlive.class)
-                    || method.isAnnotationPresent(RequirePower.class)) {
-                executor = new GuardedEventExecutor(method);
-            } else {
-                final Method m = method;
-                m.setAccessible(true);
-                executor = (listenerRef, event) -> {
-                    // Une HandlerList est partagée par toute une famille d'événements (EntityDamageEvent
-                    // et EntityDamageByEntityEvent…) : ne garder que ceux du type attendu.
-                    if (!eventClass.isInstance(event)) {
-                        return;
-                    }
-                    try {
-                        m.invoke(listenerRef, event);
-                    } catch (InvocationTargetException e) {
-                        throw new EventException(e.getCause());
-                    } catch (IllegalAccessException e) {
-                        throw new EventException(e);
-                    }
-                };
-            }
-
-            Bukkit.getPluginManager().registerEvent(
-                    eventClass, listener, handler.priority(), executor, plugin, handler.ignoreCancelled());
         }
+    }
+
+    /**
+     * Enregistre une méthode {@code @GameEventHandler} ou {@code @EventHandler}. Les autres sont ignorées.
+     */
+    private static void registerHandler(Listener listener, Method method, Plugin plugin) {
+        GameEventHandler gameHandler = method.getAnnotation(GameEventHandler.class);
+        EventHandler bukkitHandler = method.getAnnotation(EventHandler.class);
+        if (gameHandler == null && bukkitHandler == null) {
+            return;
+        }
+
+        Class<?>[] params = method.getParameterTypes();
+        EventBridges.Bridge<?> bridge = params.length == 1 ? EventBridges.get(params[0]) : null;
+        if (params.length != 1 || (bridge == null && !Event.class.isAssignableFrom(params[0]))) {
+            Bukkit.getLogger().warning("[WereWolfPlugin] " + listener.getClass().getName() + "#" + method.getName()
+                    + " is not a valid event handler: it must have exactly one parameter, an event.");
+            return;
+        }
+
+        Class<? extends Event> eventClass = bridge == null ? params[0].asSubclass(Event.class) : bridge.getSource();
+        EventPriority priority = gameHandler == null
+                ? bukkitHandler.priority()
+                : EventPriority.valueOf(gameHandler.priority().name());
+        boolean ignoreCancelled = gameHandler == null
+                ? bukkitHandler.ignoreCancelled()
+                : gameHandler.ignoreCancelled();
+
+        Bukkit.getPluginManager().registerEvent(eventClass, listener, priority,
+                new GuardedEventExecutor(method, bridge), plugin, ignoreCancelled);
     }
 
 

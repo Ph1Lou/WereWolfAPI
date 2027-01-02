@@ -4,12 +4,14 @@ import fr.ph1lou.werewolfapi.annotations.RequireAbility;
 import fr.ph1lou.werewolfapi.annotations.RequireAlive;
 import fr.ph1lou.werewolfapi.annotations.RequirePower;
 import fr.ph1lou.werewolfapi.enums.StatePlayer;
+import fr.ph1lou.werewolfapi.platform.bukkit.EventBridges;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventException;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.EventExecutor;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -40,12 +42,22 @@ public class GuardedEventExecutor implements EventExecutor {
 
     private final Method method;
     private final Class<?> eventClass;
+    @Nullable
+    private final EventBridges.Bridge<?> bridge;
     private final boolean requireAbility;
     private final boolean requireAlive;
     private final boolean requirePower;
 
     public GuardedEventExecutor(Method method) {
+        this(method, null);
+    }
+
+    /**
+     * @param bridge construit le paramètre de la méthode à partir de l'événement Bukkit, null si c'est l'événement lui-même
+     */
+    public GuardedEventExecutor(Method method, @Nullable EventBridges.Bridge<?> bridge) {
         this.method = method;
+        this.bridge = bridge;
         this.method.setAccessible(true);
         this.eventClass = method.getParameterTypes()[0];
         this.requireAbility = method.isAnnotationPresent(RequireAbility.class);
@@ -57,7 +69,8 @@ public class GuardedEventExecutor implements EventExecutor {
     public void execute(Listener listener, Event event) throws EventException {
         // Une HandlerList est partagée par toute une famille d'événements (EntityDamageEvent et
         // EntityDamageByEntityEvent…) : Bukkit transmet aussi ceux qui ne sont pas du type attendu.
-        if (!this.eventClass.isInstance(event)) {
+        Object argument = this.bridge == null ? event : this.bridge.adapt(event);
+        if (!this.eventClass.isInstance(argument)) {
             return;
         }
         if (this.requireAbility && listener instanceof IRole
@@ -73,7 +86,7 @@ public class GuardedEventExecutor implements EventExecutor {
             return;
         }
         try {
-            this.method.invoke(listener, event);
+            this.method.invoke(listener, argument);
         } catch (InvocationTargetException e) {
             throw new EventException(e.getCause());
         } catch (IllegalAccessException e) {
