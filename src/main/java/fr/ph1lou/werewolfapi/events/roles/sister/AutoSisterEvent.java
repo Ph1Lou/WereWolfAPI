@@ -5,7 +5,7 @@ import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
 
 /**
- * Le moment où les Sœurs se découvrent.
+ * Le moment où les Sœurs se découvrent. Chacune déclenche alors un {@link SisterRevealEvent}.
  */
 public class AutoSisterEvent extends Event {
 
