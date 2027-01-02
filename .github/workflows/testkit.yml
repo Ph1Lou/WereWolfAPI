@@ -3,7 +3,7 @@ name: Tests sur Spigot
 on:
   push:
     branches: [master]
-    paths: &chemins ['src/**', 'pom.xml', 'testkit/**', '.github/workflows/testkit.yml', '.github/workflows/tester-addon.yml']
+    paths: &chemins ['api/**', 'bukkit/**', 'pom.xml', 'testkit/**', '.github/workflows/testkit.yml', '.github/workflows/tester-addon.yml']
   pull_request:
     paths: *chemins
   workflow_dispatch:
