@@ -23,6 +23,7 @@ import fr.ph1lou.werewolfapi.platform.events.PlayerHitEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerKilledEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerMovementEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerPlaceBlockEvent;
+import fr.ph1lou.werewolfapi.platform.events.PlayerPortalCrossingEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerTeleportationEvent;
 import fr.ph1lou.werewolfapi.utils.HandUtils;
 import org.bukkit.entity.Arrow;
@@ -46,6 +47,7 @@ import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.event.player.PlayerItemConsumeEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
+import org.bukkit.event.player.PlayerPortalEvent;
 import org.bukkit.event.player.PlayerTeleportEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.projectiles.ProjectileSource;
@@ -82,6 +84,7 @@ final class ServerEvents {
         EventBridges.register(PlayerKilledEvent.class, PlayerDeathEvent.class, Killed::new);
         EventBridges.register(EntityDropsEvent.class, EntityDeathEvent.class, Drops::new);
         EventBridges.register(PlayerTeleportationEvent.class, PlayerTeleportEvent.class, Teleportation::new);
+        EventBridges.register(PlayerPortalCrossingEvent.class, PlayerPortalEvent.class, PortalCrossing::new);
         EventBridges.register(CraftPreviewEvent.class, PrepareItemCraftEvent.class, CraftPreview::new);
         EventBridges.register(PlayerCraftEvent.class, CraftItemEvent.class,
                 event -> event.getWhoClicked() instanceof Player ? new Craft(event) : null);
@@ -451,7 +454,7 @@ final class ServerEvents {
         }
     }
 
-    private static final class Teleportation extends Cancelling implements PlayerTeleportationEvent {
+    private static class Teleportation extends Cancelling implements PlayerTeleportationEvent {
 
         private final PlayerTeleportEvent event;
 
@@ -473,6 +476,13 @@ final class ServerEvents {
         @Override
         public boolean isEndPortal() {
             return this.event.getCause() == PlayerTeleportEvent.TeleportCause.END_PORTAL;
+        }
+    }
+
+    private static final class PortalCrossing extends Teleportation implements PlayerPortalCrossingEvent {
+
+        private PortalCrossing(PlayerPortalEvent event) {
+            super(event);
         }
     }
 
