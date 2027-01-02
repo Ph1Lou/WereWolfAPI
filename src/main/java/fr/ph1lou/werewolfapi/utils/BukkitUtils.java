@@ -21,6 +21,7 @@ import java.lang.reflect.Method;
 import java.util.Arrays;
 import java.util.LinkedHashSet;
 import java.util.Set;
+import java.util.logging.Level;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,7 +42,7 @@ public class BukkitUtils {
             throw new RuntimeException("WereWolfPlugin not loaded");
         }
 
-        int idSchedule = Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) api, runnable, delay);
+        int idSchedule = Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) api, api.isolate(runnable), delay);
 
         game.addScheduleId(idSchedule);
         return idSchedule;
@@ -71,6 +72,11 @@ public class BukkitUtils {
      * {@code registerEvents} path is used, so there is zero behavior change for
      * listeners that do not use the guard annotations.
      *
+     * <p>Listeners declared by an addon are always registered method by method:
+     * the plugin wraps each of them (see {@link GetWereWolfAPI#isolate}) to
+     * attribute errors and slow calls to the addon. Priority and
+     * {@code ignoreCancelled} are left untouched.
+     *
      * @param listener the listener
      */
     public static void registerListener(@NotNull Listener listener) {
@@ -80,11 +86,20 @@ public class BukkitUtils {
         }
         Plugin plugin = (Plugin) api;
 
+        boolean isolated = api.isIsolated(listener);
         boolean isRole = listener instanceof IRole;
         boolean isPower = listener instanceof IPower;
         // Comme Bukkit : les méthodes publiques, héritées comprises, puis celles de la classe, même privées.
-        Set<Method> methods = new LinkedHashSet<>(Arrays.asList(listener.getClass().getMethods()));
-        methods.addAll(Arrays.asList(listener.getClass().getDeclaredMethods()));
+        Set<Method> methods;
+        try {
+            methods = new LinkedHashSet<>(Arrays.asList(listener.getClass().getMethods()));
+            methods.addAll(Arrays.asList(listener.getClass().getDeclaredMethods()));
+        } catch (NoClassDefFoundError e) {
+            // Comme Bukkit : une classe absente (dépendance facultative…) est signalée, sans exception.
+            Bukkit.getLogger().severe("[WereWolfPlugin] Failed to register events for "
+                    + listener.getClass().getName() + " because " + e.getMessage() + " does not exist.");
+            return;
+        }
         boolean hasGuards = false;
 
         for (Method method : methods) {
@@ -111,7 +126,7 @@ public class BukkitUtils {
             }
         }
 
-        if (!hasGuards || (!isRole && !isPower)) {
+        if (!isolated && (!hasGuards || (!isRole && !isPower))) {
             Bukkit.getPluginManager().registerEvents(listener, plugin);
             return;
         }
@@ -122,6 +137,8 @@ public class BukkitUtils {
             }
             Class<?>[] params = method.getParameterTypes();
             if (params.length != 1 || !Event.class.isAssignableFrom(params[0])) {
+                Bukkit.getLogger().severe("[WereWolfPlugin] Invalid @EventHandler signature: "
+                        + method.toGenericString());
                 continue;
             }
 
@@ -153,8 +170,20 @@ public class BukkitUtils {
                 };
             }
 
-            Bukkit.getPluginManager().registerEvent(
-                    eventClass, listener, handler.priority(), executor, plugin, handler.ignoreCancelled());
+            if (!isolated) {
+                Bukkit.getPluginManager().registerEvent(
+                        eventClass, listener, handler.priority(), executor, plugin, handler.ignoreCancelled());
+                continue;
+            }
+
+            try {
+                Bukkit.getPluginManager().registerEvent(eventClass, listener, handler.priority(),
+                        api.isolate(listener, method, executor), plugin, handler.ignoreCancelled());
+            } catch (RuntimeException e) {
+                // Événement abstrait ou sans getHandlerList() : les autres méthodes restent utilisables.
+                Bukkit.getLogger().log(Level.SEVERE, "[WereWolfPlugin] Can't listen to the event of "
+                        + method.toGenericString(), e);
+            }
         }
     }
 
@@ -172,7 +201,7 @@ public class BukkitUtils {
         if (api == null) {
             throw new RuntimeException("WereWolfPlugin not loaded");
         }
-        int schedulerId = Bukkit.getScheduler().scheduleSyncRepeatingTask((Plugin) api, runnable, delay, period);
+        int schedulerId = Bukkit.getScheduler().scheduleSyncRepeatingTask((Plugin) api, api.isolate(runnable), delay, period);
         game.addScheduleId(schedulerId);
         return schedulerId;
     }
