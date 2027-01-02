@@ -3,6 +3,9 @@ package fr.ph1lou.werewolfapi.utils;
 import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.Field;
+import java.util.Map;
+import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Lecture d'une constante Bukkit par son nom, quelle que soit la forme de sa classe.
@@ -15,6 +18,11 @@ import java.lang.reflect.Field;
  */
 public final class VersionedField {
 
+    /**
+     * Constantes déjà cherchées, vides si le nom est absent : les particules en demandent une à chaque envoi.
+     */
+    private static final Map<Class<?>, Map<String, Optional<Object>>> KNOWN = new ConcurrentHashMap<>();
+
     private VersionedField() {
     }
 
@@ -25,18 +33,28 @@ public final class VersionedField {
      */
     @Nullable
     public static <T> T resolve(Class<T> type, String... names) {
+        Map<String, Optional<Object>> known = KNOWN.computeIfAbsent(type, key -> new ConcurrentHashMap<>());
         for (String name : names) {
             if (name == null || name.isEmpty()) {
+                continue;
+            }
+            Optional<Object> constant = known.get(name);
+            if (constant != null) {
+                if (constant.isPresent()) {
+                    return type.cast(constant.get());
+                }
                 continue;
             }
             try {
                 Field field = type.getField(name);
                 Object value = field.get(null);
                 if (type.isInstance(value)) {
+                    known.put(name, Optional.of(value));
                     return type.cast(value);
                 }
             } catch (NoSuchFieldException | IllegalAccessException ignored) {
                 // nom absent sur cette version : on essaie le suivant
+                known.put(name, Optional.empty());
             }
         }
         return null;

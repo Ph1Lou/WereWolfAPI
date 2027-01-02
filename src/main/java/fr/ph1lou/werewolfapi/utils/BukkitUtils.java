@@ -3,6 +3,7 @@ package fr.ph1lou.werewolfapi.utils;
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
 import fr.ph1lou.werewolfapi.annotations.RequireAbility;
 import fr.ph1lou.werewolfapi.annotations.RequireAlive;
+import fr.ph1lou.werewolfapi.annotations.RequireOwner;
 import fr.ph1lou.werewolfapi.annotations.RequirePower;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
@@ -64,12 +65,15 @@ public class BukkitUtils {
      * configs, scenarios, timers, random events, lovers and core listeners all
      * go through here). When a listener implements {@link IRole} or
      * {@link IPower} and at least one of its {@code @EventHandler} methods is
-     * annotated with {@link RequireAbility}, {@link RequireAlive} or
-     * {@link RequirePower}, every {@code @EventHandler} of that listener is
+     * annotated with {@link RequireAbility}, {@link RequireAlive},
+     * {@link RequirePower} or {@link RequireOwner}, every {@code @EventHandler} of that listener is
      * registered through a dedicated {@link GuardedEventExecutor} that applies
      * the guards before invoking the method. Otherwise the standard Bukkit
      * {@code registerEvents} path is used, so there is zero behavior change for
      * listeners that do not use the guard annotations.
+     *
+     * <p>A handler whose {@link RequireOwner} is invalid (no such accessor on the
+     * event, or listener which is not an {@link IRole}) is not registered.
      *
      * @param listener the listener
      */
@@ -86,6 +90,7 @@ public class BukkitUtils {
         Set<Method> methods = new LinkedHashSet<>(Arrays.asList(listener.getClass().getMethods()));
         methods.addAll(Arrays.asList(listener.getClass().getDeclaredMethods()));
         boolean hasGuards = false;
+        boolean hasOwnerGuard = false;
 
         for (Method method : methods) {
             if (!method.isAnnotationPresent(EventHandler.class) || method.isBridge()) {
@@ -94,6 +99,7 @@ public class BukkitUtils {
             boolean requireAbility = method.isAnnotationPresent(RequireAbility.class);
             boolean requireAlive = method.isAnnotationPresent(RequireAlive.class);
             boolean requirePower = method.isAnnotationPresent(RequirePower.class);
+            hasOwnerGuard |= method.isAnnotationPresent(RequireOwner.class);
             if (requireAbility || requireAlive || requirePower) {
                 hasGuards = true;
                 if ((requireAbility || requireAlive) && !isRole) {
@@ -111,7 +117,7 @@ public class BukkitUtils {
             }
         }
 
-        if (!hasGuards || (!isRole && !isPower)) {
+        if (!hasOwnerGuard && (!hasGuards || (!isRole && !isPower))) {
             Bukkit.getPluginManager().registerEvents(listener, plugin);
             return;
         }
@@ -129,11 +135,27 @@ public class BukkitUtils {
             @SuppressWarnings("unchecked")
             Class<? extends Event> eventClass = (Class<? extends Event>) params[0];
 
+            boolean requireOwner = method.isAnnotationPresent(RequireOwner.class);
+            if (requireOwner && !isRole) {
+                Bukkit.getLogger().severe("[WereWolfPlugin] @RequireOwner used on a non-role listener "
+                        + listener.getClass().getName() + "#" + method.getName()
+                        + "; this handler is not registered.");
+                continue;
+            }
+
             EventExecutor executor;
-            if (method.isAnnotationPresent(RequireAbility.class)
+            if (requireOwner
+                    || method.isAnnotationPresent(RequireAbility.class)
                     || method.isAnnotationPresent(RequireAlive.class)
                     || method.isAnnotationPresent(RequirePower.class)) {
-                executor = new GuardedEventExecutor(method);
+                try {
+                    executor = new GuardedEventExecutor(method);
+                } catch (IllegalArgumentException e) {
+                    Bukkit.getLogger().severe("[WereWolfPlugin] Invalid @RequireOwner on "
+                            + listener.getClass().getName() + "#" + method.getName()
+                            + ": " + e.getMessage() + "; this handler is not registered.");
+                    continue;
+                }
             } else {
                 final Method m = method;
                 m.setAccessible(true);
