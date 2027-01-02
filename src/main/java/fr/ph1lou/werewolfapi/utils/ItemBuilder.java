@@ -1,5 +1,7 @@
 package fr.ph1lou.werewolfapi.utils;
 
+import fr.ph1lou.werewolfapi.enums.UniversalEnchantment;
+import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.versions.VersionUtils;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
@@ -26,6 +28,14 @@ public class ItemBuilder {
 
     public ItemBuilder(Material mat) {
         stack = new ItemStack(mat);
+    }
+
+    /**
+     * Seul le type compte : avant la 1.13, utiliser {@code new ItemBuilder(material.getStack())} pour garder la variante
+     * (couleur d'une laine, d'un colorant…).
+     */
+    public ItemBuilder(UniversalMaterial material) {
+        this(material.getType());
     }
 
     public ItemBuilder(ItemStack itemStack) {
@@ -126,6 +136,10 @@ public class ItemBuilder {
         } else meta.addEnchant(enchantment, level, true);
         setItemMeta(meta);
         return this;
+    }
+
+    public ItemBuilder addEnchant(UniversalEnchantment enchantment, int level) {
+        return this.addEnchant(enchantment.getEnchantment(), level);
     }
 
     public ItemBuilder addItemFlag(ItemFlag flag) {

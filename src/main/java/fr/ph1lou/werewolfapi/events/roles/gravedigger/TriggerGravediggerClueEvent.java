@@ -3,6 +3,8 @@ package fr.ph1lou.werewolfapi.events.roles.gravedigger;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsExtraInt;
 import fr.ph1lou.werewolfapi.events.roles.SelectionEvent;
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.Location;
 import org.bukkit.event.HandlerList;
@@ -34,6 +36,10 @@ public class TriggerGravediggerClueEvent extends SelectionEvent {
         this.roleKey = roleKey;
     }
 
+    public TriggerGravediggerClueEvent(IPlayerWW gravedigger, IPlayerWW playerWW, int clueCount, Position position, int numNearbyPlayers, List<String> playerNames, String roleKey) {
+        this(gravedigger, playerWW, clueCount, BukkitAdapter.location(position), numNearbyPlayers, playerNames, roleKey);
+    }
+
     public static HandlerList getHandlerList() {
         return HANDLERS_LIST;
     }
@@ -51,6 +57,10 @@ public class TriggerGravediggerClueEvent extends SelectionEvent {
 
     public Location getLocation() {
         return location;
+    }
+
+    public Position getPosition() {
+        return BukkitAdapter.position(this.location);
     }
 
     public void setLocation(Location location) {

@@ -186,7 +186,41 @@ public enum UniversalMaterial {
     RAW_CHICKEN("RAW_CHICKEN", "CHICKEN"),
     RAW_MUTTON("MUTTON", "MUTTON"),
     RAW_RABBIT("RABBIT", "RABBIT"),
-    RAW_PORK("PORK", "PORKCHOP");
+    RAW_PORK("PORK", "PORKCHOP"),
+
+    // Même nom sur toutes les versions
+    STONE_BUTTON,
+    REDSTONE_BLOCK,
+    EMERALD_BLOCK,
+    LAPIS_BLOCK,
+    STICK,
+    POTION,
+    JUKEBOX,
+    GLASS,
+    NETHERRACK,
+    FIRE,
+    GRAVEL,
+    TORCH,
+    PUMPKIN,
+    BONE,
+    BREAD,
+    BEACON,
+    ROTTEN_FLESH,
+    MILK_BUCKET,
+    GLASS_BOTTLE,
+    GOLD_NUGGET,
+    ENDER_CHEST,
+    ARMOR_STAND,
+    STONE_PICKAXE,
+    STONE_AXE,
+    IRON_AXE,
+    DIAMOND_AXE,
+    DIAMOND_HOE,
+    IRON_CHESTPLATE,
+    DIAMOND_HELMET,
+    DIAMOND_CHESTPLATE,
+    DIAMOND_LEGGINGS,
+    DIAMOND_BOOTS;
 
     private final String name8;
     private final String name13;

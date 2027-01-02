@@ -1,0 +1,82 @@
+package fr.ph1lou.werewolfapi.platform.bukkit;
+
+import fr.ph1lou.werewolfapi.platform.GameBlock;
+import fr.ph1lou.werewolfapi.platform.GameWorld;
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.versions.VersionUtils;
+import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.WorldBorder;
+import org.jetbrains.annotations.NotNull;
+
+final class BukkitGameWorld implements GameWorld {
+
+    private final World world;
+
+    BukkitGameWorld(World world) {
+        this.world = world;
+    }
+
+    World getHandle() {
+        return this.world;
+    }
+
+    @Override
+    public String getName() {
+        return this.world.getName();
+    }
+
+    @Override
+    public Position getSpawn() {
+        return BukkitAdapter.position(this.world.getSpawnLocation());
+    }
+
+    @Override
+    public @NotNull GameBlock getBlockAt(int x, int y, int z) {
+        return BukkitAdapter.block(this.world.getBlockAt(x, y, z));
+    }
+
+    @Override
+    public int getHighestBlockY(int x, int z) {
+        return this.world.getHighestBlockYAt(x, z);
+    }
+
+    @Override
+    public int getFirstFreeY(int x, int z) {
+        return VersionUtils.getVersionUtils().getFirstFreeY(this.world, x, z);
+    }
+
+    @Override
+    public double getBorderSize() {
+        return this.world.getWorldBorder().getSize();
+    }
+
+    @Override
+    public void setBorder(double size, int warningDistance) {
+        WorldBorder border = this.world.getWorldBorder();
+        Location spawn = this.world.getSpawnLocation();
+        border.setCenter(spawn.getX(), spawn.getZ());
+        border.setSize(size);
+        border.setWarningDistance(warningDistance);
+    }
+
+    @Override
+    public int getBiomeSize(@NotNull Position position) {
+        return VersionUtils.getVersionUtils().biomeSize(BukkitAdapter.location(position), this.world);
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        return object instanceof BukkitGameWorld && this.world.equals(((BukkitGameWorld) object).world);
+    }
+
+    @Override
+    public int hashCode() {
+        return this.world.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return this.world.getName();
+    }
+}

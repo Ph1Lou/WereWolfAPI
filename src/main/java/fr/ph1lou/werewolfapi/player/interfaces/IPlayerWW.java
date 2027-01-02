@@ -4,6 +4,11 @@ package fr.ph1lou.werewolfapi.player.interfaces;
 import fr.ph1lou.werewolfapi.enums.Sound;
 import fr.ph1lou.werewolfapi.enums.StatePlayer;
 import fr.ph1lou.werewolfapi.lovers.ILover;
+import fr.ph1lou.werewolfapi.platform.ChatMessage;
+import fr.ph1lou.werewolfapi.platform.GameServer;
+import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.impl.PotionModifier;
 import fr.ph1lou.werewolfapi.player.utils.Formatter;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
@@ -12,6 +17,7 @@ import org.bukkit.ChatColor;
 import org.bukkit.Location;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.Optional;
@@ -80,6 +86,13 @@ public interface IPlayerWW {
     void sendMessage(@NotNull TextComponent textComponent);
 
     /**
+     * Comme les autres messages : reçu au retour du joueur s'il est déconnecté.
+     */
+    default void sendMessage(@NotNull ChatMessage message) {
+        this.sendMessage(BukkitAdapter.component(message));
+    }
+
+    /**
      * @param sound the sound
      */
     void sendSound(@NotNull Sound sound);
@@ -118,6 +131,13 @@ public interface IPlayerWW {
      * @param location the target location
      */
     void teleport(Location location);
+
+    /**
+     * Teleport player to a position even if it is disconnected
+     */
+    default void teleport(Position position) {
+        this.teleport(BukkitAdapter.location(position));
+    }
 
     /**
      * Get Death Items
@@ -193,6 +213,14 @@ public interface IPlayerWW {
      * @param spawn the spawn's location
      */
     void setSpawn(Location spawn);
+
+    default Position getSpawnPosition() {
+        return BukkitAdapter.position(this.getSpawn());
+    }
+
+    default void setSpawn(Position spawn) {
+        this.setSpawn(BukkitAdapter.location(spawn));
+    }
 
     /**
      * Add a killer to this player
@@ -324,6 +352,21 @@ public interface IPlayerWW {
     Location getEyeLocation();
 
     /**
+     * Get Player Position or if he's disconnected his last position
+     */
+    default Position getPosition() {
+        return BukkitAdapter.position(this.getLocation());
+    }
+
+    /**
+     * @return le joueur connecté, ou null s'il est déconnecté
+     */
+    @Nullable
+    default OnlinePlayer getOnlinePlayer() {
+        return GameServer.getPlayer(this.getUUID());
+    }
+
+    /**
      * Get Player Wish
      */
     Optional<String> getWish();
@@ -336,6 +379,10 @@ public interface IPlayerWW {
     Location getDeathLocation();
 
     void setDeathLocation(Location location);
+
+    default Position getDeathPosition() {
+        return BukkitAdapter.position(this.getDeathLocation());
+    }
 
     List<? extends String> getDeathRoles();
 

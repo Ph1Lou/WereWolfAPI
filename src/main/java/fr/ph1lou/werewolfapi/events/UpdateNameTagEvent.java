@@ -1,5 +1,6 @@
 package fr.ph1lou.werewolfapi.events;
 
+import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
@@ -19,6 +20,10 @@ public class UpdateNameTagEvent extends Event {
 
 
     public UpdateNameTagEvent(Player player) {
+        this.uuid = player.getUniqueId();
+    }
+
+    public UpdateNameTagEvent(OnlinePlayer player) {
         this.uuid = player.getUniqueId();
     }
 

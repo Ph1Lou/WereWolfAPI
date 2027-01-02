@@ -3,6 +3,10 @@ package fr.ph1lou.werewolfapi.utils;
 import fr.ph1lou.werewolfapi.basekeys.Prefix;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
+import fr.ph1lou.werewolfapi.platform.ChatMessage;
+import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.versions.VersionUtils;
 import net.md_5.bungee.api.chat.ClickEvent;
@@ -59,6 +63,18 @@ public class Utils {
 
 
         return distance + " §l" + getArrow(player, target);
+    }
+
+    public static int midDistance(OnlinePlayer player) {
+        return midDistance(BukkitAdapter.player(player));
+    }
+
+    public static String updateArrow(OnlinePlayer player, Position target) {
+        return updateArrow(BukkitAdapter.player(player), BukkitAdapter.location(target));
+    }
+
+    public static String getArrow(OnlinePlayer player, Position target) {
+        return getArrow(BukkitAdapter.player(player), BukkitAdapter.location(target));
     }
 
     public static String getArrow(Player player, Location target) {
@@ -169,13 +185,28 @@ public class Utils {
                 location1.distance(location2) < wereWolfAPI.getConfig().getValue(distance);
     }
 
+    /**
+     * @deprecated utiliser {@link #getDiscordMessage(WereWolfAPI)}
+     */
+    @Deprecated
     public static TextComponent getDiscord(WereWolfAPI api) {
-        return VersionUtils.getVersionUtils().createClickableText(
+        return BukkitAdapter.component(getDiscordMessage(api));
+    }
+
+    public static ChatMessage getDiscordMessage(WereWolfAPI api) {
+        return ChatMessage.openUrl(
                 api.translate("werewolf.utils.bar") + "\n" +
                         api.translate(Prefix.YELLOW, "werewolf.bug") + "\n" +
                         api.translate("werewolf.utils.bar"),
-                "https://discord.gg/cUPvgEXuh5",
-                ClickEvent.Action.OPEN_URL);
+                "https://discord.gg/cUPvgEXuh5");
+    }
+
+    public static double getAngle(Position player, Position target) {
+        return Math.atan2(target.getZ() - player.getZ(), target.getX() - player.getX());
+    }
+
+    public static void sendParticleArrow(Position initial, OnlinePlayer player, double angle, int length) {
+        sendParticleArrow(BukkitAdapter.location(initial), BukkitAdapter.player(player), angle, length);
     }
 
     public static double getAngle(Location player, Location target) {

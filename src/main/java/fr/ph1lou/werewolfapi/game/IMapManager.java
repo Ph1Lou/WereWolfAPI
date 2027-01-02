@@ -1,5 +1,7 @@
 package fr.ph1lou.werewolfapi.game;
 
+import fr.ph1lou.werewolfapi.platform.GameWorld;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.World;
 import org.jetbrains.annotations.Nullable;
@@ -42,4 +44,13 @@ public interface IMapManager {
     void changeBorder(int mapRadius);
 
     double getPercentageGenerated();
+
+    /**
+     * @return le monde de la partie, ou null s'il n'est pas encore créé
+     */
+    @Nullable
+    default GameWorld getGameWorld() {
+        World world = this.getWorld();
+        return world == null ? null : BukkitAdapter.world(world);
+    }
 }

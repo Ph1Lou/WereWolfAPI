@@ -18,6 +18,10 @@ public final class EventBridges {
 
     private static final Map<Class<?>, Bridge<?>> BRIDGES = new ConcurrentHashMap<>();
 
+    static {
+        ServerEvents.register();
+    }
+
     private EventBridges() {
     }
 

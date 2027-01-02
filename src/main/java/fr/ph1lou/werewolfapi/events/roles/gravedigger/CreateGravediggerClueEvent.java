@@ -1,5 +1,7 @@
 package fr.ph1lou.werewolfapi.events.roles.gravedigger;
 
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.Location;
 import org.bukkit.event.Cancellable;
@@ -31,6 +33,10 @@ public class CreateGravediggerClueEvent extends Event implements Cancellable {
         this.roleKey = roleKey;
     }
 
+    public CreateGravediggerClueEvent(IPlayerWW gravedigger, IPlayerWW playerWW, Position position, Set<IPlayerWW> nearbyPlayers, String roleKey) {
+        this(gravedigger, playerWW, BukkitAdapter.location(position), nearbyPlayers, roleKey);
+    }
+
     public static HandlerList getHandlerList() {
         return HANDLERS_LIST;
     }
@@ -47,6 +53,10 @@ public class CreateGravediggerClueEvent extends Event implements Cancellable {
 
     public Location getDeathLocation() {
         return location;
+    }
+
+    public Position getDeathPosition() {
+        return BukkitAdapter.position(this.location);
     }
 
     public Set<IPlayerWW> getNearbyPlayers() {

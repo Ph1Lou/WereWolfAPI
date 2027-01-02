@@ -1,6 +1,8 @@
 package fr.ph1lou.werewolfapi.events.werewolf;
 
 import fr.ph1lou.werewolfapi.events.roles.SelectionEvent;
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.Location;
 import org.bukkit.event.HandlerList;
@@ -20,6 +22,10 @@ public class WereWolfHowlingEvent extends SelectionEvent {
         this.location = location;
     }
 
+    public WereWolfHowlingEvent(IPlayerWW playerWW, IPlayerWW target, Position position) {
+        this(playerWW, target, BukkitAdapter.location(position));
+    }
+
     public static HandlerList getHandlerList() {
         return HANDLERS_LIST;
     }
@@ -32,6 +38,10 @@ public class WereWolfHowlingEvent extends SelectionEvent {
 
     public Location getLocation() {
         return location;
+    }
+
+    public Position getPosition() {
+        return BukkitAdapter.position(this.location);
     }
 
     public int getDuration() {

@@ -1,5 +1,8 @@
 package fr.ph1lou.werewolfapi.enums;
 
+import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
+import fr.ph1lou.werewolfapi.platform.Position;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.utils.VersionedField;
 import org.bukkit.Bukkit;
@@ -305,6 +308,10 @@ public enum Sound {
     }
 
 
+    public void play(OnlinePlayer player) {
+        this.play(BukkitAdapter.player(player));
+    }
+
     public void play(IPlayerWW playerWW) {
         this.play(playerWW, playerWW.getLocation());
     }
@@ -316,6 +323,10 @@ public enum Sound {
         if (player == null) return;
 
         this.play(location, player, 0.25f, 1f);
+    }
+
+    public void play(IPlayerWW playerWW, Position position) {
+        this.play(playerWW, BukkitAdapter.location(position));
     }
 
     public void play(Location location, Player player, float volume, float pitch) {

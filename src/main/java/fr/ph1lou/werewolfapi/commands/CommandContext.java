@@ -1,5 +1,7 @@
 package fr.ph1lou.werewolfapi.commands;
 
+import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.entity.Player;
 
@@ -26,6 +28,11 @@ public interface CommandContext {
 
     /** PLAYER_BUKKIT : le {@link Player} en ligne résolu à {@code index} (hors logique de partie). */
     Player bukkitPlayer(int index);
+
+    /** PLAYER_BUKKIT : le joueur en ligne résolu à {@code index}, hors logique de partie, sans dépendre de Bukkit. */
+    default OnlinePlayer onlinePlayer(int index) {
+        return BukkitAdapter.player(this.bukkitPlayer(index));
+    }
 
     /** INT : l'entier résolu à {@code index}. */
     int intValue(int index);
