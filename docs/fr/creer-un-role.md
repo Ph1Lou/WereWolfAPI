@@ -59,6 +59,71 @@ L'annotation `@Role` suffit : le plugin trouve votre classe tout seul.
 `@Role` accepte aussi des réglages, comme les rôles requis ou incompatibles (`requireRoles`, `incompatibleRoles`), l'aura
 par défaut (`defaultAura`), des [timers](creer-un-timer.md) ou des [configurations](creer-une-configuration.md).
 
+## Réagir aux événements du joueur
+
+Un événement est envoyé à **tous** les rôles de la partie. Pour ne réagir qu'à ceux qui concernent le joueur du rôle,
+ajoutez `@RequireOwner` :
+
+```java
+@EventHandler
+@RequireOwner
+public void onDeath(FinalDeathEvent event) {
+    // Appelée seulement si event.getPlayerWW() est le joueur du rôle
+}
+
+@EventHandler
+@RequireAbility
+@RequireAlive
+@RequireOwner("getTargetWW")
+public void onHowling(WereWolfHowlingEvent event) {
+    // Appelée seulement si event.getTargetWW() est le joueur du rôle
+}
+```
+
+| Annotation                     | La méthode est appelée si…                                                 |
+|--------------------------------|----------------------------------------------------------------------------|
+| `@RequireOwner("getXxx")`      | `event.getXxx()` est le joueur du rôle (par défaut, `event.getPlayerWW()`) |
+| `@RequireAbility`              | les pouvoirs du rôle ne sont pas désactivés                                |
+| `@RequireAlive`                | le joueur du rôle est en vie                                               |
+| `@RequirePower`                | le rôle (qui implémente `IPower`) a encore son pouvoir                     |
+
+La méthode donnée à `@RequireOwner` renvoie un `IPlayerWW`, une `UUID` ou une entité, comme `getPlayer` pour les événements
+de Spigot.
+
+!!! warning "Attention"
+    Si l'événement n'a pas cette méthode, ou si la classe n'est pas un rôle, une erreur s'affiche dans la console au moment
+    de l'enregistrement et la méthode n'est jamais appelée.
+
+## Retenir les joueurs ciblés
+
+Implémentez `IAffectedPlayersList` et donnez votre liste : l'ajout, le retrait et la remise à zéro sont déjà écrits.
+
+```java
+public class Barbapapa extends RoleWereWolf implements IAffectedPlayersList {
+
+    private final List<IPlayerWW> affectedPlayers = new ArrayList<>();
+
+    @Override
+    public List<IPlayerWW> getAffectedPlayers() {
+        return this.affectedPlayers; // la liste elle-même, pas une copie
+    }
+}
+```
+
+Pour retenir les cibles autrement (une seule cible, une `Map`…), implémentez `IAffectedPlayers` et ses quatre méthodes.
+
+## Lancer un événement annulable
+
+Un pouvoir lance un événement, que d'autres rôles ou addons peuvent annuler. `EventUtils.callCancellable` le lance et
+renvoie `false` s'il a été annulé. Avec un joueur en second paramètre, ce joueur reçoit alors le message d'annulation.
+
+```java
+if (!EventUtils.callCancellable(new BarbapapaEvent(getPlayerWW(), cible), getPlayerWW())) return;
+```
+
+L'événement doit implémenter `Cancellable`. Le pouvoir n'est pas consommé : appelez `setPower(false)` avant pour qu'il soit
+perdu même en cas d'annulation, ou après pour qu'il soit conservé.
+
 ## Donner des items à l'annonce des rôles
 
 Dans le dossier `resources` de votre plugin, créez les fichiers `stuffRole.yml` et `stuffMeetUp.yml`. Par exemple :
