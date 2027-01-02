@@ -1,6 +1,6 @@
 package fr.ph1lou.werewolfapi.platform.menu;
 
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -18,7 +18,7 @@ public interface MenuContents {
      * @return l'item de la case, ou null si elle est vide
      */
     @Nullable
-    ItemStack getItem(int row, int column);
+    GameItem getItem(int row, int column);
 
     void fillBorders(@NotNull MenuItem item);
 

@@ -1,15 +1,15 @@
 package fr.ph1lou.werewolfapi.game;
 
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 
 import java.util.List;
 import java.util.UUID;
 
 public interface IStuffManager {
 
-    List<? extends ItemStack> getDeathLoot();
+    List<? extends GameItem> getDeathLoot();
 
-    List<? extends ItemStack> getStartLoot();
+    List<? extends GameItem> getStartLoot();
 
     void clearDeathLoot();
 
@@ -19,17 +19,17 @@ public interface IStuffManager {
 
     void clearTempStuff();
 
-    void addDeathLoot(ItemStack i);
+    void addDeathLoot(GameItem i);
 
-    void addStartLoot(ItemStack i);
+    void addStartLoot(GameItem i);
 
-    List<? extends ItemStack> getStuffRole(String key);
+    List<? extends GameItem> getStuffRole(String key);
 
-    void setStuffRole(String key, List<ItemStack> items);
+    void setStuffRole(String key, List<GameItem> items);
 
-    ItemStack[] recoverTempStuff(UUID player);
+    GameItem[] recoverTempStuff(UUID player);
 
-    void putTempStuff(UUID player, ItemStack[] items);
+    void putTempStuff(UUID player, GameItem[] items);
 
     boolean isInTempStuff(UUID uuid);
 }

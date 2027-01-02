@@ -32,7 +32,7 @@ import java.lang.annotation.Target;
  * ou une entité (un joueur, par exemple). Si elle renvoie {@code null}, l'événement est
  * ignoré.
  *
- * <p>La garde est appliquée par {@code BukkitUtils.registerListener}, après
+ * <p>La garde est appliquée par {@code GameEvents.register}, après
  * {@link RequireAbility}, {@link RequireAlive} et {@link RequirePower}, avec lesquelles
  * elle se combine. Elle est vérifiée à l'enregistrement : si l'événement n'a pas de
  * méthode valide de ce nom, ou si l'écouteur n'est pas un

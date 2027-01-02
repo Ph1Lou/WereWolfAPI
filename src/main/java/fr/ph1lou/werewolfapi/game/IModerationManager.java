@@ -1,8 +1,6 @@
 package fr.ph1lou.werewolfapi.game;
 
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
-import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
-import org.bukkit.entity.Player;
 
 import java.util.List;
 import java.util.UUID;
@@ -123,15 +121,7 @@ public interface IModerationManager {
 
     boolean isStaff(UUID uuid);
 
-    boolean checkAccessAdminCommand(String commandKey, Player player);
+    boolean checkAccessAdminCommand(String commandKey, OnlinePlayer player);
 
-    boolean checkAccessAdminCommand(String commandKey, Player player, boolean seePermissionMessages);
-
-    default boolean checkAccessAdminCommand(String commandKey, OnlinePlayer player) {
-        return this.checkAccessAdminCommand(commandKey, BukkitAdapter.player(player));
-    }
-
-    default boolean checkAccessAdminCommand(String commandKey, OnlinePlayer player, boolean seePermissionMessages) {
-        return this.checkAccessAdminCommand(commandKey, BukkitAdapter.player(player), seePermissionMessages);
-    }
+    boolean checkAccessAdminCommand(String commandKey, OnlinePlayer player, boolean seePermissionMessages);
 }

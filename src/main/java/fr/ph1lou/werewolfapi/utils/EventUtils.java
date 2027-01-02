@@ -2,9 +2,9 @@ package fr.ph1lou.werewolfapi.utils;
 
 import fr.ph1lou.werewolfapi.basekeys.Prefix;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.Bukkit;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvents;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -12,7 +12,7 @@ import org.jetbrains.annotations.NotNull;
  *
  * <p>Ils remplacent le bloc répété dans presque tous les pouvoirs :</p>
  * <pre>{@code
- * Bukkit.getPluginManager().callEvent(event);
+ * GameEvents.call(event);
  * if (event.isCancelled()) {
  *     playerWW.sendMessageWithKey(Prefix.RED, "werewolf.check.cancel");
  *     return;
@@ -38,8 +38,8 @@ public final class EventUtils {
      * @param event l'événement à lancer
      * @return {@code true} si l'événement n'a pas été annulé
      */
-    public static <E extends Event & Cancellable> boolean callCancellable(@NotNull E event) {
-        Bukkit.getPluginManager().callEvent(event);
+    public static <E extends GameEvent & CancellableEvent> boolean callCancellable(@NotNull E event) {
+        GameEvents.call(event);
         return !event.isCancelled();
     }
 
@@ -51,7 +51,7 @@ public final class EventUtils {
      * @param playerWW le joueur à prévenir en cas d'annulation
      * @return {@code true} si l'événement n'a pas été annulé
      */
-    public static <E extends Event & Cancellable> boolean callCancellable(@NotNull E event, @NotNull IPlayerWW playerWW) {
+    public static <E extends GameEvent & CancellableEvent> boolean callCancellable(@NotNull E event, @NotNull IPlayerWW playerWW) {
         if (callCancellable(event)) {
             return true;
         }

@@ -1,15 +1,11 @@
 package fr.ph1lou.werewolfapi.events.game.actionablestory;
 
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
+public class ActionableStoryEvent extends GameEvent implements CancellableEvent {
 
-public class ActionableStoryEvent extends Event implements Cancellable {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final IPlayerWW player;
     private final String event;
     private boolean cancel = false;
@@ -17,16 +13,6 @@ public class ActionableStoryEvent extends Event implements Cancellable {
     public ActionableStoryEvent(IPlayerWW player, String event) {
         this.player = player;
         this.event = event;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     public IPlayerWW getPlayer() {

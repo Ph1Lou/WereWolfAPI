@@ -1,8 +1,6 @@
 package fr.ph1lou.werewolfapi.enums;
 
-import fr.ph1lou.werewolfapi.utils.VersionedField;
-import org.bukkit.potion.PotionEffectType;
-import org.jetbrains.annotations.Nullable;
+import fr.ph1lou.werewolfapi.platform.bukkit.Effects;
 
 public enum UniversalPotionEffectType {
 
@@ -50,55 +48,22 @@ public enum UniversalPotionEffectType {
      * Autres noms Bukkit de l'effet : la plupart ont été renommés en 1.20.5.
      */
     private final String[] otherNames;
-    private boolean loaded = false;
-    @Nullable
-    private PotionEffectType potionEffectType;
 
     UniversalPotionEffectType(String... otherNames) {
         this.otherNames = otherNames;
     }
 
     /**
-     * @return l'effet correspondant, ou null s'il n'est pas connu de l'API
+     * @return les noms de l'effet sur les autres versions
      */
-    @Nullable
-    public static UniversalPotionEffectType getUniversalPotionEffectType(PotionEffectType potionEffectType) {
-        for (UniversalPotionEffectType value : values()) {
-            PotionEffectType candidate = value.load();
-            if (candidate != null && candidate.equals(potionEffectType)) {
-                return value;
-            }
-        }
-        return null;
+    public String[] getOtherNames() {
+        return this.otherNames.clone();
     }
 
     /**
-     * @return true si l'effet existe sur la version du serveur
+     * @return false si cet effet n'existe pas sur cette version
      */
     public boolean isSupported() {
-        return this.load() != null;
-    }
-
-    /**
-     * @throws IllegalStateException si l'effet n'existe pas sur cette version, voir {@link #isSupported()}
-     */
-    public PotionEffectType getPotionEffectType() {
-        PotionEffectType result = this.load();
-        if (result == null) {
-            throw new IllegalStateException("Potion effect " + this.name() + " does not exist on this server version");
-        }
-        return result;
-    }
-
-    @Nullable
-    private PotionEffectType load() {
-        if (!this.loaded) {
-            this.potionEffectType = VersionedField.resolve(PotionEffectType.class, this.name());
-            if (this.potionEffectType == null) {
-                this.potionEffectType = VersionedField.resolve(PotionEffectType.class, this.otherNames);
-            }
-            this.loaded = true;
-        }
-        return this.potionEffectType;
+        return Effects.find(this) != null;
     }
 }

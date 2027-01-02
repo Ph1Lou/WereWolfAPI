@@ -1,6 +1,5 @@
 package fr.ph1lou.werewolfapi.platform;
 
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -61,12 +60,12 @@ public interface GameWorld {
     /**
      * Pose l'item exactement à cet endroit.
      */
-    void dropItem(@NotNull Position position, @NotNull ItemStack item);
+    void dropItem(@NotNull Position position, @NotNull GameItem item);
 
     /**
      * Jette l'item près de cet endroit, comme le ferait un bloc cassé.
      */
-    void dropItemNaturally(@NotNull Position position, @NotNull ItemStack item);
+    void dropItemNaturally(@NotNull Position position, @NotNull GameItem item);
 
     void dropExperience(@NotNull Position position, int experience);
 }

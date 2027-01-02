@@ -3,33 +3,20 @@ package fr.ph1lou.werewolfapi.events.roles.innkeeper;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 /**
  * @deprecated L'Aubergiste n'obtient plus de vitesse, l'événement n'est plus appelé.
  */
 @Deprecated
 @StatisticsEvent(key = "werewolf.innkeeper.speed")
-public class InnkeeperSpeedEvent extends Event implements Cancellable {
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
-
+public class InnkeeperSpeedEvent extends GameEvent implements CancellableEvent {
     private final IPlayerWW playerWW;
     private boolean cancel = false;
 
     public InnkeeperSpeedEvent(IPlayerWW playerWW) {
         this.playerWW = playerWW;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @Override
-    public @NotNull HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @Override

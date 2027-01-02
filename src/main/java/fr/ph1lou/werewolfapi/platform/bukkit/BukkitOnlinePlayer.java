@@ -6,6 +6,7 @@ import fr.ph1lou.werewolfapi.enums.UniversalParticle;
 import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
 import fr.ph1lou.werewolfapi.platform.ChatMessage;
 import fr.ph1lou.werewolfapi.platform.GameBlock;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import fr.ph1lou.werewolfapi.platform.GameWorld;
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.ParticleColor;
@@ -73,7 +74,7 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
 
     @Override
     public void playSound(@NotNull Sound sound) {
-        sound.play(this.player);
+        sound.play(this);
     }
 
     @Override
@@ -99,6 +100,11 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     @Override
     public @NotNull Position getPosition() {
         return BukkitAdapter.position(this.player.getLocation());
+    }
+
+    @Override
+    public @NotNull Position getEyePosition() {
+        return BukkitAdapter.position(this.player.getEyeLocation());
     }
 
     @Override
@@ -179,13 +185,13 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
 
     @Override
     public boolean hasPotionEffect(@NotNull UniversalPotionEffectType type) {
-        return this.player.hasPotionEffect(type.getPotionEffectType());
+        return this.player.hasPotionEffect(Effects.type(type));
     }
 
     @Override
     public int getPotionAmplifier(@NotNull UniversalPotionEffectType type) {
         for (PotionEffect effect : this.player.getActivePotionEffects()) {
-            if (effect.getType().equals(type.getPotionEffectType())) {
+            if (effect.getType().equals(Effects.type(type))) {
                 return effect.getAmplifier();
             }
         }
@@ -194,12 +200,12 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
 
     @Override
     public void addPotionEffect(@NotNull UniversalPotionEffectType type, int duration, int amplifier) {
-        this.player.addPotionEffect(new PotionEffect(type.getPotionEffectType(), duration, amplifier, false, false));
+        this.player.addPotionEffect(new PotionEffect(Effects.type(type), duration, amplifier, false, false));
     }
 
     @Override
     public void removePotionEffect(@NotNull UniversalPotionEffectType type) {
-        this.player.removePotionEffect(type.getPotionEffectType());
+        this.player.removePotionEffect(Effects.type(type));
     }
 
     @Override
@@ -208,18 +214,29 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     }
 
     @Override
-    public @Nullable ItemStack getItem(int slot) {
-        return this.player.getInventory().getItem(slot);
+    public @Nullable GameItem getItem(int slot) {
+        return BukkitAdapter.item(this.player.getInventory().getItem(slot));
     }
 
     @Override
-    public void setItem(int slot, @Nullable ItemStack item) {
-        this.player.getInventory().setItem(slot, item);
+    public void setItem(int slot, @Nullable GameItem item) {
+        this.player.getInventory().setItem(slot, BukkitAdapter.item(item));
     }
 
     @Override
-    public void giveItem(@NotNull ItemStack item) {
-        this.player.getInventory().addItem(item);
+    public void giveItem(@NotNull GameItem item) {
+        this.player.getInventory().addItem(BukkitAdapter.item(item));
+    }
+
+    @Override
+    public int countItems(@NotNull UniversalMaterial material) {
+        int count = 0;
+        for (ItemStack item : this.player.getInventory().getContents()) {
+            if (item != null && item.getType() == Materials.type(material)) {
+                count += item.getAmount();
+            }
+        }
+        return count;
     }
 
     private Material getHeldType() {
@@ -231,7 +248,7 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
     public boolean isHolding(@NotNull UniversalMaterial... materials) {
         Material held = this.getHeldType();
         for (UniversalMaterial material : materials) {
-            if (held == material.getType()) {
+            if (held == Materials.type(material)) {
                 return true;
             }
         }
@@ -240,7 +257,7 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
 
     @Override
     public boolean canHarvest(@NotNull GameBlock block) {
-        return UniversalMaterial.isCorrectTool(BukkitAdapter.block(block).getType(), this.getHeldType());
+        return Materials.isCorrectTool(BukkitAdapter.block(block).getType(), this.getHeldType());
     }
 
     @Override
@@ -274,7 +291,7 @@ final class BukkitOnlinePlayer implements OnlinePlayer {
 
     @Override
     public void showBlockBreak(@NotNull Position position, @NotNull UniversalMaterial material) {
-        this.player.playEffect(BukkitAdapter.location(position), Effect.STEP_SOUND, material.getType());
+        this.player.playEffect(BukkitAdapter.location(position), Effect.STEP_SOUND, Materials.type(material));
     }
 
     @Override

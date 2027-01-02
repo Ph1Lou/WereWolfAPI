@@ -1,15 +1,15 @@
 package fr.ph1lou.werewolfapi.buildings;
 
-import org.bukkit.DyeColor;
-import org.bukkit.Location;
+import fr.ph1lou.werewolfapi.enums.BannerColor;
+import fr.ph1lou.werewolfapi.platform.Position;
 
 import java.util.UUID;
 
 public interface ISanctuary extends IBuilding {
 
-    DyeColor getDyeColor();
+    BannerColor getColor();
 
-    Location getCenter();
+    Position getCenter();
 
     boolean hasVisited(UUID player);
 

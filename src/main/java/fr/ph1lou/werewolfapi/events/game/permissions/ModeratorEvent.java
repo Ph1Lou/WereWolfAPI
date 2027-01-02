@@ -1,14 +1,11 @@
 package fr.ph1lou.werewolfapi.events.game.permissions;
 
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.UUID;
 
-public class ModeratorEvent extends Event {
+public class ModeratorEvent extends GameEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final UUID playerUUID;
     private boolean isModerator;
 
@@ -17,25 +14,13 @@ public class ModeratorEvent extends Event {
         this.isModerator = isModerator;
     }
 
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
-
     public UUID getPlayerUUID() {
         return playerUUID;
     }
 
-
     public boolean isModerator() {
         return isModerator;
     }
-
 
     public void setModerator(boolean b) {
         this.isModerator = b;

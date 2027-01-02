@@ -1,8 +1,8 @@
 package fr.ph1lou.werewolfapi.lovers;
 
-import org.bukkit.event.Listener;
+import fr.ph1lou.werewolfapi.platform.GameListener;
 
-public interface ILoverBase extends Listener {
+public interface ILoverBase extends GameListener {
 
     boolean isKey(String key);
 

@@ -4,7 +4,6 @@ import fr.ph1lou.werewolfapi.enums.Sound;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.enums.UniversalParticle;
 import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -55,6 +54,12 @@ public interface OnlinePlayer {
 
     @NotNull
     Position getPosition();
+
+    /**
+     * @return la position des yeux, qui dépend de la posture (accroupi, à la nage…)
+     */
+    @NotNull
+    Position getEyePosition();
 
     @NotNull
     GameWorld getWorld();
@@ -127,15 +132,20 @@ public interface OnlinePlayer {
      * @return l'item, ou null si l'emplacement est vide
      */
     @Nullable
-    ItemStack getItem(int slot);
+    GameItem getItem(int slot);
 
-    void setItem(int slot, @Nullable ItemStack item);
+    void setItem(int slot, @Nullable GameItem item);
 
     /**
      * Ajoute l'item dans le sac. Il est perdu si le sac est plein : pour un participant, préférer
      * {@link fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW#addItem}, qui le pose alors au sol.
      */
-    void giveItem(@NotNull ItemStack item);
+    void giveItem(@NotNull GameItem item);
+
+    /**
+     * @return le nombre total d'items de ce type que porte le joueur
+     */
+    int countItems(@NotNull UniversalMaterial material);
 
     void clearInventory();
 

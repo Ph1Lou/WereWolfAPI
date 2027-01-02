@@ -1,30 +1,17 @@
 package fr.ph1lou.werewolfapi.events.random_events;
 
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 /**
  * Le Cupidon Indécis inverse la façon dont le couple est choisi : par Cupidon ou au hasard.
  * Annulé, la configuration reste la même.
  */
 @StatisticsEvent(key = "werewolf.cupid_indecisive")
-public class CupidIndecisiveEvent extends Event implements Cancellable {
+public class CupidIndecisiveEvent extends GameEvent implements CancellableEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private boolean cancel = false;
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
 
     @Override
     public boolean isCancelled() {

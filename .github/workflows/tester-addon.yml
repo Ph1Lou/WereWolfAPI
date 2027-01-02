@@ -91,6 +91,10 @@ jobs:
       - if: inputs.tests-officiels && hashFiles('plugin/tests/pom.xml') != ''
         run: mvn -B -q package
         working-directory: plugin/tests
+      # Compilé sans Spigot : prouve qu'un addon peut s'en passer.
+      - if: inputs.tests-officiels && hashFiles('plugin/tests/addon/pom.xml') != ''
+        run: mvn -B -q package
+        working-directory: plugin/tests/addon
       - name: Construire les tests de l'addon
         if: inputs.addon-tests != ''
         working-directory: addon
@@ -105,6 +109,7 @@ jobs:
           mkdir -p jars/addon jars/tests
           cp api/testkit/java/target/werewolftestkit.jar jars/
           if [ -f plugin/tests/target/werewolftests.jar ]; then cp plugin/tests/target/werewolftests.jar jars/tests/; fi
+          if [ -f plugin/tests/addon/target/addon-exemple.jar ]; then cp plugin/tests/addon/target/addon-exemple.jar jars/addon/; fi
           if [ -n "$TESTS" ]; then cp "addon/$TESTS"/target/*.jar jars/tests/; fi
           cp plugin/target/werewolfplugin-*.jar jars/werewolfplugin.jar
           if [ -n "$ADDON" ]; then

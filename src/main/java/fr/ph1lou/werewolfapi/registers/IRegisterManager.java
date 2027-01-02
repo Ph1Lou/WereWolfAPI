@@ -19,8 +19,8 @@ import fr.ph1lou.werewolfapi.listeners.impl.ListenerWerewolf;
 import fr.ph1lou.werewolfapi.lovers.ILover;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
 import fr.ph1lou.werewolfapi.utils.Wrapper;
-import org.bukkit.event.Event;
-import org.bukkit.plugin.java.JavaPlugin;
+import fr.ph1lou.werewolfapi.addons.IModule;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.Optional;
 import java.util.Set;
@@ -45,13 +45,13 @@ public interface IRegisterManager {
 
     Set<Wrapper<ICommand, AdminCommand>> getAdminCommandsRegister();
 
-    Set<Wrapper<JavaPlugin, ModuleWerewolf>> getModulesRegister();
+    Set<Wrapper<? extends IModule, ModuleWerewolf>> getModulesRegister();
 
     Set<Wrapper<ListenerWerewolf, RandomEvent>> getRandomEventsRegister();
 
-    Set<Wrapper<Event, StatisticsEvent>> getEventsClass();
+    Set<Wrapper<? extends GameEvent, StatisticsEvent>> getEventsClass();
 
-    Optional<JavaPlugin> getAddon(String key);
+    Optional<IModule> getAddon(String key);
 
     Optional<Category> getCategory(String key);
 }

@@ -1,23 +1,10 @@
 package fr.ph1lou.werewolfapi.events.buildings;
 
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
-public class UrnVote2StartEvent extends Event {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
+public class UrnVote2StartEvent extends GameEvent {
 
     public UrnVote2StartEvent() {
     }
 
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
 }

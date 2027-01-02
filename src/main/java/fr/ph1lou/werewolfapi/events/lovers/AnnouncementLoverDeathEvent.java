@@ -1,11 +1,12 @@
 package fr.ph1lou.werewolfapi.events.lovers;
 
+import fr.ph1lou.werewolfapi.annotations.SharedWithParent;
 import fr.ph1lou.werewolfapi.events.game.life_cycle.AnnouncementDeathEvent;
 import fr.ph1lou.werewolfapi.lovers.ILover;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 
+@SharedWithParent
 public class AnnouncementLoverDeathEvent extends AnnouncementDeathEvent {
-
 
     /**
      * @param playerWW     the player dead

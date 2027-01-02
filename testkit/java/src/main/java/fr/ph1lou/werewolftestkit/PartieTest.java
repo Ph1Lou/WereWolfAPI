@@ -4,15 +4,21 @@ import fr.ph1lou.werewolfapi.GetWereWolfAPI;
 import fr.ph1lou.werewolfapi.basekeys.RoleBase;
 import fr.ph1lou.werewolfapi.basekeys.TimerBase;
 import fr.ph1lou.werewolfapi.enums.Category;
+import fr.ph1lou.werewolfapi.enums.HandlerPriority;
 import fr.ph1lou.werewolfapi.enums.StateGame;
 import fr.ph1lou.werewolfapi.events.game.day_cycle.DayEvent;
 import fr.ph1lou.werewolfapi.events.game.day_cycle.NightEvent;
 import fr.ph1lou.werewolfapi.events.game.game_cycle.WinEvent;
 import fr.ph1lou.werewolfapi.game.IConfiguration;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvents;
+import fr.ph1lou.werewolfapi.platform.GameListener;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import org.bukkit.Bukkit;
 import org.bukkit.Difficulty;
+import org.bukkit.World;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.HandlerList;
@@ -41,8 +47,7 @@ public final class PartieTest {
     private final int nombreJoueurs;
     private final Map<String, Integer> composition = new LinkedHashMap<>();
     private final List<Consumer<IConfiguration>> restaurations = new ArrayList<>();
-    private final Listener interventions = new Listener() {
-    };
+    private final Interventions interventions = new Interventions();
     private final Messages messages;
     private final Evenements evenements;
 
@@ -106,13 +111,10 @@ public final class PartieTest {
     /**
      * Fixe la graine du hasard de la partie juste avant qu'un événement soit traité.
      */
-    public PartieTest fixerHasard(Class<? extends Event> type, long graine) {
+    public PartieTest fixerHasard(Class<? extends GameEvent> type, long graine) {
         return this.surServeur(() -> {
-            Bukkit.getPluginManager().registerEvent(type, this.interventions, EventPriority.LOWEST, (listener, event) -> {
-                if (type.isInstance(event)) {
-                    this.jeu().getRandom().setSeed(graine);
-                }
-            }, this.plugin);
+            GameEvents.listen(this.interventions, type, HandlerPriority.LOWEST, false,
+                    event -> this.jeu().getRandom().setSeed(graine));
             return this;
         });
     }
@@ -120,7 +122,17 @@ public final class PartieTest {
     /**
      * Change ou annule un événement du plugin, comme le ferait un rôle.
      */
-    public <E extends Event> PartieTest modifier(Class<E> type, Consumer<E> action) {
+    public <E extends GameEvent> PartieTest modifier(Class<E> type, Consumer<E> action) {
+        return this.surServeur(() -> {
+            GameEvents.listen(this.interventions, type, HandlerPriority.NORMAL, false, action);
+            return this;
+        });
+    }
+
+    /**
+     * Comme {@link #modifier}, pour un événement du serveur.
+     */
+    public <E extends Event> PartieTest modifierServeur(Class<E> type, Consumer<E> action) {
         return this.surServeur(() -> {
             Bukkit.getPluginManager().registerEvent(type, this.interventions, EventPriority.NORMAL, (listener, event) -> {
                 if (type.isInstance(event)) {
@@ -187,7 +199,7 @@ public final class PartieTest {
             }
             jeu.setTotalRoles(total);
             // Sans monstres, personne ne meurt par accident.
-            jeu.getMapManager().getWorld().setDifficulty(Difficulty.PEACEFUL);
+            monde(jeu).setDifficulty(Difficulty.PEACEFUL);
             this.commandeAdmin("werewolf.commands.admin.start.command");
             if (!jeu.isState(StateGame.TRANSPORTATION)) {
                 throw new AssertionError("La partie n'a pas démarré, état : " + jeu.getState());
@@ -197,7 +209,7 @@ public final class PartieTest {
             return null;
         });
         this.attendre("la distribution des rôles", 120, () -> this.jeu().isState(StateGame.END)
-                || this.jeu().isState(StateGame.GAME) && this.jeu().getMapManager().getWorld().getPVP());
+                || this.jeu().isState(StateGame.GAME) && monde(this.jeu()).getPVP());
         this.surServeur(() -> {
             this.verifierEnCours();
             this.jeu().getPlayersWW().forEach(playerWW -> {
@@ -253,18 +265,18 @@ public final class PartieTest {
         this.declencher(new NightEvent(numero));
     }
 
-    public void declencher(Event event) {
-        this.faire(() -> Bukkit.getPluginManager().callEvent(event));
+    public void declencher(GameEvent event) {
+        this.faire(() -> GameEvents.call(event));
     }
 
     /**
      * Le premier événement de ce type depuis le début du test, ou le prochain s'il n'y en a pas encore eu.
      */
-    public <E extends Event> E attendre(Class<E> type) {
+    public <E> E attendre(Class<E> type) {
         return this.attendre(type, event -> true);
     }
 
-    public <E extends Event> E attendre(Class<E> type, Predicate<E> filtre) {
+    public <E> E attendre(Class<E> type, Predicate<E> filtre) {
         this.attendre(type.getSimpleName(), () -> this.recus(type).stream().anyMatch(filtre));
         return this.recus(type).stream().filter(filtre).findFirst().orElseThrow(IllegalStateException::new);
     }
@@ -272,7 +284,7 @@ public final class PartieTest {
     /**
      * Les événements de ce type depuis le début du test.
      */
-    public <E extends Event> List<E> recus(Class<E> type) {
+    public <E> List<E> recus(Class<E> type) {
         return this.evenements.recus(type);
     }
 
@@ -286,6 +298,13 @@ public final class PartieTest {
     }
 
     /* ---------- Outils ---------- */
+
+    /**
+     * Le monde de la partie, pour ce que l'API ne permet pas.
+     */
+    public static World monde(WereWolfAPI jeu) {
+        return BukkitAdapter.world(jeu.getMapManager().getGameWorld());
+    }
 
     private void commandeAdmin(String cle) {
         Bukkit.getOnlinePlayers().iterator().next().performCommand("a " + this.jeu().translate(cle));
@@ -343,6 +362,7 @@ public final class PartieTest {
     void terminer() {
         this.surServeur(() -> {
             HandlerList.unregisterAll(this.interventions);
+            GameEvents.unregister(this.interventions);
             WereWolfAPI ancienne = this.jeu();
             if (ancienne.isState(StateGame.LOBBY)) {
                 return null; // le test n'a pas démarré de partie
@@ -353,5 +373,11 @@ public final class PartieTest {
             return null;
         });
         this.configurer(config -> this.restaurations.forEach(restauration -> restauration.accept(config)));
+    }
+
+    /**
+     * Ce que le test change pendant la partie, retiré à la fin.
+     */
+    private static final class Interventions implements GameListener, Listener {
     }
 }

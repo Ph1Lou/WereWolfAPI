@@ -1,7 +1,7 @@
 package fr.ph1lou.werewolfapi.platform.events;
 
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -16,7 +16,7 @@ public interface EntityDropsEvent {
 
     void clearDrops();
 
-    void addDrop(@NotNull ItemStack item);
+    void addDrop(@NotNull GameItem item);
 
     /**
      * Remplace chaque item d'un type par le même nombre d'items d'un autre.

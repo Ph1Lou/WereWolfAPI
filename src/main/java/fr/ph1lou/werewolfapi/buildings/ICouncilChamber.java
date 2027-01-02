@@ -1,10 +1,10 @@
 package fr.ph1lou.werewolfapi.buildings;
 
-import org.bukkit.Location;
+import fr.ph1lou.werewolfapi.platform.Position;
 
 public interface ICouncilChamber extends IBuilding {
 
-    Location getPlate1();
+    Position getPlate1();
 
-    Location getPlate2();
+    Position getPlate2();
 }

@@ -1,19 +1,16 @@
 package fr.ph1lou.werewolfapi.events;
 
-import org.bukkit.ChatColor;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.enums.TextColor;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.UUID;
 
-public class UpdatePlayerNameTagEvent extends Event {
+public class UpdatePlayerNameTagEvent extends GameEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final UUID playerUUID;
     private final UUID targetUUID;
     private boolean tabVisibility = true;
-    private ChatColor chatColor = ChatColor.WHITE;
+    private TextColor chatColor = TextColor.WHITE;
     private String prefix;
     private String suffix = "";
     private boolean visibility = true;
@@ -22,16 +19,6 @@ public class UpdatePlayerNameTagEvent extends Event {
         this.playerUUID = playerUUID;
         this.targetUUID = targetUUID;
         this.prefix = prefix;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     public UUID getPlayerUUID() {
@@ -74,11 +61,11 @@ public class UpdatePlayerNameTagEvent extends Event {
         return targetUUID;
     }
 
-    public ChatColor getChatColor() {
+    public TextColor getChatColor() {
         return chatColor;
     }
 
-    public void setChatColor(ChatColor chatColor) {
+    public void setChatColor(TextColor chatColor) {
         this.chatColor = chatColor;
     }
 }

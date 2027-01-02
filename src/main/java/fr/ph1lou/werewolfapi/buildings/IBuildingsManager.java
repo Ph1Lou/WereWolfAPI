@@ -1,9 +1,7 @@
 package fr.ph1lou.werewolfapi.buildings;
 
 import fr.ph1lou.werewolfapi.platform.Position;
-import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.vote.IUrnVoteManager;
-import org.bukkit.Location;
 
 import java.util.List;
 
@@ -17,19 +15,11 @@ public interface IBuildingsManager {
 
     IUrnVoteManager getUrnVoteManager();
 
-    IVoteOffice getVoteOffice(Location location);
+    IVoteOffice getVoteOffice(Position position);
 
     boolean isDisabled(IBuilding office);
 
-    boolean isProtected(Location location);
+    boolean isProtected(Position position);
 
     void revealBuildings();
-
-    default IVoteOffice getVoteOffice(Position position) {
-        return this.getVoteOffice(BukkitAdapter.location(position));
-    }
-
-    default boolean isProtected(Position position) {
-        return this.isProtected(BukkitAdapter.location(position));
-    }
 }

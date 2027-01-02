@@ -5,16 +5,12 @@ import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsTarget;
 import fr.ph1lou.werewolfapi.buildings.IVoteOffice;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
 @StatisticsEvent(key = "werewolf.urn_vote_cast")
-public class UrnVoteCastEvent extends Event implements Cancellable {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
+public class UrnVoteCastEvent extends GameEvent implements CancellableEvent {
 
     private final IPlayerWW voter;
     private final IPlayerWW target;
@@ -30,16 +26,6 @@ public class UrnVoteCastEvent extends Event implements Cancellable {
         this.blank = blank;
         this.session = session;
         this.office = office;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsPlayer

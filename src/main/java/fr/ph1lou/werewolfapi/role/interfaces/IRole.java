@@ -3,7 +3,7 @@ package fr.ph1lou.werewolfapi.role.interfaces;
 
 import fr.ph1lou.werewolfapi.enums.Camp;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Listener;
+import fr.ph1lou.werewolfapi.platform.GameListener;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -11,7 +11,7 @@ import java.util.Set;
 import java.util.UUID;
 
 @SuppressWarnings("EmptyMethod")
-public interface IRole extends IDisplay, IAura, ICamp, Listener {
+public interface IRole extends IDisplay, IAura, ICamp, GameListener {
 
     @NotNull
     String getDescription();

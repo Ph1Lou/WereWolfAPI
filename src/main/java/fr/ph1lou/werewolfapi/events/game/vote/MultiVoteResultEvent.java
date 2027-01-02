@@ -1,31 +1,18 @@
 package fr.ph1lou.werewolfapi.events.game.vote;
 
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.List;
 
-public class MultiVoteResultEvent extends Event implements Cancellable {
+public class MultiVoteResultEvent extends GameEvent implements CancellableEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final List<IPlayerWW> playerWW;
     private boolean cancel = false;
 
     public MultiVoteResultEvent(List<IPlayerWW> playerWW) {
         this.playerWW = playerWW;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     public List<IPlayerWW> getPlayerWW() {

@@ -1,4 +1,7 @@
-package fr.ph1lou.werewolfapi.enums;
+package fr.ph1lou.werewolfapi.versions;
+
+import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
+import fr.ph1lou.werewolfapi.platform.bukkit.Effects;
 
 import org.bukkit.potion.PotionEffectType;
 
@@ -61,7 +64,7 @@ public enum PotionDurationUtil {
     }
 
     private static PotionDurationUtil of(PotionEffectType potionEffectType) {
-        UniversalPotionEffectType universal = UniversalPotionEffectType.getUniversalPotionEffectType(potionEffectType);
+        UniversalPotionEffectType universal = Effects.ofType(potionEffectType);
         if (universal == null) {
             return null;
         }
@@ -104,7 +107,7 @@ public enum PotionDurationUtil {
     public static int getAmplifier(PotionEffectType type, boolean upgraded) {
 
         if (upgraded) {
-            if (UniversalPotionEffectType.SLOWNESS.getPotionEffectType().equals(type)) {
+            if (Effects.type(UniversalPotionEffectType.SLOWNESS).equals(type)) {
                 return 3;
             }
             return 1;

@@ -16,7 +16,7 @@ import java.lang.annotation.Target;
  * if (!hasPower()) return;   // interface form
  * }</pre>
  *
- * <p>The guard is applied by {@code BukkitUtils.registerListener} through a
+ * <p>The guard is applied by {@code GameEvents.register} through a
  * dedicated {@link org.bukkit.plugin.EventExecutor}; it only has an effect on
  * listeners that implement
  * {@link fr.ph1lou.werewolfapi.role.interfaces.IPower}. Using it on any other

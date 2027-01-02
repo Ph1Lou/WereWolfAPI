@@ -3,7 +3,6 @@ package fr.ph1lou.werewolfapi.versions;
 
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
 import fr.ph1lou.werewolfapi.enums.UniversalParticle;
-import fr.ph1lou.werewolfapi.utils.NMSUtils;
 import fr.ph1lou.werewolfapi.utils.VersionedField;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.TextComponent;

@@ -15,7 +15,7 @@ import java.lang.annotation.Target;
  * if (!isAbilityEnabled()) return;
  * }</pre>
  *
- * <p>The guard is applied by {@code BukkitUtils.registerListener} through a
+ * <p>The guard is applied by {@code GameEvents.register} through a
  * dedicated {@link org.bukkit.plugin.EventExecutor}; it only has an effect on
  * listeners that implement {@link fr.ph1lou.werewolfapi.role.interfaces.IRole}
  * (typically role classes extending {@code RoleImpl}). Using it on any other

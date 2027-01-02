@@ -1,11 +1,6 @@
 package fr.ph1lou.werewolfapi.enums;
 
-import fr.ph1lou.werewolfapi.utils.VersionedField;
-import org.bukkit.enchantments.Enchantment;
-import org.jetbrains.annotations.Nullable;
-
-import java.util.HashMap;
-import java.util.Map;
+import fr.ph1lou.werewolfapi.platform.bukkit.Effects;
 
 public enum UniversalEnchantment {
     PROTECTION("PROTECTION_ENVIRONMENTAL"),
@@ -55,9 +50,6 @@ public enum UniversalEnchantment {
      * Nom Bukkit avant la 1.20.5, vide s'il n'a pas changé.
      */
     private final String oldName;
-    private boolean loaded = false;
-    @Nullable
-    private Enchantment enchantment;
 
     UniversalEnchantment() {
         this("");
@@ -68,57 +60,16 @@ public enum UniversalEnchantment {
     }
 
     /**
-     * Les enchantements inconnus (datapacks, versions plus récentes) sont ignorés.
+     * @return le nom avant la 1.20.5, vide s'il n'a pas changé
      */
-    public static Map<UniversalEnchantment, Integer> getUniversalEnchantment(Map<Enchantment, Integer> tempEnchant) {
-        Map<UniversalEnchantment, Integer> universalEnchantmentIntegerMap = new HashMap<>();
-        tempEnchant.forEach((enchantment, integer) -> {
-            UniversalEnchantment universalEnchantment = getUniversalEnchantment(enchantment);
-            if (universalEnchantment != null) {
-                universalEnchantmentIntegerMap.put(universalEnchantment, integer);
-            }
-        });
-        return universalEnchantmentIntegerMap;
+    public String getOldName() {
+        return this.oldName;
     }
 
     /**
-     * @return l'enchantement correspondant, ou null s'il n'est pas connu de l'API
-     */
-    @Nullable
-    public static UniversalEnchantment getUniversalEnchantment(Enchantment enchantment) {
-        for (UniversalEnchantment value : values()) {
-            Enchantment candidate = value.load();
-            if (candidate != null && candidate.equals(enchantment)) {
-                return value;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * @return true si l'enchantement existe sur la version du serveur
+     * @return false si cet enchantement n'existe pas sur cette version
      */
     public boolean isSupported() {
-        return this.load() != null;
-    }
-
-    /**
-     * @throws IllegalStateException si l'enchantement n'existe pas sur cette version, voir {@link #isSupported()}
-     */
-    public Enchantment getEnchantment() {
-        Enchantment result = this.load();
-        if (result == null) {
-            throw new IllegalStateException("Enchantment " + this.name() + " does not exist on this server version");
-        }
-        return result;
-    }
-
-    @Nullable
-    private Enchantment load() {
-        if (!this.loaded) {
-            this.enchantment = VersionedField.resolve(Enchantment.class, this.name(), this.oldName);
-            this.loaded = true;
-        }
-        return this.enchantment;
+        return Effects.find(this) != null;
     }
 }

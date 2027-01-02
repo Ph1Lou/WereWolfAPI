@@ -1,23 +1,10 @@
 package fr.ph1lou.werewolfapi.events.random_events;
 
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
-public class GriGriSpawnEvent extends Event {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
+public class GriGriSpawnEvent extends GameEvent {
 
     public GriGriSpawnEvent() {
     }
 
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
 }

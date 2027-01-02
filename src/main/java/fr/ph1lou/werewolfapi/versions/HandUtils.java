@@ -1,4 +1,4 @@
-package fr.ph1lou.werewolfapi.utils;
+package fr.ph1lou.werewolfapi.versions;
 
 import org.bukkit.event.Event;
 

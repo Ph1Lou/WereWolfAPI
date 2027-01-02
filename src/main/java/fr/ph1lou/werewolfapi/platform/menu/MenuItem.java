@@ -1,6 +1,6 @@
 package fr.ph1lou.werewolfapi.platform.menu;
 
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.function.Consumer;
@@ -10,31 +10,31 @@ import java.util.function.Consumer;
  */
 public final class MenuItem {
 
-    private final ItemStack item;
+    private final GameItem item;
     private final Consumer<MenuClick> action;
 
-    private MenuItem(ItemStack item, Consumer<MenuClick> action) {
+    private MenuItem(GameItem item, Consumer<MenuClick> action) {
         this.item = item;
         this.action = action;
     }
 
-    public static MenuItem of(@NotNull ItemStack item, @NotNull Consumer<MenuClick> action) {
+    public static MenuItem of(@NotNull GameItem item, @NotNull Consumer<MenuClick> action) {
         return new MenuItem(item, action);
     }
 
     /**
      * Item seulement affiché : un clic ne fait rien.
      */
-    public static MenuItem display(@NotNull ItemStack item) {
+    public static MenuItem display(@NotNull GameItem item) {
         return new MenuItem(item, click -> {
         });
     }
 
-    public ItemStack getItem() {
+    public GameItem getItem() {
         return this.item;
     }
 
     void click(MenuClick click) {
-        this.action.accept(click);
+        Menu.guard(this.action.getClass(), "click", () -> this.action.accept(click));
     }
 }

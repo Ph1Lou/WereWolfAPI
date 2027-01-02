@@ -8,14 +8,11 @@ import fr.ph1lou.werewolfapi.platform.ChatMessage;
 import fr.ph1lou.werewolfapi.platform.GameServer;
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.Position;
-import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.impl.PotionModifier;
 import fr.ph1lou.werewolfapi.player.utils.Formatter;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
-import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.enums.TextColor;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -81,16 +78,9 @@ public interface IPlayerWW {
     /**
      * Send String message to the player (if he was disconnected, he received the message later)
      *
-     * @param textComponent the message
+     * @param message the message
      */
-    void sendMessage(@NotNull TextComponent textComponent);
-
-    /**
-     * Comme les autres messages : reçu au retour du joueur s'il est déconnecté.
-     */
-    default void sendMessage(@NotNull ChatMessage message) {
-        this.sendMessage(BukkitAdapter.component(message));
-    }
+    void sendMessage(@NotNull ChatMessage message);
 
     /**
      * @param sound the sound
@@ -126,30 +116,23 @@ public interface IPlayerWW {
     Set<? extends PotionModifier> getPotionModifiers();
 
     /**
-     * Teleport player to a location even if it is disconnected
-     *
-     * @param location the target location
-     */
-    void teleport(Location location);
-
-    /**
      * Teleport player to a position even if it is disconnected
+     *
+     * @param position the target position
      */
-    default void teleport(Position position) {
-        this.teleport(BukkitAdapter.location(position));
-    }
+    void teleport(Position position);
 
     /**
      * Get Death Items
      */
-    List<? extends ItemStack> getItemDeath();
+    List<? extends GameItem> getItemDeath();
 
     /**
      * Set Death Items
      *
      * @param items the death items
      */
-    void setItemDeath(List<ItemStack> items);
+    void setItemDeath(List<GameItem> items);
 
     /**
      * Clear Death Items
@@ -203,24 +186,16 @@ public interface IPlayerWW {
     /**
      * Get Player Spawn
      *
-     * @return the spawn's location
+     * @return the spawn's position
      */
-    Location getSpawn();
+    Position getSpawnPosition();
 
     /**
      * Change player spawn
      *
-     * @param spawn the spawn's location
+     * @param spawn the spawn's position
      */
-    void setSpawn(Location spawn);
-
-    default Position getSpawnPosition() {
-        return BukkitAdapter.position(this.getSpawn());
-    }
-
-    default void setSpawn(Position spawn) {
-        this.setSpawn(BukkitAdapter.location(spawn));
-    }
+    void setSpawnPosition(Position spawn);
 
     /**
      * Add a killer to this player
@@ -323,7 +298,7 @@ public interface IPlayerWW {
      *
      * @param item the item give
      */
-    void addItem(ItemStack item);
+    void addItem(GameItem item);
 
     /**
      * Get Player Max Health
@@ -343,20 +318,13 @@ public interface IPlayerWW {
     /**
      * Get Player Position or if he's disconnected his last position
      *
-     * @return the location
+     * @return the position
      */
     @NotNull
-    Location getLocation();
+    Position getPosition();
 
     @NotNull
-    Location getEyeLocation();
-
-    /**
-     * Get Player Position or if he's disconnected his last position
-     */
-    default Position getPosition() {
-        return BukkitAdapter.position(this.getLocation());
-    }
+    Position getEyePosition();
 
     /**
      * @return le joueur connecté, ou null s'il est déconnecté
@@ -376,13 +344,9 @@ public interface IPlayerWW {
      */
     void setWish(String wish);
 
-    Location getDeathLocation();
+    Position getDeathPosition();
 
-    void setDeathLocation(Location location);
-
-    default Position getDeathPosition() {
-        return BukkitAdapter.position(this.getDeathLocation());
-    }
+    void setDeathPosition(Position position);
 
     List<? extends String> getDeathRoles();
 
@@ -392,15 +356,15 @@ public interface IPlayerWW {
 
     String getDeathRole();
 
-    ChatColor getColor(IPlayerWW playerWW);
+    TextColor getColor(IPlayerWW playerWW);
 
-    void setColor(IPlayerWW playerWW, ChatColor chatColor);
+    void setColor(IPlayerWW playerWW, TextColor textColor);
 
     boolean hasColor(IPlayerWW playerWW);
 
-    ChatColor getPastilleColor(IPlayerWW playerWW);
+    TextColor getPastilleColor(IPlayerWW playerWW);
 
-    void setPastilleColor(IPlayerWW playerWW, ChatColor chatColor);
+    void setPastilleColor(IPlayerWW playerWW, TextColor textColor);
 
     void removePastille(IPlayerWW playerWW);
 

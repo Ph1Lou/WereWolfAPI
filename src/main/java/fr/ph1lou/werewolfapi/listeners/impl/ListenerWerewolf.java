@@ -2,11 +2,10 @@ package fr.ph1lou.werewolfapi.listeners.impl;
 
 import fr.ph1lou.werewolfapi.enums.StateGame;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
-import fr.ph1lou.werewolfapi.utils.BukkitUtils;
-import org.bukkit.event.HandlerList;
-import org.bukkit.event.Listener;
+import fr.ph1lou.werewolfapi.platform.GameEvents;
+import fr.ph1lou.werewolfapi.platform.GameListener;
 
-public abstract class ListenerWerewolf implements Listener {
+public abstract class ListenerWerewolf implements GameListener {
 
     private final WereWolfAPI game;
 
@@ -36,12 +35,12 @@ public abstract class ListenerWerewolf implements Listener {
 
         if (isActive) {
             if (!this.register) {
-                BukkitUtils.registerListener(this);
+                GameEvents.register(this);
                 this.register = true;
             }
             this.wasTriggered = true;
         } else if (this.register) {
-            HandlerList.unregisterAll(this);
+            GameEvents.unregister(this);
             this.register = false;
             if (!this.game.isState(StateGame.GAME) && !this.game.isState(StateGame.END)) {
                 this.wasTriggered = false;

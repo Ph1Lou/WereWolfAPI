@@ -2,28 +2,15 @@ package fr.ph1lou.werewolfapi.events.game.day_cycle;
 
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsExtraInt;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 @StatisticsEvent(key = "werewolf.day")
-public class DayEvent extends Event {
+public class DayEvent extends GameEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final int number;
 
     public DayEvent(int number) {
         this.number = number;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsExtraInt

@@ -1,24 +1,11 @@
 package fr.ph1lou.werewolfapi.events.game.utils;
 
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
-public class WinConditionsCheckEvent extends Event {
+public class WinConditionsCheckEvent extends GameEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private boolean win = false;
     private String victoryTeam = "";
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
 
     public boolean isWin() {
         return win;

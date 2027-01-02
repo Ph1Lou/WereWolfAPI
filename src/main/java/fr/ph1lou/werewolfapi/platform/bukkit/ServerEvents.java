@@ -2,6 +2,7 @@ package fr.ph1lou.werewolfapi.platform.bukkit;
 
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.platform.GameBlock;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.Position;
 import fr.ph1lou.werewolfapi.platform.events.BlockExperienceEvent;
@@ -25,7 +26,7 @@ import fr.ph1lou.werewolfapi.platform.events.PlayerMovementEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerPlaceBlockEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerPortalCrossingEvent;
 import fr.ph1lou.werewolfapi.platform.events.PlayerTeleportationEvent;
-import fr.ph1lou.werewolfapi.utils.HandUtils;
+import fr.ph1lou.werewolfapi.versions.HandUtils;
 import org.bukkit.entity.Arrow;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
@@ -98,7 +99,7 @@ final class ServerEvents {
     }
 
     private static boolean isType(@Nullable ItemStack item, UniversalMaterial material) {
-        return item != null && item.getType() == material.getType();
+        return item != null && item.getType() == Materials.type(material);
     }
 
     private abstract static class Cancelling implements CancellableEvent {
@@ -215,7 +216,7 @@ final class ServerEvents {
         @Override
         public boolean isExactly(@NotNull UniversalMaterial material) {
             ItemStack item = this.event.getItem();
-            return material.getStack(item.getAmount()).equals(item);
+            return Materials.stack(material, item.getAmount()).equals(item);
         }
 
         @Override
@@ -437,8 +438,8 @@ final class ServerEvents {
         }
 
         @Override
-        public void addDrop(@NotNull ItemStack item) {
-            this.event.getDrops().add(item);
+        public void addDrop(@NotNull GameItem item) {
+            this.event.getDrops().add(BukkitAdapter.item(item));
         }
 
         @Override
@@ -448,7 +449,7 @@ final class ServerEvents {
                 ItemStack drop = drops.get(i);
                 if (isType(drop, from)) {
                     drops.remove(i);
-                    drops.add(to.getStack(drop.getAmount()));
+                    drops.add(Materials.stack(to, drop.getAmount()));
                 }
             }
         }
@@ -508,12 +509,12 @@ final class ServerEvents {
         @Override
         public @Nullable UniversalMaterial getResultType() {
             ItemStack result = this.event.getInventory().getResult();
-            return result == null ? null : UniversalMaterial.ofType(result.getType());
+            return result == null ? null : Materials.ofType(result.getType());
         }
 
         @Override
-        public void setResult(@Nullable ItemStack result) {
-            this.event.getInventory().setResult(result);
+        public void setResult(@Nullable GameItem result) {
+            this.event.getInventory().setResult(BukkitAdapter.item(result));
         }
     }
 

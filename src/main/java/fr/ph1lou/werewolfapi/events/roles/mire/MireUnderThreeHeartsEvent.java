@@ -3,30 +3,17 @@ package fr.ph1lou.werewolfapi.events.roles.mire;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 @StatisticsEvent(key = "werewolf.mire_under_three_hearts")
-public class MireUnderThreeHeartsEvent extends Event implements Cancellable {
+public class MireUnderThreeHeartsEvent extends GameEvent implements CancellableEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final IPlayerWW playerWW;
     private boolean cancelled = false;
 
     public MireUnderThreeHeartsEvent(IPlayerWW playerWW) {
         this.playerWW = playerWW;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsPlayer

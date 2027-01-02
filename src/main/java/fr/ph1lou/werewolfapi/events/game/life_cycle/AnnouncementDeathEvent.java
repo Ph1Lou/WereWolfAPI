@@ -2,17 +2,13 @@ package fr.ph1lou.werewolfapi.events.game.life_cycle;
 
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.player.utils.Formatter;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class AnnouncementDeathEvent extends Event implements Cancellable {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
+public class AnnouncementDeathEvent extends GameEvent implements CancellableEvent {
 
     private final IPlayerWW playerWW;
     private final IPlayerWW targetPlayer;
@@ -33,16 +29,6 @@ public class AnnouncementDeathEvent extends Event implements Cancellable {
         this.role = playerWW.getDeathRole();
         this.targetPlayer = targetPlayer;
         this.format = format;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     public String getPlayerName() {

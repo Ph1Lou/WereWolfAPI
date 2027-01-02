@@ -16,8 +16,9 @@ import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.role.interfaces.IDisplay;
 import fr.ph1lou.werewolfapi.role.interfaces.IRole;
 import fr.ph1lou.werewolfapi.role.interfaces.IRoleExtended;
-import org.bukkit.Bukkit;
-import org.bukkit.event.EventHandler;
+import fr.ph1lou.werewolfapi.platform.GameEvents;
+import fr.ph1lou.werewolfapi.platform.GameServer;
+import fr.ph1lou.werewolfapi.annotations.GameEventHandler;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,7 +70,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
     @Override
     public final void setTransformedToVillager(boolean villager) {
         this.transformedToVillager = villager;
-        Bukkit.getPluginManager().callEvent(new UpdateNameTagEvent(this.getPlayerWW()));
+        GameEvents.call(new UpdateNameTagEvent(this.getPlayerWW()));
     }
 
     @Override
@@ -80,7 +81,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
     @Override
     public final void setTransformedToNeutral(boolean neutral) {
         this.transformedToNeutral = neutral;
-        Bukkit.getPluginManager().callEvent(new UpdateNameTagEvent(this.getPlayerWW()));
+        GameEvents.call(new UpdateNameTagEvent(this.getPlayerWW()));
     }
 
     @Override
@@ -89,7 +90,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
         Role role = this.getClass().getAnnotation(Role.class);
 
         if (role == null) {
-            Bukkit.getLogger().severe(String.format("The class %s has not been annotated by the role annotation",
+            GameServer.getLogger().severe(String.format("The class %s has not been annotated by the role annotation",
                     this.getClass().getName()));
             return this.getClass().getName();
         }
@@ -152,7 +153,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
     @Override
     public final void setInfected(boolean infected) {
         this.infected = infected;
-        Bukkit.getPluginManager().callEvent(new UpdateNameTagEvent(this.getPlayerWW()));
+        GameEvents.call(new UpdateNameTagEvent(this.getPlayerWW()));
     }
 
     @Override
@@ -160,7 +161,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
         this.setInfected(true);
     }
 
-    @EventHandler
+    @GameEventHandler
     public final void onEndPlayerMessageInfected(EndPlayerMessageEvent event) {
 
         if (!this.playerWW.equals(event.getPlayerWW())) return;
@@ -211,7 +212,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
     @Override
     public final void setSolitary(boolean solitary) {
         this.solitary = solitary;
-        Bukkit.getPluginManager().callEvent(new UpdateNameTagEvent(this.getPlayerWW()));
+        GameEvents.call(new UpdateNameTagEvent(this.getPlayerWW()));
     }
 
     @Override
@@ -261,7 +262,7 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
         Role role = this.getClass().getAnnotation(Role.class);
 
         if (role == null) {
-            Bukkit.getLogger().severe(String.format("The class %s has not been annotated by the role annotation",
+            GameServer.getLogger().severe(String.format("The class %s has not been annotated by the role annotation",
                     this.getClass().getName()));
             return Aura.LIGHT;
         }
@@ -335,4 +336,4 @@ public abstract class RoleImpl implements IRole, IRoleExtended, Cloneable, IDisp
     public boolean isAbilityEnabled() {
         return this.abilityEnabled;
     }
-}
+}

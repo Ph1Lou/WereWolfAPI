@@ -5,10 +5,8 @@ import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsExtraInt;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsTargets;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.Set;
 
@@ -17,9 +15,8 @@ import java.util.Set;
  * Annulé, il n'apprend rien et peut recommencer tout de suite.
  */
 @StatisticsEvent(key = "werewolf.rival_analyse")
-public class RivalAnalyseEvent extends Event implements Cancellable {
+public class RivalAnalyseEvent extends GameEvent implements CancellableEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final IPlayerWW playerWW;
     private final Set<IPlayerWW> targets;
     private final int count;
@@ -29,16 +26,6 @@ public class RivalAnalyseEvent extends Event implements Cancellable {
         this.playerWW = playerWW;
         this.targets = targets;
         this.count = count;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsPlayer

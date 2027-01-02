@@ -6,7 +6,7 @@ import fr.ph1lou.werewolfapi.events.roles.SelectionEndEvent;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
-import org.bukkit.event.EventHandler;
+import fr.ph1lou.werewolfapi.annotations.GameEventHandler;
 
 public abstract class RoleWithLimitedSelectionDuration extends RoleImpl implements IPower {
 
@@ -16,7 +16,7 @@ public abstract class RoleWithLimitedSelectionDuration extends RoleImpl implemen
         super(game, playerWW);
     }
 
-    @EventHandler
+    @GameEventHandler
     public void onSelectionEnd(SelectionEndEvent event) {
 
         if (!hasPower()) return;

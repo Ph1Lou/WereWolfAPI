@@ -3,12 +3,13 @@ package fr.ph1lou.werewolfapi.platform.bukkit;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.platform.BlockGroup;
 import fr.ph1lou.werewolfapi.platform.GameBlock;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import fr.ph1lou.werewolfapi.platform.GameWorld;
 import fr.ph1lou.werewolfapi.platform.Position;
 import java.util.Collection;
+import java.util.stream.Collectors;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 final class BukkitGameBlock implements GameBlock {
@@ -30,7 +31,7 @@ final class BukkitGameBlock implements GameBlock {
 
     @Override
     public boolean is(@NotNull UniversalMaterial material) {
-        return this.block.getType() == material.getType();
+        return this.block.getType() == Materials.type(material);
     }
 
     @Override
@@ -39,8 +40,8 @@ final class BukkitGameBlock implements GameBlock {
     }
 
     @Override
-    public Collection<ItemStack> getDrops() {
-        return this.block.getDrops();
+    public Collection<GameItem> getDrops() {
+        return this.block.getDrops().stream().map(BukkitAdapter::item).collect(Collectors.toList());
     }
 
     @Override
@@ -48,23 +49,23 @@ final class BukkitGameBlock implements GameBlock {
         Material type = this.block.getType();
         switch (group) {
             case LOG:
-                return UniversalMaterial.isLog(type);
+                return Materials.isLog(type);
             case COAL_ORE:
-                return UniversalMaterial.isCoalOre(type);
+                return Materials.isCoalOre(type);
             case IRON_ORE:
-                return UniversalMaterial.isIronOre(type);
+                return Materials.isIronOre(type);
             case GOLD_ORE:
-                return UniversalMaterial.isGoldOre(type);
+                return Materials.isGoldOre(type);
             case DIAMOND_ORE:
-                return UniversalMaterial.isDiamondOre(type);
+                return Materials.isDiamondOre(type);
             case REDSTONE_ORE:
-                return UniversalMaterial.isRedstoneOre(type);
+                return Materials.isRedstoneOre(type);
             case EMERALD_ORE:
-                return UniversalMaterial.isEmeraldOre(type);
+                return Materials.isEmeraldOre(type);
             case LAPIS_ORE:
-                return UniversalMaterial.isLapisOre(type);
+                return Materials.isLapisOre(type);
             case WATER:
-                return UniversalMaterial.isWater(type);
+                return Materials.isWater(type);
             default:
                 throw new IllegalArgumentException("Unknown block group " + group);
         }
@@ -87,12 +88,12 @@ final class BukkitGameBlock implements GameBlock {
 
     @Override
     public void setType(@NotNull UniversalMaterial material) {
-        this.block.setType(material.getType());
+        this.block.setType(Materials.type(material));
     }
 
     @Override
     public void setType(@NotNull UniversalMaterial material, boolean physics) {
-        this.block.setType(material.getType(), physics);
+        this.block.setType(Materials.type(material), physics);
     }
 
     @Override

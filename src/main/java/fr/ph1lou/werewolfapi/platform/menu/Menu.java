@@ -1,15 +1,18 @@
 package fr.ph1lou.werewolfapi.platform.menu;
 
 import fr.minuskube.inv.ClickableItem;
+import fr.minuskube.inv.InventoryManager;
 import fr.minuskube.inv.SmartInventory;
 import fr.minuskube.inv.content.InventoryContents;
 import fr.minuskube.inv.content.InventoryProvider;
-import fr.ph1lou.werewolfapi.platform.GameServer;
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
+import fr.ph1lou.werewolfapi.addons.IAddonGuard;
 import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitServer;
 import fr.ph1lou.werewolfapi.versions.VersionUtils;
+import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -32,6 +35,22 @@ public final class Menu {
 
     private Menu(SmartInventory inventory) {
         this.inventory = inventory;
+    }
+
+    private static InventoryManager getManager() {
+        InventoryManager manager = Bukkit.getServer().getServicesManager().load(InventoryManager.class);
+        if (manager == null) {
+            throw new IllegalStateException("WereWolfPlugin not loaded");
+        }
+        return manager;
+    }
+
+    /**
+     * Exécute le code d'un menu, en contenant ses erreurs s'il vient d'un addon.
+     */
+    static void guard(Class<?> owner, String name, Runnable action) {
+        IAddonGuard addonGuard = BukkitServer.getAddonGuard();
+        (addonGuard == null ? action : addonGuard.guard(owner, name, action)).run();
     }
 
     public static Builder builder(@NotNull String id, @NotNull MenuProvider provider) {
@@ -77,7 +96,7 @@ public final class Menu {
         public Menu build() {
             return new Menu(SmartInventory.builder()
                     .id(this.id)
-                    .manager(GameServer.getWereWolfAPI().getInvManager())
+                    .manager(getManager())
                     .provider(new ProviderAdapter(this.provider))
                     .size(this.rows, COLUMNS)
                     .title(VersionUtils.getVersionUtils().limitInventoryTitle(this.title))
@@ -96,12 +115,12 @@ public final class Menu {
 
         @Override
         public void init(Player player, InventoryContents contents) {
-            this.provider.init(BukkitAdapter.player(player), new ContentsAdapter(contents));
+            guard(this.provider.getClass(), "init", () -> this.provider.init(BukkitAdapter.player(player), new ContentsAdapter(contents)));
         }
 
         @Override
         public void update(Player player, InventoryContents contents) {
-            this.provider.update(BukkitAdapter.player(player), new ContentsAdapter(contents));
+            guard(this.provider.getClass(), "update", () -> this.provider.update(BukkitAdapter.player(player), new ContentsAdapter(contents)));
         }
     }
 
@@ -115,7 +134,7 @@ public final class Menu {
 
         @Nullable
         private static ClickableItem adapt(@Nullable MenuItem item) {
-            return item == null ? null : ClickableItem.of(item.getItem(), event -> item.click(new MenuClick(event)));
+            return item == null ? null : ClickableItem.of(BukkitAdapter.item(item.getItem()), event -> item.click(new MenuClick(event)));
         }
 
         @Override
@@ -124,8 +143,8 @@ public final class Menu {
         }
 
         @Override
-        public @Nullable ItemStack getItem(int row, int column) {
-            return this.contents.get(row, column).map(ClickableItem::getItem).orElse(null);
+        public @Nullable GameItem getItem(int row, int column) {
+            return this.contents.get(row, column).map(item -> BukkitAdapter.item(item.getItem())).orElse(null);
         }
 
         @Override

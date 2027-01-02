@@ -1,11 +1,9 @@
 package fr.ph1lou.werewolfapi.events.random_events;
 
+import fr.ph1lou.werewolfapi.platform.Position;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
-import org.bukkit.Location;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 /**
  * Le Gri-gri d'immunité apparaît dans le coffre d'un bureau de vote.
@@ -13,31 +11,20 @@ import org.jetbrains.annotations.NotNull;
  * Annulé, il n'apparaît pas.
  */
 @StatisticsEvent(key = "werewolf.gri_gri_appear")
-public class GriGriAppearEvent extends Event implements Cancellable {
+public class GriGriAppearEvent extends GameEvent implements CancellableEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
-    private final Location location;
+    private final Position position;
     private boolean cancel = false;
 
-    public GriGriAppearEvent(Location location) {
-        this.location = location;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
+    public GriGriAppearEvent(Position position) {
+        this.position = position;
     }
 
     /**
      * @return la position du coffre
      */
-    public Location getLocation() {
-        return location;
+    public Position getPosition() {
+        return position;
     }
 
     @Override

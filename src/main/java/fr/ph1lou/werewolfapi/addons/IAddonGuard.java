@@ -1,15 +1,14 @@
 package fr.ph1lou.werewolfapi.addons;
 
-import fr.ph1lou.werewolfapi.utils.BukkitUtils;
-import org.bukkit.event.Listener;
-import org.bukkit.plugin.EventExecutor;
+import fr.ph1lou.werewolfapi.platform.GameListener;
+import fr.ph1lou.werewolfapi.platform.HandlerExecutor;
 import org.jetbrains.annotations.NotNull;
 
 import java.lang.reflect.Method;
 
 /**
- * Attribue et contient les erreurs des addons. WereWolfPlugin fournit ce service à {@link BukkitUtils} ;
- * un addon n'a pas à s'en servir.
+ * Attribue et contient les erreurs des addons. WereWolfPlugin fournit ce service à l'API ; un addon n'a pas à s'en
+ * servir.
  */
 public interface IAddonGuard {
 
@@ -19,13 +18,15 @@ public interface IAddonGuard {
     boolean isAddon(Class<?> clazz);
 
     /**
-     * Enveloppe une méthode {@code @EventHandler} ou {@code @GameEventHandler} d'un addon. Le paramètre de la méthode
-     * n'est pas toujours un événement Bukkit : ce peut être une vue de {@code platform.events}.
+     * Enveloppe une méthode {@code @GameEventHandler}. Celle du plugin est rendue telle quelle.
      */
-    EventExecutor guard(@NotNull Listener listener, @NotNull Method handler, @NotNull EventExecutor executor);
+    HandlerExecutor guard(@NotNull GameListener listener, @NotNull Method handler, @NotNull HandlerExecutor executor);
 
     /**
-     * Enveloppe une tâche planifiée avec {@link BukkitUtils}. Une tâche du plugin est rendue telle quelle.
+     * Enveloppe une action (tâche, menu…). Celle du plugin est rendue telle quelle.
+     *
+     * @param owner classe responsable de l'action
+     * @param name  ce qui est appelé, pour les messages
      */
-    Runnable guard(@NotNull Runnable task);
+    Runnable guard(@NotNull Class<?> owner, @NotNull String name, @NotNull Runnable action);
 }

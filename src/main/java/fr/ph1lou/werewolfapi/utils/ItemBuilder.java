@@ -4,13 +4,14 @@ import fr.ph1lou.werewolfapi.enums.BannerColor;
 import fr.ph1lou.werewolfapi.enums.BannerPattern;
 import fr.ph1lou.werewolfapi.enums.UniversalEnchantment;
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
+import fr.ph1lou.werewolfapi.platform.GameItem;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
+import fr.ph1lou.werewolfapi.platform.bukkit.Effects;
+import fr.ph1lou.werewolfapi.platform.bukkit.Materials;
 import fr.ph1lou.werewolfapi.versions.VersionUtils;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
-import org.bukkit.DyeColor;
-import org.bukkit.Material;
-import org.bukkit.OfflinePlayer;
 import org.bukkit.block.banner.Pattern;
 import org.bukkit.block.banner.PatternType;
 import org.bukkit.enchantments.Enchantment;
@@ -33,43 +34,43 @@ public class ItemBuilder {
 
     private final ItemStack stack;
 
-    public ItemBuilder(Material mat) {
-        stack = new ItemStack(mat);
-    }
-
     /**
      * Seul le type compte : avant la 1.13, utiliser {@code new ItemBuilder(material.getStack())} pour garder la variante
      * (couleur d'une laine, d'un colorant…).
      */
     public ItemBuilder(UniversalMaterial material) {
-        this(material.getType());
+        stack = new ItemStack(Materials.type(material));
     }
 
-    public ItemBuilder(ItemStack itemStack) {
-        stack = itemStack;
+    public ItemBuilder(GameItem item) {
+        stack = BukkitAdapter.item(item);
     }
 
-    public ItemMeta getItemMeta() {
+    private ItemMeta getItemMeta() {
         return stack.getItemMeta();
     }
 
-    public ItemBuilder setItemMeta(ItemMeta meta) {
+    private void setItemMeta(ItemMeta meta) {
         stack.setItemMeta(meta);
-        return this;
     }
 
-    public ItemBuilder setColor(Color color) {
+    /**
+     * Teint une armure en cuir.
+     *
+     * @param rgb par exemple 0xFF0000 pour du rouge
+     */
+    public ItemBuilder setColor(int rgb) {
         LeatherArmorMeta meta = (LeatherArmorMeta) stack.getItemMeta();
         assert meta != null;
-        meta.setColor(color);
+        meta.setColor(Color.fromRGB(rgb));
         setItemMeta(meta);
         return this;
     }
 
     public ItemBuilder setGlow(boolean glow) {
         if (glow) {
-            addEnchant(Enchantment.KNOCKBACK, 1);
-            addItemFlag(ItemFlag.HIDE_ENCHANTS);
+            addEnchant(UniversalEnchantment.KNOCKBACK, 1);
+            hideEnchantments();
         } else {
             ItemMeta meta = getItemMeta();
             for (Enchantment enchantment : new ArrayList<>(meta.getEnchants().keySet())) {
@@ -89,17 +90,13 @@ public class ItemBuilder {
     }
 
 
-    public ItemBuilder addPattern(Pattern pattern) {
-        BannerMeta meta = (BannerMeta) stack.getItemMeta();
-        assert meta != null;
-        meta.addPattern(pattern);
-        setItemMeta(meta);
-        return this;
-    }
-
     public ItemBuilder addPattern(BannerColor color, BannerPattern pattern) {
         PatternType type = Objects.requireNonNull(VersionedField.resolve(PatternType.class, pattern.name()));
-        return this.addPattern(new Pattern(DyeColor.valueOf(color.name()), type));
+        BannerMeta meta = (BannerMeta) stack.getItemMeta();
+        assert meta != null;
+        meta.addPattern(new Pattern(BukkitAdapter.dye(color), type));
+        setItemMeta(meta);
+        return this;
     }
 
     public ItemBuilder setAmount(int amount) {
@@ -107,19 +104,15 @@ public class ItemBuilder {
         return this;
     }
 
-    public ItemBuilder setHead(String owner, OfflinePlayer offlinePlayer) {
-        SkullMeta meta = (SkullMeta) stack.getItemMeta();
-        assert meta != null;
-        VersionUtils.getVersionUtils().setSkullOwner(meta, offlinePlayer, owner);
-        setItemMeta(meta);
-        return this;
-    }
-
     /**
      * @param uuid l'UUID Mojang du joueur, pour obtenir sa peau
      */
     public ItemBuilder setHead(String owner, UUID uuid) {
-        return this.setHead(owner, Bukkit.getOfflinePlayer(uuid));
+        SkullMeta meta = (SkullMeta) stack.getItemMeta();
+        assert meta != null;
+        VersionUtils.getVersionUtils().setSkullOwner(meta, Bukkit.getOfflinePlayer(uuid), owner);
+        setItemMeta(meta);
+        return this;
     }
 
     public ItemBuilder setDisplayName(String displayname) {
@@ -148,7 +141,8 @@ public class ItemBuilder {
         return this;
     }
 
-    public ItemBuilder addEnchant(Enchantment enchantment, int level) {
+    public ItemBuilder addEnchant(UniversalEnchantment universalEnchantment, int level) {
+        Enchantment enchantment = Effects.type(universalEnchantment);
         ItemMeta meta = getItemMeta();
         if (meta instanceof EnchantmentStorageMeta) {
             ((EnchantmentStorageMeta) meta).addStoredEnchant(enchantment, level, true);
@@ -157,18 +151,19 @@ public class ItemBuilder {
         return this;
     }
 
-    public ItemBuilder addEnchant(UniversalEnchantment enchantment, int level) {
-        return this.addEnchant(enchantment.getEnchantment(), level);
+    public ItemBuilder removeEnchant(UniversalEnchantment enchantment) {
+        stack.removeEnchantment(Effects.type(enchantment));
+        return this;
     }
 
-    public ItemBuilder addItemFlag(ItemFlag flag) {
+    public ItemBuilder hideEnchantments() {
         ItemMeta meta = getItemMeta();
-        meta.addItemFlags(flag);
+        meta.addItemFlags(ItemFlag.HIDE_ENCHANTS);
         setItemMeta(meta);
         return this;
     }
 
-    public ItemStack build() {
-        return stack;
+    public GameItem build() {
+        return BukkitAdapter.item(stack);
     }
 }

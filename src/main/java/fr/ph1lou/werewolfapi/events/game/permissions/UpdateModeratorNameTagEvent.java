@@ -1,42 +1,29 @@
 package fr.ph1lou.werewolfapi.events.game.permissions;
 
-import org.bukkit.ChatColor;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.enums.TextColor;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.UUID;
 
-public class UpdateModeratorNameTagEvent extends Event {
+public class UpdateModeratorNameTagEvent extends GameEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final UUID playerUUID;
-    private ChatColor prefix = ChatColor.WHITE;
+    private TextColor prefix = TextColor.WHITE;
     private String suffix = "";
 
     public UpdateModeratorNameTagEvent(UUID playerUUID) {
         this.playerUUID = playerUUID;
     }
 
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
-
     public UUID getPlayerUUID() {
         return playerUUID;
     }
 
-    public ChatColor getPrefix() {
+    public TextColor getPrefix() {
         return prefix;
     }
 
-    public void setPrefix(ChatColor prefix) {
+    public void setPrefix(TextColor prefix) {
         this.prefix = prefix;
     }
 
@@ -47,7 +34,6 @@ public class UpdateModeratorNameTagEvent extends Event {
     public void setSuffix(String suffix) {
         this.suffix = suffix;
     }
-
 
 }
 

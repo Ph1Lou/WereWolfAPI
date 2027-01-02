@@ -2,7 +2,7 @@ package fr.ph1lou.werewolfapi.lovers.impl;
 
 import fr.ph1lou.werewolfapi.annotations.Lover;
 import fr.ph1lou.werewolfapi.lovers.ILoverBase;
-import org.bukkit.Bukkit;
+import fr.ph1lou.werewolfapi.platform.GameServer;
 
 public class LoverBaseImpl implements ILoverBase {
     @Override
@@ -16,7 +16,7 @@ public class LoverBaseImpl implements ILoverBase {
         Lover lover = this.getClass().getAnnotation(Lover.class);
 
         if (lover == null) {
-            Bukkit.getLogger().severe(String.format("The class %s has not been annotated by the lover annotation",
+            GameServer.getLogger().severe(String.format("The class %s has not been annotated by the lover annotation",
                     this.getClass().getName()));
             return this.getClass().getName();
         }
@@ -28,7 +28,7 @@ public class LoverBaseImpl implements ILoverBase {
         Lover lover = this.getClass().getAnnotation(Lover.class);
 
         if (lover == null) {
-            Bukkit.getLogger().severe(String.format("The class %s has not been annotated by the lover annotation",
+            GameServer.getLogger().severe(String.format("The class %s has not been annotated by the lover annotation",
                     this.getClass().getName()));
             return this.getClass().getName();
         }

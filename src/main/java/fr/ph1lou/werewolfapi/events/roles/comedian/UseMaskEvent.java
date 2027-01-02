@@ -6,18 +6,14 @@ import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsExtraInfo;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
-
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 @StatisticsEvent(key = "werewolf.mask")
 @TellableStoryEvent(roleKey = RoleBase.COMEDIAN, key = "werewolf.tellable_story.use_mask")
-public class UseMaskEvent extends Event implements Cancellable {
+public class UseMaskEvent extends GameEvent implements CancellableEvent {
 
     private static final String[] masks = {"werewolf.mask_strength", "werewolf.mask_speed", "werewolf.mask_resistance"};
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final IPlayerWW playerWW;
     private final int mask;
     private boolean cancel = false;
@@ -25,16 +21,6 @@ public class UseMaskEvent extends Event implements Cancellable {
     public UseMaskEvent(IPlayerWW playerWW, int mask) {
         this.playerWW = playerWW;
         this.mask = mask;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsPlayer

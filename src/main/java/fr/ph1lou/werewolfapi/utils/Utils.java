@@ -6,85 +6,42 @@ import fr.ph1lou.werewolfapi.game.WereWolfAPI;
 import fr.ph1lou.werewolfapi.platform.ChatMessage;
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.Position;
-import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import net.md_5.bungee.api.chat.TextComponent;
-import org.bukkit.Bukkit;
-import org.bukkit.Effect;
-import org.bukkit.Location;
-import org.bukkit.World;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.util.Vector;
 
-import java.util.Arrays;
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 
 public class Utils {
 
-    public static int midDistance(Player player) {
-
-        World world = player.getWorld();
-        Location location = player.getLocation();
-        location.setY(world.getSpawnLocation().getY());
-        int distance = 0;
-
-        try {
-            distance = (int) location.distance(world.getSpawnLocation());
-        } catch (Exception ignored) {
-        }
-
-
-        return distance / 300 * 300;
+    public static int midDistance(OnlinePlayer player) {
+        Position position = player.getPosition();
+        Position spawn = player.getWorld().getSpawn();
+        return (int) position.withY(spawn.getY()).distance(spawn) / 300 * 300;
     }
 
     /**
-     * return the arrow to reach the target location
-     *
-     * @param player current player
-     * @param target target location
-     * @return String
+     * @return la distance horizontale jusqu'à la cible (0 dans un autre monde) et la flèche qui la montre
      */
-
-    public static String updateArrow(Player player, Location target) {
-
-        Location location = player.getLocation();
-        location.setY(target.getY());
-
-        int distance = 0;
-        try {
-            distance = (int) Math.round(target.distance(location));
-        } catch (Exception ignored) {
-        }
-
-
+    public static String updateArrow(OnlinePlayer player, Position target) {
+        Position position = player.getPosition().withY(target.getY());
+        int distance = position.getWorld() != null && position.isSameWorld(target) ? (int) Math.round(target.distance(position)) : 0;
         return distance + " §l" + getArrow(player, target);
     }
 
-    public static int midDistance(OnlinePlayer player) {
-        return midDistance(BukkitAdapter.player(player));
-    }
-
-    public static String updateArrow(OnlinePlayer player, Position target) {
-        return updateArrow(BukkitAdapter.player(player), BukkitAdapter.location(target));
-    }
-
     public static String getArrow(OnlinePlayer player, Position target) {
-        return getArrow(BukkitAdapter.player(player), BukkitAdapter.location(target));
-    }
-
-    public static String getArrow(Player player, Location target) {
-
-        Vector dirToMiddle = target.toVector().subtract(player.getEyeLocation().toVector()).normalize();
-
-        Vector playerDirection = player.getEyeLocation().getDirection();
-        double angle = dirToMiddle.angle(playerDirection);
-        double det = dirToMiddle.getX() * playerDirection.getZ() - dirToMiddle.getZ() * playerDirection.getX();
-
-        angle = angle * Math.signum(det);
-
+        // Mêmes calculs qu'avec les vecteurs du serveur : l'angle entre le regard et la direction de la cible.
+        Position eye = player.getEyePosition();
+        double yaw = Math.toRadians(eye.getYaw());
+        double pitch = Math.toRadians(eye.getPitch());
+        double lookX = -Math.cos(pitch) * Math.sin(yaw);
+        double lookY = -Math.sin(pitch);
+        double lookZ = Math.cos(pitch) * Math.cos(yaw);
+        double x = target.getX() - eye.getX();
+        double y = target.getY() - eye.getY();
+        double z = target.getZ() - eye.getZ();
+        double length = Math.sqrt(x * x + y * y + z * z);
+        double cos = (x * lookX + y * lookY + z * lookZ) / length;
+        double angle = Math.acos(Math.max(-1, Math.min(1, cos))) * Math.signum(x * lookZ - z * lookX);
         if (angle > -Math.PI / 8 && angle < Math.PI / 8) {
             return "↑";
         }
@@ -142,18 +99,8 @@ public class Utils {
      * Retourne le nombre de pomme d'or du joueur
      */
     public static int countGoldenApple(IPlayerWW playerWW) {
-        Player player = Bukkit.getPlayer(playerWW.getUUID());
-
-        if (player == null) {
-            return 0;
-        }
-
-        return Arrays.stream(player.getInventory()
-                        .getContents())
-                .filter(Objects::nonNull)
-                .filter(itemStack -> itemStack.getType() == UniversalMaterial.GOLDEN_APPLE.getType())
-                .mapToInt(ItemStack::getAmount)
-                .sum();
+        OnlinePlayer player = playerWW.getOnlinePlayer();
+        return player == null ? 0 : player.countItems(UniversalMaterial.GOLDEN_APPLE);
     }
 
 
@@ -178,17 +125,9 @@ public class Utils {
         return players.get((int) Math.floor(wereWolfAPI.getRandom().nextFloat() * players.size()));
     }
 
-    public static boolean compareDistance(WereWolfAPI wereWolfAPI, Location location1, Location location2, String distance) {
-        return location1.getWorld() == location2.getWorld() &&
-                location1.distance(location2) < wereWolfAPI.getConfig().getValue(distance);
-    }
-
-    /**
-     * @deprecated utiliser {@link #getDiscordMessage(WereWolfAPI)}
-     */
-    @Deprecated
-    public static TextComponent getDiscord(WereWolfAPI api) {
-        return BukkitAdapter.component(getDiscordMessage(api));
+    public static boolean compareDistance(WereWolfAPI wereWolfAPI, Position position1, Position position2, String distance) {
+        return position1.isSameWorld(position2) &&
+                position1.distance(position2) < wereWolfAPI.getConfig().getValue(distance);
     }
 
     public static ChatMessage getDiscordMessage(WereWolfAPI api) {
@@ -204,25 +143,10 @@ public class Utils {
     }
 
     public static void sendParticleArrow(Position initial, OnlinePlayer player, double angle, int length) {
-        sendParticleArrow(BukkitAdapter.location(initial), BukkitAdapter.player(player), angle, length);
-    }
-
-    public static double getAngle(Location player, Location target) {
-        double diffX = target.getX() - player.getX();
-        double diffZ = target.getZ() - player.getZ();
-        return Math.atan2(diffZ, diffX);
-    }
-
-    public static void sendParticleArrow(Location initial, Player player, double angle, int length) {
-
         double baseX = Math.cos(angle);
         double baseZ = Math.sin(angle);
-
         for (int i = 0; i < length; i++) {
-            Location effectLoc = new Location(initial.getWorld(),
-                    initial.getX() + i * baseX, initial.getY()
-                    , initial.getZ() + i * baseZ);
-            player.playEffect(effectLoc, Effect.MOBSPAWNER_FLAMES, null);
+            player.showFlames(initial.add(i * baseX, 0, i * baseZ));
         }
     }
 }

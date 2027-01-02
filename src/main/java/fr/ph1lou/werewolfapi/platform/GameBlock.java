@@ -2,7 +2,6 @@ package fr.ph1lou.werewolfapi.platform;
 
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import java.util.Collection;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 /**
@@ -24,7 +23,7 @@ public interface GameBlock {
     /**
      * @return ce que donnerait le bloc en le cassant à la main
      */
-    Collection<ItemStack> getDrops();
+    Collection<GameItem> getDrops();
 
     /**
      * Compare seulement le type : avant la 1.13, les variantes d'un même type (couleur, essence) sont égales.

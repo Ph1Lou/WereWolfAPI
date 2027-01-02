@@ -2,16 +2,13 @@ package fr.ph1lou.werewolfapi.events.werewolf;
 
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.player.utils.Formatter;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class WereWolfChatPrefixEvent extends Event {
+public class WereWolfChatPrefixEvent extends GameEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final IPlayerWW playerWW;
     private final IPlayerWW requester;
     private final List<Formatter> formatters = new ArrayList<>();
@@ -20,16 +17,6 @@ public class WereWolfChatPrefixEvent extends Event {
     public WereWolfChatPrefixEvent(IPlayerWW playerWW, IPlayerWW requester) {
         this.playerWW = playerWW;
         this.requester = requester;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     public IPlayerWW getPlayerWW() {

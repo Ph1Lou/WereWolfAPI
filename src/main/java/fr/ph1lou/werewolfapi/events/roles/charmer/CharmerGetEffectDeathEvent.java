@@ -5,18 +5,14 @@ import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsTargets;
 import fr.ph1lou.werewolfapi.lovers.ILover;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.util.HashSet;
 import java.util.Set;
 
 @StatisticsEvent(key = "werewolf.charmer_get_effect")
-public class CharmerGetEffectDeathEvent extends Event implements Cancellable {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
+public class CharmerGetEffectDeathEvent extends GameEvent implements CancellableEvent {
 
     private final IPlayerWW playerWW;
 
@@ -27,16 +23,6 @@ public class CharmerGetEffectDeathEvent extends Event implements Cancellable {
     public CharmerGetEffectDeathEvent(IPlayerWW playerWW, ILover lover) {
         this.playerWW = playerWW;
         this.lover = lover;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsPlayer

@@ -1,7 +1,7 @@
 package fr.ph1lou.werewolfapi.platform.events;
 
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -24,5 +24,5 @@ public interface CraftPreviewEvent {
     /**
      * @param result le résultat proposé, null pour empêcher le craft
      */
-    void setResult(@Nullable ItemStack result);
+    void setResult(@Nullable GameItem result);
 }

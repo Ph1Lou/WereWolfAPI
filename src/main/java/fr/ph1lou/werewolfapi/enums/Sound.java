@@ -2,13 +2,8 @@ package fr.ph1lou.werewolfapi.enums;
 
 import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.Position;
-import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
+import fr.ph1lou.werewolfapi.platform.bukkit.Sounds;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import fr.ph1lou.werewolfapi.utils.VersionedField;
-import org.bukkit.Bukkit;
-import org.bukkit.Location;
-import org.bukkit.entity.Player;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -278,9 +273,6 @@ public enum Sound {
 
 
     private final String[] names;
-    private boolean loaded = false;
-    @Nullable
-    private org.bukkit.Sound cachedSound = null;
 
     /**
      * @param sound8      nom en 1.8
@@ -302,61 +294,32 @@ public enum Sound {
         this(null, null, sound13);
     }
 
-    public void play(Player player) {
-
-        this.play(player, 0.25f, 1f);
-    }
-
-
+    /**
+     * Rien n'est joué si ce son n'a aucun équivalent sur cette version.
+     */
     public void play(OnlinePlayer player) {
-        this.play(BukkitAdapter.player(player));
+        this.play(player, player.getPosition(), 0.25f, 1f);
     }
 
-    public void play(IPlayerWW playerWW) {
-        this.play(playerWW, playerWW.getLocation());
+    public void play(OnlinePlayer player, float volume, float pitch) {
+        this.play(player, player.getPosition(), volume, pitch);
     }
 
-    public void play(IPlayerWW playerWW, Location location) {
-
-        Player player = Bukkit.getPlayer(playerWW.getUUID());
-
-        if (player == null) return;
-
-        this.play(location, player, 0.25f, 1f);
-    }
-
-    public void play(IPlayerWW playerWW, Position position) {
-        this.play(playerWW, BukkitAdapter.location(position));
-    }
-
-    public void play(Location location, Player player, float volume, float pitch) {
-
-        org.bukkit.Sound sound = this.getSound();
-
-        if (sound != null) {
-            player.playSound(location, sound, volume, pitch);
-        }
-    }
-
-    public void play(Player player, float volume, float pitch) {
-
-        this.play(player.getLocation(), player, volume, pitch);
+    public void play(OnlinePlayer player, Position position, float volume, float pitch) {
+        Sounds.play(this.names, player, position, volume, pitch);
     }
 
     /**
-     * @return le son Bukkit, ou null s'il n'a aucun équivalent sur cette version (rien n'est alors joué)
+     * Sans effet si le joueur est déconnecté.
      */
-    @Nullable
-    private org.bukkit.Sound getSound() {
-        if (!this.loaded) {
-            this.cachedSound = VersionedField.resolve(org.bukkit.Sound.class, this.names);
-            if (this.cachedSound == null) {
-                // Son propre aux versions récentes : même repli qu'avant.
-                this.cachedSound = VersionedField.resolve(org.bukkit.Sound.class,
-                        "ENTITY_IRON_GOLEM_DEATH", "ENTITY_IRONGOLEM_DEATH", "IRONGOLEM_DEATH");
-            }
-            this.loaded = true;
+    public void play(IPlayerWW playerWW) {
+        this.play(playerWW, playerWW.getPosition());
+    }
+
+    public void play(IPlayerWW playerWW, Position position) {
+        OnlinePlayer player = playerWW.getOnlinePlayer();
+        if (player != null) {
+            this.play(player, position, 0.25f, 1f);
         }
-        return this.cachedSound;
     }
 }

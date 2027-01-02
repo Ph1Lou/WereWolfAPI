@@ -29,4 +29,5 @@ jobs:
     with:
       accepter-eula: true # https://aka.ms/MinecraftEULA
       api-ref: ${{ github.sha }}
+      plugin-ref: nuit/abstraction # à retirer une fois la PR de WereWolfPlugin fusionnée
       tests-officiels: true

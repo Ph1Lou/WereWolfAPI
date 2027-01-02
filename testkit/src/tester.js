@@ -1,6 +1,6 @@
 import { join } from 'node:path';
-import { lirePlugin } from './jar.js';
-import { analyser, estActive, resumer } from './journal.js';
+import { lireAddon, lirePlugin } from './jar.js';
+import { addonCharge, analyser, estActive, resumer } from './journal.js';
 import { Bot } from './bots.js';
 import { executerTests } from './roles.js';
 import { Serveur, portLibre, preparer } from './serveur.js';
@@ -15,7 +15,7 @@ export async function tester({
   version, plugin, addons = [], kit, tests = [], part, commande, dossier, joueurs = 3,
   delaiDemarrage = 300_000, observation = 10_000, ignorer = [], dire = () => {}
 }) {
-  const plugins = [plugin, ...addons, ...(tests.length ? [kit] : [])].map(lirePlugin);
+  const plugins = [lirePlugin(plugin), ...addons.map(lireAddon), ...(tests.length ? [lirePlugin(kit)] : [])];
   const port = await portLibre();
   await preparer(dossier, { plugins, tests, port });
   const serveur = new Serveur(dossier, commande({ port }));
@@ -31,7 +31,7 @@ export async function tester({
     await etape('Le serveur démarre', () => serveur.demarrer(delaiDemarrage));
     for (const p of plugins) {
       await etape(`${p.nom} s'active`, () => {
-        if (!estActive(serveur.lignes, p.nom)) throw new Error('absent des plugins activés');
+        if (p.addon ? !addonCharge(serveur.lignes, p.nom) : !estActive(serveur.lignes, p.nom)) throw new Error('absent des plugins activés');
       });
     }
     await etape(`${joueurs} joueurs rejoignent`, async () => {

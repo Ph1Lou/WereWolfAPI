@@ -4,7 +4,7 @@ import fr.ph1lou.werewolfapi.platform.OnlinePlayer;
 import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.inventory.InventoryClickEvent;
-import org.bukkit.inventory.ItemStack;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 
 /**
  * Clic d'un joueur sur une case d'un menu.
@@ -33,14 +33,14 @@ public final class MenuClick {
         return this.event.isShiftClick();
     }
 
-    public ItemStack getCurrentItem() {
-        return this.event.getCurrentItem();
+    public GameItem getCurrentItem() {
+        return BukkitAdapter.item(this.event.getCurrentItem());
     }
 
     /**
      * Change l'item affiché dans la case cliquée, jusqu'à la prochaine mise à jour du menu.
      */
-    public void setCurrentItem(ItemStack item) {
-        this.event.setCurrentItem(item);
+    public void setCurrentItem(GameItem item) {
+        this.event.setCurrentItem(BukkitAdapter.item(item));
     }
 }

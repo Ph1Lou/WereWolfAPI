@@ -1,21 +1,6 @@
 package fr.ph1lou.werewolfapi.events.elections;
 
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
-public class MayorElectionVoteBeginEvent extends Event {
-
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
-    }
-
+public class MayorElectionVoteBeginEvent extends GameEvent {
 }

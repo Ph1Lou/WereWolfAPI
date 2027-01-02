@@ -1,13 +1,13 @@
 package fr.ph1lou.werewolfapi.buildings;
 
-import org.bukkit.Location;
-import org.bukkit.World;
+import fr.ph1lou.werewolfapi.platform.GameWorld;
+import fr.ph1lou.werewolfapi.platform.Position;
 
 public interface IBuilding {
 
     BuildingType getType();
 
-    World getWorld();
+    GameWorld getWorld();
 
     int getBaseX();
 
@@ -15,5 +15,5 @@ public interface IBuilding {
 
     int getBaseZ();
 
-    Location getBannerLocation();
+    Position getBannerPosition();
 }

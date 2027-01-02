@@ -2,7 +2,7 @@ package fr.ph1lou.werewolfapi.versions;
 
 import fr.ph1lou.werewolfapi.enums.UniversalMaterial;
 import fr.ph1lou.werewolfapi.enums.UniversalParticle;
-import fr.ph1lou.werewolfapi.utils.BukkitUtils;
+import fr.ph1lou.werewolfapi.platform.bukkit.Materials;
 import net.md_5.bungee.api.chat.BaseComponent;
 import net.md_5.bungee.api.chat.ClickEvent;
 import net.md_5.bungee.api.chat.HoverEvent;
@@ -39,7 +39,7 @@ public abstract class VersionUtils {
 
     public static VersionUtils getVersionUtils() {
         if (versionUtils == null) {
-            int version = BukkitUtils.loadServerVersion();
+            int version = ServerVersion.get();
             if (version == 8) {
                 versionUtils = new VersionUtils_1_8();
             } else if (version == 9) {
@@ -236,7 +236,7 @@ public abstract class VersionUtils {
         // Avant la 1.13, BANNER est l'item et STANDING_BANNER le bloc.
         Material banner = Material.getMaterial("STANDING_BANNER");
         if (banner == null) {
-            banner = UniversalMaterial.WHITE_BANNER.getType();
+            banner = Materials.type(UniversalMaterial.WHITE_BANNER);
         }
         if (banner != null) {
             // applyPhysics=true pour forcer la création de la tile-entity Banner (notamment 1.8).

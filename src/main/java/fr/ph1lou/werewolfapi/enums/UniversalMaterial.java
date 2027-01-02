@@ -1,10 +1,9 @@
 package fr.ph1lou.werewolfapi.enums;
 
-import fr.ph1lou.werewolfapi.utils.BukkitUtils;
-import org.bukkit.Material;
-import org.bukkit.block.Block;
-import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.Nullable;
+import fr.ph1lou.werewolfapi.platform.GameItem;
+import fr.ph1lou.werewolfapi.platform.bukkit.BukkitAdapter;
+import fr.ph1lou.werewolfapi.platform.bukkit.Materials;
+import fr.ph1lou.werewolfapi.versions.ServerVersion;
 
 @SuppressWarnings({"unused"})
 public enum UniversalMaterial {
@@ -226,15 +225,12 @@ public enum UniversalMaterial {
     private final String name13;
     private final short id8;
     private final String name14;
-    private boolean loaded;
-    private Material material;
 
     UniversalMaterial(String name8, String name13, short id8) {
         this.name8 = name8;
         this.name13 = name13;
         this.name14 = name13;
         this.id8 = id8;
-        loaded = false;
     }
 
     UniversalMaterial(String name8, String name13) {
@@ -242,7 +238,6 @@ public enum UniversalMaterial {
         this.name13 = name13;
         this.name14 = name13;
         id8 = 0;
-        loaded = false;
     }
 
     UniversalMaterial(String name8, String name13, String name14) {
@@ -250,7 +245,6 @@ public enum UniversalMaterial {
         this.name13 = name13;
         this.name14 = name14;
         id8 = 0;
-        loaded = false;
     }
 
     UniversalMaterial() {
@@ -258,168 +252,38 @@ public enum UniversalMaterial {
         this.name13 = name();
         this.name14 = name();
         id8 = 0;
-        loaded = false;
-    }
-
-    public static UniversalMaterial ofType(Material material) {
-        if (material == null) {
-            return null;
-        }
-        for (UniversalMaterial universalMaterial : values()) {
-            if (universalMaterial.getType() == material) {
-                return universalMaterial;
-            }
-        }
-        return null;
-    }
-
-    public static boolean isAir(Material material) {
-        return material.name().equals("AIR") || material.name().equals("CAVE_AIR") || material.name().equals("VOID_AIR");
     }
 
     /**
-     * L'eau immobile est un bloc à part (STATIONARY_WATER) jusqu'en 1.12.
+     * @return false si ce matériau n'existe pas sur cette version (ex. SHIELD en 1.8)
      */
-    public static boolean isWater(Material material) {
-        return material.name().equals("WATER") || material.name().equals("STATIONARY_WATER");
-    }
-
-    public static boolean isLog(Material material) {
-        // LOG et LOG_2 jusqu'en 1.12, puis un matériau par bois (y compris ceux ajoutés depuis).
-        String name = material.name();
-        return name.equals("LOG") || name.equals("LOG_2")
-                || (name.endsWith("_LOG") && !name.startsWith("STRIPPED_"));
-    }
-
-    public static boolean isDiamondOre(Material material) {
-        return material.name().contains("DIAMOND_ORE");
-    }
-
-    public static boolean isIronOre(Material material) {
-        return material.name().contains("IRON_ORE");
-    }
-
-    public static boolean isGoldOre(Material material) {
-        return material.name().contains("GOLD_ORE");
-    }
-
-    public static boolean isCoalOre(Material material) {
-        return material.name().contains("COAL_ORE");
-    }
-
-    public static boolean isEmeraldOre(Material material) {
-        return material.name().contains("EMERALD_ORE");
-    }
-
-    public static boolean isLapisOre(Material material) {
-        return material.name().contains("LAPIS_ORE");
-    }
-
-    public static boolean isRedstoneOre(Material material) {
-        return material.name().contains("REDSTONE_ORE");
-    }
-
-    public static boolean isLeaves(Material material) {
-        String name = material.name();
-        return name.equals("LEAVES") || name.equals("LEAVES_2") || name.endsWith("_LEAVES");
-    }
-
-    public static boolean isCorrectTool(Material block, Material tool) {
-
-
-        if(isDiamondOre(block) || isEmeraldOre(block) || isGoldOre(block) || isRedstoneOre(block)){
-            return tool == Material.DIAMOND_PICKAXE ||
-                   tool == UniversalMaterial.GOLDEN_PICKAXE.getType() ||
-                   tool == Material.IRON_PICKAXE ||
-                   tool == UniversalMaterial.NETHERITE_PICKAXE.getType();
-        }
-        if(isCoalOre(block)){
-            return tool == Material.DIAMOND_PICKAXE ||
-                   tool == UniversalMaterial.GOLDEN_PICKAXE.getType() ||
-                   tool == Material.IRON_PICKAXE ||
-                   tool == Material.STONE_PICKAXE ||
-                   tool == UniversalMaterial.WOODEN_PICKAXE.getType() ||
-                   tool == UniversalMaterial.NETHERITE_PICKAXE.getType();
-        }
-        if(isIronOre(block)){
-            return tool == Material.DIAMOND_PICKAXE ||
-                   tool == UniversalMaterial.GOLDEN_PICKAXE.getType() ||
-                   tool == Material.IRON_PICKAXE ||
-                   tool == Material.STONE_PICKAXE ||
-                   tool == UniversalMaterial.NETHERITE_PICKAXE.getType();
-        }
-        if(block == Material.SAND ||block == Material.GRAVEL){
-            return tool == UniversalMaterial.WOODEN_SHOVEL.getType() ||
-                   tool == UniversalMaterial.STONE_SHOVEL.getType() ||
-                   tool == UniversalMaterial.IRON_SHOVEL.getType() ||
-                   tool == UniversalMaterial.GOLDEN_SHOVEL.getType() ||
-                   tool == UniversalMaterial.DIAMOND_SHOVEL.getType() ||
-                   tool == UniversalMaterial.NETHERITE_SHOVEL.getType();
-        }
-        return false;
+    public boolean isSupported() {
+        return Materials.type(this) != null;
     }
 
     /**
-     * @return le matériau, ou null s'il n'existe pas sur cette version (ex. SHIELD en 1.8)
+     * @return le nom du type sur cette version du serveur
      */
-    @Nullable
-    public Material getType() {
-        if (!loaded) {
-            try {
-                material = Material.valueOf(getTypeName());
-            } catch (IllegalArgumentException ex) {
-                material = null;
-            }
-            loaded = true;
-        }
-        return material;
-    }
-
-    private String getTypeName() {
-        int version = BukkitUtils.loadServerVersion();
+    public String getTypeName() {
+        int version = ServerVersion.get();
         return (version < 13) ? name8 : (version > 13) ? name14 : name13;
     }
 
+    /**
+     * @return la variante du type jusqu'en 1.12 (couleur, essence…), toujours 0 ensuite
+     */
     public short getData() {
-        return BukkitUtils.loadServerVersion() < 13 ? id8 : 0;
+        return ServerVersion.get() < 13 ? id8 : 0;
+    }
+
+    public GameItem getStack() {
+        return getStack(1);
     }
 
     /**
      * Item utilisable dans un menu : si le matériau n'existe pas sur cette version, un item proche le remplace.
      */
-    @SuppressWarnings("deprecation")
-    public ItemStack getStack(int amount) {
-        Material type = getType();
-        if (type == null) {
-            return new ItemStack(getReplacement(), amount);
-        }
-        return BukkitUtils.loadServerVersion() < 13 ? new ItemStack(type, amount, getData()) : new ItemStack(type, amount);
+    public GameItem getStack(int amount) {
+        return BukkitAdapter.item(Materials.stack(this, amount));
     }
-
-    private Material getReplacement() {
-        switch (this) {
-            case SHIELD:
-                return Material.IRON_CHESTPLATE;
-            case ELYTRA:
-                return Material.FEATHER;
-            case NETHERITE_PICKAXE:
-                return Material.DIAMOND_PICKAXE;
-            case NETHERITE_SHOVEL:
-                return DIAMOND_SHOVEL.getType();
-            default:
-                return Material.BARRIER;
-        }
-    }
-
-    public ItemStack getStack() {
-        return getStack(1);
-    }
-
-    @SuppressWarnings("deprecation")
-    public boolean equals(Block block) {
-        // Depuis la 1.13 chaque variante a son propre matériau : la data n'a plus de sens.
-        return block.getType() == getType()
-                && (BukkitUtils.loadServerVersion() >= 13 || block.getData() == id8);
-    }
-
 }

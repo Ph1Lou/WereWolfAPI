@@ -16,7 +16,7 @@ import java.lang.annotation.Target;
  * dans une même classe. Elle se combine avec {@link RequireAbility}, {@link RequireAlive},
  * {@link RequirePower} et {@link RequireOwner}.</p>
  *
- * <p>Seul {@code BukkitUtils.registerListener} la connaît (rôles, scénarios, événements aléatoires, configurations,
+ * <p>Seul {@code GameEvents.register} la connaît (rôles, scénarios, événements aléatoires, configurations,
  * timers et couples y passent tous) : elle est ignorée par {@code PluginManager.registerEvents}.</p>
  */
 @Retention(RetentionPolicy.RUNTIME)

@@ -1,6 +1,7 @@
 package fr.ph1lou.werewolfapi.platform.bukkit;
 
 import fr.ph1lou.werewolfapi.platform.GameBlock;
+import fr.ph1lou.werewolfapi.platform.GameItem;
 import fr.ph1lou.werewolfapi.platform.GameWorld;
 import fr.ph1lou.werewolfapi.platform.Position;
 import fr.ph1lou.werewolfapi.versions.VersionUtils;
@@ -8,7 +9,6 @@ import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.WorldBorder;
 import org.bukkit.entity.ExperienceOrb;
-import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
 final class BukkitGameWorld implements GameWorld {
@@ -78,13 +78,13 @@ final class BukkitGameWorld implements GameWorld {
     }
 
     @Override
-    public void dropItem(@NotNull Position position, @NotNull ItemStack item) {
-        this.world.dropItem(BukkitAdapter.location(position), item);
+    public void dropItem(@NotNull Position position, @NotNull GameItem item) {
+        this.world.dropItem(BukkitAdapter.location(position), BukkitAdapter.item(item));
     }
 
     @Override
-    public void dropItemNaturally(@NotNull Position position, @NotNull ItemStack item) {
-        this.world.dropItemNaturally(BukkitAdapter.location(position), item);
+    public void dropItemNaturally(@NotNull Position position, @NotNull GameItem item) {
+        this.world.dropItemNaturally(BukkitAdapter.location(position), BukkitAdapter.item(item));
     }
 
     @Override

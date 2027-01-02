@@ -15,7 +15,6 @@ import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
-import java.net.URL;
 import java.net.URLClassLoader;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -141,7 +140,7 @@ public final class WereWolfTestKit extends JavaPlugin implements Listener {
         Arrays.sort(jars);
         for (File jar : jars) {
             // Reste ouvert : les classes se chargent au fil des tests.
-            URLClassLoader chargeur = new URLClassLoader(new URL[]{jar.toURI().toURL()}, this.getClassLoader());
+            URLClassLoader chargeur = new ChargeurDeTests(jar, this.getClassLoader());
             List<String> classes;
             try (JarFile contenu = new JarFile(jar)) {
                 classes = contenu.stream()

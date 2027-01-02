@@ -4,19 +4,16 @@ import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsEvent;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsExtraInt;
 import fr.ph1lou.werewolfapi.annotations.statistics.StatisticsPlayer;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
-import org.bukkit.event.Cancellable;
-import org.bukkit.event.Event;
-import org.bukkit.event.HandlerList;
-import org.jetbrains.annotations.NotNull;
+import fr.ph1lou.werewolfapi.platform.events.CancellableEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 /**
  * L'Ours mal léché change le nombre de grognements du Montreur d'Ours.
  * Annulé, l'Ours grogne normalement.
  */
 @StatisticsEvent(key = "werewolf.poorly_groomed_bear")
-public class GrumpyBearEvent extends Event implements Cancellable {
+public class GrumpyBearEvent extends GameEvent implements CancellableEvent {
 
-    private static final HandlerList HANDLERS_LIST = new HandlerList();
     private final IPlayerWW playerWW;
     private final int modifier;
     private boolean cancel = false;
@@ -24,16 +21,6 @@ public class GrumpyBearEvent extends Event implements Cancellable {
     public GrumpyBearEvent(IPlayerWW playerWW, int modifier) {
         this.playerWW = playerWW;
         this.modifier = modifier;
-    }
-
-    public static HandlerList getHandlerList() {
-        return HANDLERS_LIST;
-    }
-
-    @NotNull
-    @Override
-    public HandlerList getHandlers() {
-        return HANDLERS_LIST;
     }
 
     @StatisticsPlayer

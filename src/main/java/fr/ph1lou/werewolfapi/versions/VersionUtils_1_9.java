@@ -1,7 +1,6 @@
 package fr.ph1lou.werewolfapi.versions;
 
 
-import fr.ph1lou.werewolfapi.enums.PotionDurationUtil;
 import fr.ph1lou.werewolfapi.enums.PotionUtil;
 import fr.ph1lou.werewolfapi.enums.UniversalParticle;
 import fr.ph1lou.werewolfapi.utils.VersionedField;

@@ -1,6 +1,6 @@
 package fr.ph1lou.werewolfapi.annotations;
 
-import org.bukkit.event.Event;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
@@ -26,5 +26,5 @@ public @interface Timer {
 
     int step() default 5;
 
-    Class<? extends Event> onZero() default Event.class;
+    Class<? extends GameEvent> onZero() default GameEvent.class;
 }
