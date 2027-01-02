@@ -8,12 +8,18 @@ Une API pour intéragir avec le plugin de LG UHC By Ph1Lou
 
 # Java-Doc
 
-<https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/master-SNAPSHOT/javadoc/>
+<https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/werewolfapi/master-SNAPSHOT/javadoc/>
 
 ## Getting Started
 
-Cette API a pour but d'être intégré dans un plugin tournant dans la même jvm que le plugin lg uhc. Cette API permet
-d'intéragir avec le plugin.
+Cette API permet d'écrire des addons pour le plugin LG UHC, sans dépendre de Bukkit ni de Spigot. Un addon est un jar à
+déposer dans `plugins/WereWolfPlugin/addons`.
+
+### Organisation
+
+- `api` : ce que voient les addons. Aucune dépendance vers un serveur.
+- `bukkit` : ce qui la fait marcher sur Spigot. Réservé à WereWolfPlugin.
+- `testkit` : tests sur de vrais serveurs.
 
 ### Tutoriel
 

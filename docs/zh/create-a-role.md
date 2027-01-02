@@ -43,10 +43,10 @@ public class Barbapapa extends RoleWereWolf {
 - 公布角色时会调用 `recoverPotionEffect`，用于药水效果。
 
 !!! danger "注意"
-    切勿在角色类中使用 Bukkit 的 `Player`。`this.getPlayerWW()` 会返回拥有该角色的玩家。
+    `this.getPlayerWW()` 返回拥有该角色的玩家，即使其已离线。`getOnlinePlayer()` 返回在线玩家或 `null`：切勿将其保存在字段中。
 
 !!! info "须知"
-    角色类是 Spigot 的 `Listener`：你可以在其中用 `@EventHandler` 监听事件。
+    角色类是监听器：你可以在其中用 `@GameEventHandler` 接收事件。
 
 ## 注册角色 { #registering-the-role }
 

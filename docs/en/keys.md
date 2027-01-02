@@ -38,7 +38,7 @@ An addon is registered with the `@ModuleWerewolf` annotation, above the main cla
         item = UniversalMaterial.CARROT,
         defaultLanguage = "fr_FR",
         authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
-public class Main extends JavaPlugin {
+public class MonAddon extends WereWolfAddon {
 }
 ```
 
@@ -48,4 +48,4 @@ public class Main extends JavaPlugin {
 
 Build the addon and put it on the server. It should appear in the menu at the top right of `/a config`.
 
-If it does not, look at the server logs and check that the addon appears with the `/pl` command.
+If it does not, look at the server logs: a line `Addon mon_addon loaded from …` announces each loaded addon.

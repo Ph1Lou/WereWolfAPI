@@ -12,7 +12,10 @@ if (mode !== 'inactif') log('INFO', '[WereWolfPlugin] Enabling WereWolfPlugin v1
 if (mode.startsWith('roles')) log('INFO', '[WereWolfTestKit] Enabling WereWolfTestKit v1.0');
 if (mode === 'crash') { console.log('boum'); process.exit(1); }
 const s = mc.createServer({ 'online-mode': false, host: '127.0.0.1', port, version, enforceSecureProfile: false });
-s.on('listening', () => log('INFO', 'Done (1.234s)! For help, type "help" or "?"'));
+s.on('listening', () => {
+  log('INFO', 'Done (1.234s)! For help, type "help" or "?"');
+  if (mode === 'addon') setTimeout(() => log('INFO', '[WereWolfPlugin] Addon mon_addon loaded from mon-addon.jar'), 300);
+});
 s.on('playerJoin', client => {
   const p = mcData.loginPacket ?? { dimension: 0, difficulty: 2, maxPlayers: 20, levelType: 'default', reducedDebugInfo: false };
   client.write('login', { ...p, entityId: client.id, isHardcore: false, gameMode: 0, enforceSecureProfile: false });

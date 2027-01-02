@@ -43,10 +43,10 @@ public class Barbapapa extends RoleWereWolf {
 - تُستدعى `recoverPotionEffect` عند إعلان الأدوار، لتأثيرات الجرعات.
 
 !!! danger "تنبيه"
-    لا تستخدم أبدًا `Player` الخاص بـ Bukkit في صنف الدور. تعيد `this.getPlayerWW()` اللاعب الذي يملك هذا الدور.
+    تعيد `this.getPlayerWW()` اللاعب الذي يملك هذا الدور حتى لو كان غير متصل. تعيد `getOnlinePlayer()` اللاعب المتصل أو `null`: لا تحتفظ به أبدًا في حقل.
 
 !!! info "معلومة مفيدة"
-    صنف الدور هو `Listener` في Spigot: يمكنك الاستماع فيه إلى الأحداث باستخدام `@EventHandler`.
+    صنف الدور هو مستمع: يمكنك استقبال الأحداث فيه باستخدام `@GameEventHandler`.
 
 ## تسجيل الدور { #registering-the-role }
 

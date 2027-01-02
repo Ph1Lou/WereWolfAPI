@@ -2,7 +2,7 @@
 
 Eine API, um dem Plugin LG UHC Inhalte hinzuzufügen: Rollen, Befehle, Szenarien, Konfigurationen und Zufallsereignisse.
 
-[![Javadoc](https://javadoc.jitpack.io/v/Ph1Lou/WereWolfAPI.svg)](https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/master-SNAPSHOT/javadoc/)
+[![Javadoc](https://javadoc.jitpack.io/v/Ph1Lou/WereWolfAPI.svg)](https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/werewolfapi/master-SNAPSHOT/javadoc/)
 
 ## Installation mit Maven
 

@@ -31,7 +31,7 @@ For a command that can also be used outside the game. The class implements `ICom
 public class CommandBonjour implements ICommand {
 
     @Override
-    public void execute(WereWolfAPI game, Player player, String[] args) {
+    public void execute(WereWolfAPI game, OnlinePlayer player, String[] args) {
     }
 }
 ```
@@ -48,7 +48,7 @@ The class implements `ICommand` and has the `@AdminCommand` annotation. Hosts ha
 public class CommandPause implements ICommand {
 
     @Override
-    public void execute(WereWolfAPI game, Player player, String[] args) {
+    public void execute(WereWolfAPI game, OnlinePlayer player, String[] args) {
     }
 }
 ```

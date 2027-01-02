@@ -45,7 +45,7 @@
         </dependency>
         <dependency>
             <groupId>fr.ph1lou</groupId>
-            <artifactId>werewolfapi</artifactId>
+            <artifactId>werewolfapi-bukkit</artifactId>
             <version>1.15</version>
             <scope>provided</scope>
         </dependency>

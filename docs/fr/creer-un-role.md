@@ -44,17 +44,18 @@ public class Barbapapa extends RoleWereWolf {
 - `recoverPotionEffect` est appelée à l'annonce des rôles, pour les effets de potion.
 
 !!! danger "Attention"
-    N'utilisez jamais le `Player` de Bukkit dans votre classe de rôle. `this.getPlayerWW()` donne le joueur qui a ce rôle.
+    `this.getPlayerWW()` donne le joueur qui a ce rôle, même déconnecté. `getOnlinePlayer()` donne le joueur connecté, ou `null` :
+    ne le gardez jamais dans un champ.
 
 !!! info "À savoir"
-    Une classe de rôle est un `Listener` Spigot : vous pouvez y écouter des événements avec `@EventHandler`.
+    Une classe de rôle est un écouteur : vous pouvez y recevoir des événements avec `@GameEventHandler`.
 
 ## Enregistrer le rôle
 
 L'annotation `@Role` suffit : le plugin trouve votre classe tout seul.
 
 !!! warning "Attention"
-    Les rôles doivent être dans le même package que la classe principale de votre plugin, ou dans un de ses sous-packages.
+    Les rôles doivent être dans le même package que la classe principale de votre addon, ou dans un de ses sous-packages.
 
 `@Role` accepte aussi des réglages, comme les rôles requis ou incompatibles (`requireRoles`, `incompatibleRoles`), l'aura
 par défaut (`defaultAura`), des [timers](creer-un-timer.md) ou des [configurations](creer-une-configuration.md).
@@ -65,13 +66,13 @@ Un événement est envoyé à **tous** les rôles de la partie. Pour ne réagir 
 ajoutez `@RequireOwner` :
 
 ```java
-@EventHandler
+@GameEventHandler
 @RequireOwner
 public void onDeath(FinalDeathEvent event) {
     // Appelée seulement si event.getPlayerWW() est le joueur du rôle
 }
 
-@EventHandler
+@GameEventHandler
 @RequireAbility
 @RequireAlive
 @RequireOwner("getTargetWW")
@@ -87,8 +88,11 @@ public void onHowling(WereWolfHowlingEvent event) {
 | `@RequireAlive`                | le joueur du rôle est en vie                                               |
 | `@RequirePower`                | le rôle (qui implémente `IPower`) a encore son pouvoir                     |
 
-La méthode donnée à `@RequireOwner` renvoie un `IPlayerWW`, une `UUID` ou une entité, comme `getPlayer` pour les événements
-de Spigot.
+La méthode donnée à `@RequireOwner` renvoie un `IPlayerWW`, une `UUID` ou un `OnlinePlayer`, comme `getPlayer` pour les
+événements du serveur.
+
+Ceux-ci sont dans le package `fr.ph1lou.werewolfapi.platform.events` : `PlayerHitEvent`, `PlayerConsumeEvent`,
+`PlayerBreakBlockEvent`…
 
 !!! warning "Attention"
     Si l'événement n'a pas cette méthode, ou si la classe n'est pas un rôle, une erreur s'affiche dans la console au moment
@@ -121,12 +125,23 @@ renvoie `false` s'il a été annulé. Avec un joueur en second paramètre, ce jo
 if (!EventUtils.callCancellable(new BarbapapaEvent(getPlayerWW(), cible), getPlayerWW())) return;
 ```
 
-L'événement doit implémenter `Cancellable`. Le pouvoir n'est pas consommé : appelez `setPower(false)` avant pour qu'il soit
-perdu même en cas d'annulation, ou après pour qu'il soit conservé.
+L'événement doit étendre `GameEvent` et implémenter `CancellableEvent`. `SelectionEvent` fait déjà les deux :
+
+```java
+public class BarbapapaEvent extends SelectionEvent {
+
+    public BarbapapaEvent(IPlayerWW playerWW, IPlayerWW targetWW) {
+        super(playerWW, targetWW);
+    }
+}
+```
+
+Le pouvoir n'est pas consommé : appelez `setPower(false)` avant pour qu'il soit perdu même en cas d'annulation, ou après
+pour qu'il soit conservé.
 
 ## Donner des items à l'annonce des rôles
 
-Dans le dossier `resources` de votre plugin, créez les fichiers `stuffRole.yml` et `stuffMeetUp.yml`. Par exemple :
+Dans le dossier `resources` de votre addon, créez les fichiers `stuffRole.yml` et `stuffMeetUp.yml`. Par exemple :
 
 ```yaml
 "mon_addon.roles.barbapapa.display":

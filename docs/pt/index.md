@@ -2,7 +2,7 @@
 
 Uma API para adicionar conteúdo ao plugin LG UHC: papéis, comandos, cenários, configurações e eventos aleatórios.
 
-[![Javadoc](https://javadoc.jitpack.io/v/Ph1Lou/WereWolfAPI.svg)](https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/master-SNAPSHOT/javadoc/)
+[![Javadoc](https://javadoc.jitpack.io/v/Ph1Lou/WereWolfAPI.svg)](https://javadoc.jitpack.io/com/github/Ph1Lou/WereWolfAPI/werewolfapi/master-SNAPSHOT/javadoc/)
 
 ## Instalação com Maven
 

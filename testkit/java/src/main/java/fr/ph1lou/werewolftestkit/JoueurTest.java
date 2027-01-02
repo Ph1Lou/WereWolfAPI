@@ -3,6 +3,7 @@ package fr.ph1lou.werewolftestkit;
 import fr.ph1lou.werewolfapi.enums.StatePlayer;
 import fr.ph1lou.werewolfapi.enums.UniversalPotionEffectType;
 import fr.ph1lou.werewolfapi.events.werewolf.AppearInWereWolfListEvent;
+import fr.ph1lou.werewolfapi.platform.bukkit.Effects;
 import fr.ph1lou.werewolfapi.player.interfaces.IPlayerWW;
 import fr.ph1lou.werewolfapi.role.interfaces.IAffectedPlayers;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
@@ -194,7 +195,7 @@ public final class JoueurTest {
      * Vitesse compte aussi le Speed 0.5 : ce n'est pas une potion, le plugin augmente la vitesse de marche.
      */
     public boolean aEffet(UniversalPotionEffectType effet) {
-        return this.partie.surServeur(() -> this.joueur().hasPotionEffect(effet.getPotionEffectType())
+        return this.partie.surServeur(() -> this.joueur().hasPotionEffect(Effects.type(effet))
                 || effet == UniversalPotionEffectType.SPEED && this.joueur().getWalkSpeed() > 0.21f);
     }
 

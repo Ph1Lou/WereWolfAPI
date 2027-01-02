@@ -31,7 +31,7 @@ public class CommandBarbapapa implements ICommandRole {
 public class CommandBonjour implements ICommand {
 
     @Override
-    public void execute(WereWolfAPI game, Player player, String[] args) {
+    public void execute(WereWolfAPI game, OnlinePlayer player, String[] args) {
     }
 }
 ```
@@ -48,7 +48,7 @@ public class CommandBonjour implements ICommand {
 public class CommandPause implements ICommand {
 
     @Override
-    public void execute(WereWolfAPI game, Player player, String[] args) {
+    public void execute(WereWolfAPI game, OnlinePlayer player, String[] args) {
     }
 }
 ```

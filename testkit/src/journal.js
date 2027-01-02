@@ -3,7 +3,7 @@ const ENTETE = /^(?:>\s*)?\[\d\d:\d\d:\d\d(?:\.\d+)?(?:\] ?\[(?:[^\]]*\/)?| )(IN
 const SUITE = /^\s*(?:at [\w.$/<>@-]+\(|Caused by: |\.\.\. \d+ (?:more|common))/;
 const CADRE = /^\s*at [\w.$/<>@-]+\(/;
 const EXCEPTION = /^(?:Caused by: )?(?:[\w$]+\.)+[\w$]*(?:Exception|Error)\b/;
-const GRAVES = /Skipping class|Failed to scan module|Could not load '|Error occurred while (?:enabling|disabling)|generated an exception|Could not pass event/;
+const GRAVES = /Skipping class|Failed to scan module|Could not load '|Can't load the addon|Error occurred while (?:enabling|disabling)|generated an exception|Could not pass event/;
 
 const ARRET = /^Stopping (?:the )?server/;
 /**
@@ -59,9 +59,14 @@ export function analyser(lignes, plugins, ignorer = []) {
 }
 
 export function estActive(lignes, nom) {
-  const n = nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const n = echapper(nom);
   return lignes.some(l => new RegExp(`\\[${n}\\] Enabling ${n} v`).test(l));
 }
+
+const echapper = texte => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** WereWolfPlugin annonce chaque addon qu'il charge. */
+export const annonceAddon = jar => new RegExp(`\\[WereWolfPlugin\\] Addon \\S+ loaded from ${echapper(jar)}`);
 
 /** Garde l'utile d'une pile d'appels : les causes, leurs premiers appels et ceux des plugins testés. */
 export function resumer(erreur, plugins, parCause = 6) {

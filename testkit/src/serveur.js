@@ -17,8 +17,8 @@ export async function portLibre() {
 /** Prépare un dossier de serveur neuf : même point de départ à chaque test. */
 export async function preparer(dossier, { plugins, tests = [], port }) {
   await rm(dossier, { recursive: true, force: true });
-  await mkdir(join(dossier, 'plugins', 'WereWolfPlugin'), { recursive: true });
-  for (const p of plugins) await copyFile(p.jar, join(dossier, 'plugins', basename(p.jar)));
+  await mkdir(join(dossier, 'plugins', 'WereWolfPlugin', 'addons'), { recursive: true });
+  for (const p of plugins) await copyFile(p.jar, join(dossier, 'plugins', ...(p.addon ? ['WereWolfPlugin', 'addons'] : []), basename(p.jar)));
   if (tests.length) await mkdir(join(dossier, 'plugins', 'WereWolfTestKit', 'tests'), { recursive: true });
   for (const [i, t] of tests.entries()) await copyFile(t, join(dossier, 'plugins', 'WereWolfTestKit', 'tests', `${i}-${basename(t)}`));
   await writeFile(join(dossier, 'eula.txt'), 'eula=true\n');

@@ -38,7 +38,7 @@ El registro se hace con la anotación `@ModuleWerewolf`, encima de la clase prin
         item = UniversalMaterial.CARROT,
         defaultLanguage = "fr_FR",
         authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
-public class Main extends JavaPlugin {
+public class MonAddon extends WereWolfAddon {
 }
 ```
 
@@ -48,4 +48,4 @@ public class Main extends JavaPlugin {
 
 Compila el addon y ponlo en el servidor. Debe aparecer en el menú, arriba a la derecha de `/a config`.
 
-Si no es así, mira los registros del servidor y comprueba que el addon aparece con el comando `/pl`.
+Si no es así, mira los registros del servidor: una línea `Addon mon_addon loaded from …` anuncia cada addon cargado.

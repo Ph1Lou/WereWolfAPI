@@ -38,7 +38,7 @@
         item = UniversalMaterial.CARROT,
         defaultLanguage = "fr_FR",
         authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
-public class Main extends JavaPlugin {
+public class MonAddon extends WereWolfAddon {
 }
 ```
 
@@ -48,4 +48,4 @@ public class Main extends JavaPlugin {
 
 Соберите аддон и поместите его на сервер. Он должен появиться в меню справа вверху в `/a config`.
 
-Если этого не произошло, посмотрите логи сервера и проверьте командой `/pl`, что аддон есть в списке.
+Если этого не произошло, посмотрите логи сервера: строка `Addon mon_addon loaded from …` сообщает о каждом загруженном аддоне.

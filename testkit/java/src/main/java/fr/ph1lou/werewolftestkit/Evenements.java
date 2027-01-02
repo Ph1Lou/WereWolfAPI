@@ -1,7 +1,12 @@
 package fr.ph1lou.werewolftestkit;
 
+import fr.ph1lou.werewolfapi.addons.IModule;
+import fr.ph1lou.werewolfapi.enums.HandlerPriority;
+import fr.ph1lou.werewolfapi.platform.GameEvent;
+import fr.ph1lou.werewolfapi.platform.GameEvents;
+import fr.ph1lou.werewolfapi.platform.GameListener;
+import fr.ph1lou.werewolfapi.registers.IRegisterManager;
 import org.bukkit.Bukkit;
-import org.bukkit.event.Event;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -21,13 +26,11 @@ import java.util.stream.Collectors;
 /**
  * Retient tous les événements de WereWolfPlugin et de ses addons depuis le début du test.
  */
-final class Evenements implements Listener {
-
-    private static final String PLUGIN = "WereWolfPlugin";
+final class Evenements implements GameListener, Listener {
 
     private final Plugin plugin;
     private final Set<Class<?>> suivis = new HashSet<>();
-    private final List<Event> recus = new ArrayList<>();
+    private final List<Object> recus = new ArrayList<>();
 
     Evenements(Plugin plugin) {
         this.plugin = plugin;
@@ -37,15 +40,21 @@ final class Evenements implements Listener {
      * À appeler sur le fil du serveur, une fois tous les plugins chargés.
      */
     void suivreLesPlugins() throws IOException, URISyntaxException {
-        this.suivre(EntityDamageByEntityEvent.class);
-        for (Plugin autre : Bukkit.getPluginManager().getPlugins()) {
-            if (autre != this.plugin && (autre.getName().equals(PLUGIN) || autre.getDescription().getDepend().contains(PLUGIN))) {
-                this.suivreLeJar(autre);
+        this.suivis.add(EntityDamageByEntityEvent.class);
+        Bukkit.getPluginManager().registerEvent(EntityDamageByEntityEvent.class, this, EventPriority.MONITOR, (listener, event) -> {
+            if (event.getClass() == EntityDamageByEntityEvent.class) {
+                this.retenir(event);
             }
+        }, this.plugin);
+        IRegisterManager registre = PartieTest.api().getRegisterManager();
+        for (IModule module : registre.getModulesRegister().stream()
+                .map(w -> registre.getAddon(w.getAddonKey()).orElseThrow(IllegalStateException::new))
+                .collect(Collectors.toList())) {
+            this.suivreLeJar(module);
         }
     }
 
-    private void suivreLeJar(Plugin autre) throws IOException, URISyntaxException {
+    private void suivreLeJar(IModule autre) throws IOException, URISyntaxException {
         List<String> classes;
         try (JarFile jar = new JarFile(new File(autre.getClass().getProtectionDomain().getCodeSource().getLocation().toURI()))) {
             classes = jar.stream()
@@ -57,8 +66,8 @@ final class Evenements implements Listener {
         for (String classe : classes) {
             try {
                 Class<?> type = Class.forName(classe, false, autre.getClass().getClassLoader());
-                if (Event.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers())) {
-                    this.suivre(type.asSubclass(Event.class));
+                if (GameEvent.class.isAssignableFrom(type) && !Modifier.isAbstract(type.getModifiers())) {
+                    this.suivre(type.asSubclass(GameEvent.class));
                 }
             } catch (ClassNotFoundException | LinkageError e) {
                 // Une classe prévue pour une autre version de Minecraft ou un plugin absent.
@@ -66,16 +75,20 @@ final class Evenements implements Listener {
         }
     }
 
-    private void suivre(Class<? extends Event> type) {
+    private <E extends GameEvent> void suivre(Class<E> type) {
         if (this.suivis.add(type)) {
-            // Un événement et ses parents peuvent partager la même liste : chacun ne garde que les siens.
-            Bukkit.getPluginManager().registerEvent(type, this, EventPriority.MONITOR, (listener, event) -> {
+            GameEvents.listen(this, type, HandlerPriority.MONITOR, false, event -> {
+                // Un événement peut être partagé avec ses parents : chacun ne garde que les siens.
                 if (event.getClass() == type) {
-                    synchronized (this.recus) {
-                        this.recus.add(event);
-                    }
+                    this.retenir(event);
                 }
-            }, this.plugin);
+            });
+        }
+    }
+
+    private void retenir(Object event) {
+        synchronized (this.recus) {
+            this.recus.add(event);
         }
     }
 
@@ -85,7 +98,7 @@ final class Evenements implements Listener {
         }
     }
 
-    <E extends Event> List<E> recus(Class<E> type) {
+    <E> List<E> recus(Class<E> type) {
         if (!this.suivis.contains(type)) {
             throw new AssertionError(type.getName() + " n'est pas un événement de WereWolfPlugin ou d'un addon");
         }

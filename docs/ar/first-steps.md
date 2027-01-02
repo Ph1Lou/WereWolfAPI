@@ -3,38 +3,56 @@
 ## المتطلبات { #requirements }
 
 - معرفة Java
-- معرفة واجهة Spigot البرمجية
 - معرفة القراءة
 
-## الخطوة 1: إنشاء الإضافة { #step-1-create-the-plugin }
+## الخطوة 1: إنشاء المشروع { #step-1-create-the-project }
 
-- أنشئ إضافة Spigot عادية.
-- نزّل [إضافة LG UHC](https://www.spigotmc.org/resources/loup-garou-uhc-werewolf-uhc.73113/)، فهي ضرورية لتشغيل ملحقك.
+أنشئ مشروع Java تكون WereWolfAPI اعتماديته الوحيدة. لا تحتاج إلى Bukkit ولا إلى Spigot. باستخدام Maven:
 
-## الخطوة 2: التصريح بالاعتمادية { #step-2-declare-the-dependency }
+```xml
+<repository>
+    <id>jitpack.io</id>
+    <url>https://jitpack.io</url>
+</repository>
 
-أضف هذه الأسطر في ملف `plugin.yml` الخاص بإضافتك:
-
-```yaml
-load: STARTUP
-depend: [WereWolfPlugin]
+<dependency>
+    <groupId>com.github.Ph1Lou.WereWolfAPI</groupId>
+    <artifactId>werewolfapi</artifactId>
+    <version>master-SNAPSHOT</version>
+    <scope>provided</scope>
+</dependency>
 ```
 
-!!! info "معلومة مفيدة"
-    تبدأ WereWolfPlugin عند `STARTUP`، أي قبل توليد العالم. لذلك يُنصح بتحميل ملحقك عند `STARTUP` أيضًا.
+## الخطوة 2: كتابة الصنف الرئيسي { #step-2-write-the-main-class }
 
-!!! info "معلومة مفيدة"
-    السطر الثاني يحمّل ملحقك بعد WereWolfPlugin، ويمنع تحميله إذا كانت هذه الإضافة غير موجودة.
-
-## الخطوة 3: الحصول على الواجهة البرمجية { #step-3-get-the-api }
-
-حان الوقت أخيرًا للحصول على أول كائن من الواجهة البرمجية، ويفضل أن يكون ذلك في `onEnable`:
+يرث هذا الصنف من `WereWolfAddon` ويحمل التعليق التوضيحي `@ModuleWerewolf` المشروح في صفحة [المفاتيح](keys.md). لا يوجد ملف `plugin.yml`.
 
 ```java
-GetWereWolfAPI ww = getServer().getServicesManager().load(GetWereWolfAPI.class);
+@ModuleWerewolf(key = "mon_addon.nom",
+        loreKeys = {},
+        item = UniversalMaterial.CARROT,
+        defaultLanguage = "fr_FR",
+        authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
+public class MonAddon extends WereWolfAddon {
+
+    @Override
+    public void onEnable() {
+        GetWereWolfAPI ww = this.getWereWolfAPI();
+    }
+}
 ```
 
 !!! info "معلومة مفيدة"
-    يبقى كائن `GetWereWolfAPI` نفسه حتى إعادة تشغيل الخادم.
+    تُستدعى `onEnable` عند تشغيل الخادم قبل اللعبة الأولى، وتُستدعى `onDisable` عند إيقافه. كلتاهما اختيارية. يبقى كائن `GetWereWolfAPI` نفسه حتى إعادة تشغيل الخادم.
 
-لديك الآن كل ما يلزم لبدء تطوير ملحقك. التالي: [المفاتيح](keys.md).
+## الخطوة 3: تثبيت الملحق { #step-3-install-the-addon }
+
+ضع [إضافة LG UHC](https://www.spigotmc.org/resources/loup-garou-uhc-werewolf-uhc.73113/) في مجلد `plugins` الخاص بالخادم، وضع ملف jar الخاص بملحقك في `plugins/WereWolfPlugin/addons`. ثم أعد تشغيل الخادم.
+
+!!! info "معلومة مفيدة"
+    توجد ملفات ملحقك (`getDataFolder()`) في مجلد يحمل بداية مفتاحه، وهو هنا `plugins/WereWolfPlugin/addons/mon_addon`.
+
+!!! warning "تحذير"
+    لم يعد يُحمَّل أي ملحق صُنع لإصدار قديم ويحتوي على `plugin.yml`: يجب إعادة كتابته. لا يمكن لملحق أن يستخدم أصناف ملحق آخر.
+
+يتوفر [ملحق نموذجي كامل](https://github.com/Ph1Lou/WereWolfPlugin/tree/master/tests/addon). التالي: [المفاتيح](keys.md).

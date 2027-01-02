@@ -38,7 +38,7 @@
         item = UniversalMaterial.CARROT,
         defaultLanguage = "fr_FR",
         authors = @Author(uuid = "056be797-2a0b-4807-9af5-37faf5384396", name = "Ph1Lou"))
-public class Main extends JavaPlugin {
+public class MonAddon extends WereWolfAddon {
 }
 ```
 
@@ -48,4 +48,4 @@ public class Main extends JavaPlugin {
 
 ابنِ الملحق وضعه على الخادم. يجب أن يظهر في القائمة أعلى يمين `/a config`.
 
-إذا لم يظهر، فراجع سجلات الخادم وتحقق من ظهور الملحق بالأمر `/pl`.
+إذا لم يظهر، فراجع سجلات الخادم: يعلن السطر `Addon mon_addon loaded from …` عن كل ملحق تم تحميله.

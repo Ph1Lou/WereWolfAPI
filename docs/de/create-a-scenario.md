@@ -13,8 +13,8 @@ public class MonSuperScenario extends ListenerWerewolf {
         super(game);
     }
 
-    @EventHandler
-    public void onBlockBreak(BlockBreakEvent event) {
+    @GameEventHandler
+    public void onBlockBreak(PlayerBreakBlockEvent event) {
         // Wird nur aufgerufen, wenn das Szenario aktiv ist
     }
 }
