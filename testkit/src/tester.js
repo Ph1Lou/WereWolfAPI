@@ -1,6 +1,6 @@
 import { join } from 'node:path';
 import { lireAddon, lirePlugin } from './jar.js';
-import { addonCharge, analyser, estActive, resumer } from './journal.js';
+import { annonceAddon, analyser, estActive, resumer } from './journal.js';
 import { Bot } from './bots.js';
 import { executerTests } from './roles.js';
 import { Serveur, portLibre, preparer } from './serveur.js';
@@ -31,7 +31,9 @@ export async function tester({
     await etape('Le serveur démarre', () => serveur.demarrer(delaiDemarrage));
     for (const p of plugins) {
       await etape(`${p.nom} s'active`, () => {
-        if (p.addon ? !addonCharge(serveur.lignes, p.nom) : !estActive(serveur.lignes, p.nom)) throw new Error('absent des plugins activés');
+        // Les addons se chargent au premier tick, juste après le démarrage.
+        if (p.addon) return serveur.attendre(annonceAddon(p.nom), 30_000, `le chargement de ${p.nom}`);
+        if (!estActive(serveur.lignes, p.nom)) throw new Error('absent des plugins activés');
       });
     }
     await etape(`${joueurs} joueurs rejoignent`, async () => {

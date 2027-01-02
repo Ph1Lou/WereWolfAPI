@@ -59,14 +59,14 @@ export function analyser(lignes, plugins, ignorer = []) {
 }
 
 export function estActive(lignes, nom) {
-  const n = nom.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const n = echapper(nom);
   return lignes.some(l => new RegExp(`\\[${n}\\] Enabling ${n} v`).test(l));
 }
 
+const echapper = texte => texte.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 /** WereWolfPlugin annonce chaque addon qu'il charge. */
-export function addonCharge(lignes, jar) {
-  return lignes.some(l => l.includes('[WereWolfPlugin] Addon ') && l.includes(` loaded from ${jar}`));
-}
+export const annonceAddon = jar => new RegExp(`\\[WereWolfPlugin\\] Addon \\S+ loaded from ${echapper(jar)}`);
 
 /** Garde l'utile d'une pile d'appels : les causes, leurs premiers appels et ceux des plugins testés. */
 export function resumer(erreur, plugins, parCause = 6) {
