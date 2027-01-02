@@ -224,9 +224,10 @@ public final class PartieTest {
     }
 
     public List<JoueurTest> joueurs(String role) {
-        return this.joueurs().stream()
+        // En une seule fois : un échange de rôles entre deux lectures ferait manquer un joueur.
+        return this.surServeur(() -> this.joueurs().stream()
                 .filter(joueur -> joueur.role(r -> r.isKey(role)))
-                .collect(Collectors.toList());
+                .collect(Collectors.toList()));
     }
 
     public JoueurTest joueur(IPlayerWW playerWW) {

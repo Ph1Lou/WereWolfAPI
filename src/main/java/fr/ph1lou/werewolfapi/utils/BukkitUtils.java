@@ -1,8 +1,10 @@
 package fr.ph1lou.werewolfapi.utils;
 
 import fr.ph1lou.werewolfapi.GetWereWolfAPI;
+import fr.ph1lou.werewolfapi.addons.IAddonGuard;
 import fr.ph1lou.werewolfapi.annotations.RequireAbility;
 import fr.ph1lou.werewolfapi.annotations.RequireAlive;
+import fr.ph1lou.werewolfapi.annotations.RequireOwner;
 import fr.ph1lou.werewolfapi.annotations.RequirePower;
 import fr.ph1lou.werewolfapi.game.WereWolfAPI;
 import fr.ph1lou.werewolfapi.role.interfaces.IPower;
@@ -15,6 +17,7 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.EventExecutor;
 import org.bukkit.plugin.Plugin;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -42,7 +45,7 @@ public class BukkitUtils {
             throw new RuntimeException("WereWolfPlugin not loaded");
         }
 
-        int idSchedule = Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) api, api.isolate(runnable), delay);
+        int idSchedule = Bukkit.getScheduler().scheduleSyncDelayedTask((Plugin) api, guard(runnable), delay);
 
         game.addScheduleId(idSchedule);
         return idSchedule;
@@ -65,17 +68,20 @@ public class BukkitUtils {
      * configs, scenarios, timers, random events, lovers and core listeners all
      * go through here). When a listener implements {@link IRole} or
      * {@link IPower} and at least one of its {@code @EventHandler} methods is
-     * annotated with {@link RequireAbility}, {@link RequireAlive} or
-     * {@link RequirePower}, every {@code @EventHandler} of that listener is
+     * annotated with {@link RequireAbility}, {@link RequireAlive},
+     * {@link RequirePower} or {@link RequireOwner}, every {@code @EventHandler} of that listener is
      * registered through a dedicated {@link GuardedEventExecutor} that applies
      * the guards before invoking the method. Otherwise the standard Bukkit
      * {@code registerEvents} path is used, so there is zero behavior change for
      * listeners that do not use the guard annotations.
      *
      * <p>Listeners declared by an addon are always registered method by method:
-     * the plugin wraps each of them (see {@link GetWereWolfAPI#isolate}) to
+     * the plugin wraps each of them (see {@link IAddonGuard}) to
      * attribute errors and slow calls to the addon. Priority and
      * {@code ignoreCancelled} are left untouched.
+     *
+     * <p>A handler whose {@link RequireOwner} is invalid (no such accessor on the
+     * event, or listener which is not an {@link IRole}) is not registered.
      *
      * @param listener the listener
      */
@@ -86,7 +92,8 @@ public class BukkitUtils {
         }
         Plugin plugin = (Plugin) api;
 
-        boolean isolated = api.isIsolated(listener);
+        IAddonGuard addonGuard = addonGuard();
+        boolean isolated = addonGuard != null && addonGuard.isAddon(listener.getClass());
         boolean isRole = listener instanceof IRole;
         boolean isPower = listener instanceof IPower;
         // Comme Bukkit : les méthodes publiques, héritées comprises, puis celles de la classe, même privées.
@@ -101,6 +108,7 @@ public class BukkitUtils {
             return;
         }
         boolean hasGuards = false;
+        boolean hasOwnerGuard = false;
 
         for (Method method : methods) {
             if (!method.isAnnotationPresent(EventHandler.class) || method.isBridge()) {
@@ -109,6 +117,7 @@ public class BukkitUtils {
             boolean requireAbility = method.isAnnotationPresent(RequireAbility.class);
             boolean requireAlive = method.isAnnotationPresent(RequireAlive.class);
             boolean requirePower = method.isAnnotationPresent(RequirePower.class);
+            hasOwnerGuard |= method.isAnnotationPresent(RequireOwner.class);
             if (requireAbility || requireAlive || requirePower) {
                 hasGuards = true;
                 if ((requireAbility || requireAlive) && !isRole) {
@@ -126,7 +135,7 @@ public class BukkitUtils {
             }
         }
 
-        if (!isolated && (!hasGuards || (!isRole && !isPower))) {
+        if (!isolated && !hasOwnerGuard && (!hasGuards || (!isRole && !isPower))) {
             Bukkit.getPluginManager().registerEvents(listener, plugin);
             return;
         }
@@ -146,11 +155,27 @@ public class BukkitUtils {
             @SuppressWarnings("unchecked")
             Class<? extends Event> eventClass = (Class<? extends Event>) params[0];
 
+            boolean requireOwner = method.isAnnotationPresent(RequireOwner.class);
+            if (requireOwner && !isRole) {
+                Bukkit.getLogger().severe("[WereWolfPlugin] @RequireOwner used on a non-role listener "
+                        + listener.getClass().getName() + "#" + method.getName()
+                        + "; this handler is not registered.");
+                continue;
+            }
+
             EventExecutor executor;
-            if (method.isAnnotationPresent(RequireAbility.class)
+            if (requireOwner
+                    || method.isAnnotationPresent(RequireAbility.class)
                     || method.isAnnotationPresent(RequireAlive.class)
                     || method.isAnnotationPresent(RequirePower.class)) {
-                executor = new GuardedEventExecutor(method);
+                try {
+                    executor = new GuardedEventExecutor(method);
+                } catch (IllegalArgumentException e) {
+                    Bukkit.getLogger().severe("[WereWolfPlugin] Invalid @RequireOwner on "
+                            + listener.getClass().getName() + "#" + method.getName()
+                            + ": " + e.getMessage() + "; this handler is not registered.");
+                    continue;
+                }
             } else {
                 final Method m = method;
                 m.setAccessible(true);
@@ -178,7 +203,7 @@ public class BukkitUtils {
 
             try {
                 Bukkit.getPluginManager().registerEvent(eventClass, listener, handler.priority(),
-                        api.isolate(listener, method, executor), plugin, handler.ignoreCancelled());
+                        addonGuard.guard(listener, method, executor), plugin, handler.ignoreCancelled());
             } catch (RuntimeException e) {
                 // Événement abstrait ou sans getHandlerList() : les autres méthodes restent utilisables.
                 Bukkit.getLogger().log(Level.SEVERE, "[WereWolfPlugin] Can't listen to the event of "
@@ -201,9 +226,19 @@ public class BukkitUtils {
         if (api == null) {
             throw new RuntimeException("WereWolfPlugin not loaded");
         }
-        int schedulerId = Bukkit.getScheduler().scheduleSyncRepeatingTask((Plugin) api, api.isolate(runnable), delay, period);
+        int schedulerId = Bukkit.getScheduler().scheduleSyncRepeatingTask((Plugin) api, guard(runnable), delay, period);
         game.addScheduleId(schedulerId);
         return schedulerId;
+    }
+
+    private static Runnable guard(Runnable task) {
+        IAddonGuard addonGuard = addonGuard();
+        return addonGuard == null ? task : addonGuard.guard(task);
+    }
+
+    @Nullable
+    private static IAddonGuard addonGuard() {
+        return Bukkit.getServer().getServicesManager().load(IAddonGuard.class);
     }
 
     /**

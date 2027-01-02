@@ -240,8 +240,11 @@ public final class JoueurTest {
      * Inflige des dégâts sans chercher à tuer.
      */
     public void blesser(JoueurTest cible, double degats) {
+        double vie = this.partie.surServeur(() -> cible.joueur().getHealth());
         // On réessaie : depuis la 1.21.4, un joueur est intouchable quelques secondes après avoir changé de monde.
         this.partie.attendre("le coup sur " + cible, () -> {
+            // Il a pu se régénérer entre deux essais : le coup part toujours de la vie prévue par le test.
+            cible.joueur().setHealth(vie);
             int avant = this.partie.recus(EntityDamageByEntityEvent.class).size();
             cible.joueur().setNoDamageTicks(0);
             cible.joueur().damage(degats, this.joueur());
